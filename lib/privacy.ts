@@ -39,6 +39,33 @@ function cleanFixes(fixes: Fix[]): Fix[] {
   return chains.reduce<Fix[]>((best, c) => (c.length > best.length ? c : best), []);
 }
 
+function fixesOf(points: Point[]): Fix[] {
+  return cleanFixes(points.filter((p) => okLat(p.lat) && okLon(p.lon)).map((p) => ({ t: p.t, dist: p.dist, lat: p.lat!, lon: p.lon! })));
+}
+
+// Splits fixes into segments wherever one is removed or two kept fixes are far apart; drops segments under 2 points.
+function segments(fixes: Fix[], removed: (p: LatLon) => boolean): LatLon[][] {
+  const out: LatLon[][] = [];
+  let seg: LatLon[] = [];
+  for (const f of fixes) {
+    const p = { lat: f.lat, lon: f.lon };
+    const gone = removed(p);
+    const prev = seg[seg.length - 1];
+    if (gone || (prev && haversineM(prev, p) > MAX_GAP_M)) {
+      out.push(seg);
+      seg = [];
+    }
+    if (!gone) seg.push(p);
+  }
+  out.push(seg);
+  return out.filter((s) => s.length >= 2);
+}
+
+// The whole route, start to finish (privacy setting 'full', D15). GPS glitches are still removed.
+export function fullRoute(points: Point[]): LatLon[][] {
+  return segments(fixesOf(points), () => false);
+}
+
 // Drops every fix within trimM (straight line) of the first or last good fix, anywhere in the run, and every fix
 // inside a zone; splits into segments wherever a fix was dropped or fixes are far apart, so no line crosses a removed
 // area. Records without a fix are ignored. Segments with fewer than 2 points are discarded.
@@ -46,27 +73,15 @@ export function trimRoute(points: Point[], opts: { trimM?: number; zones: Zone[]
   validateZones(opts.zones);
   const trimM = opts.trimM ?? 200;
   if (!(Number.isFinite(trimM) && trimM >= 200)) throw new Error('trimM must be at least 200 m');
-  const fixes = cleanFixes(
-    points.filter((p) => okLat(p.lat) && okLon(p.lon)).map((p) => ({ t: p.t, dist: p.dist, lat: p.lat!, lon: p.lon! })),
-  );
+  const fixes = fixesOf(points);
   if (!fixes.length) return [];
   const first = fixes[0]!;
   const last = fixes[fixes.length - 1]!;
-  const segments: LatLon[][] = [];
-  let seg: LatLon[] = [];
-  for (const f of fixes) {
-    const p = { lat: f.lat, lon: f.lon };
-    const removed =
+  return segments(
+    fixes,
+    (p) =>
       haversineM(p, first) <= trimM + SLACK_M ||
       haversineM(p, last) <= trimM + SLACK_M ||
-      opts.zones.some((z) => haversineM(p, z) <= z.radius_m + SLACK_M);
-    const prev = seg[seg.length - 1];
-    if (removed || (prev && haversineM(prev, p) > MAX_GAP_M)) {
-      segments.push(seg);
-      seg = [];
-    }
-    if (!removed) seg.push(p);
-  }
-  segments.push(seg);
-  return segments.filter((s) => s.length >= 2);
+      opts.zones.some((z) => haversineM(p, z) <= z.radius_m + SLACK_M),
+  );
 }

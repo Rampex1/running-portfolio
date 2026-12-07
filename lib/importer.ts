@@ -25,8 +25,9 @@ export function importRuns(opts: {
   hidden: string[];
   zones: Zone[];
   tz: string;
+  privacy?: 'hide' | 'full';
 }): ImportResult {
-  validateZones(opts.zones);
+  if (opts.privacy !== 'full') validateZones(opts.zones);
   const hidden = new Set(opts.hidden);
   const seen: Existing[] = [...opts.existing];
   const out: ImportResult = { records: [], counts: { imported: 0, hidden: 0, nonFit: 0, duplicate: 0, failed: [] }, failedBy: {} };
@@ -62,7 +63,7 @@ export function importRuns(opts: {
       const hasGps = activity!.points.some((p) => p.lat !== undefined && p.lon !== undefined);
       let record: RunRecord;
       try {
-        record = buildRun(activity!, { id, name: e.name || null, sportCode: sportCode(e.type, hasGps), tz: opts.tz, zones: opts.zones });
+        record = buildRun(activity!, { id, name: e.name || null, sportCode: sportCode(e.type, hasGps), tz: opts.tz, zones: opts.zones, privacy: opts.privacy });
       } catch {
         fail('build');
       }

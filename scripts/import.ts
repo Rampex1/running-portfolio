@@ -6,7 +6,7 @@ import { importRuns } from '../lib/importer.ts';
 import type { Zone } from '../lib/privacy.ts';
 import type { RunRecord } from '../lib/run.ts';
 import { activityTypes, archiveEntries } from '../lib/strava.ts';
-import { at, main, readPrivate } from './paths.ts';
+import { at, main, readPrivate, routePrivacy } from './paths.ts';
 
 await main(() => {
   const args = process.argv.slice(2);
@@ -14,7 +14,8 @@ await main(() => {
   const positional = args.filter((a) => !a.startsWith('-'));
   if (flags.some((f) => f !== '--dry-run') || positional.length !== 1) throw new Error('usage: import.ts <export-dir> [--dry-run]');
   const dryRun = flags.includes('--dry-run');
-  const zones = readPrivate<Zone[]>('zones.json');
+  const privacy = routePrivacy();
+  const zones = privacy === 'full' ? [] : readPrivate<Zone[]>('zones.json');
   const overrides = at('data/overrides.json');
   const hidden = existsSync(overrides) ? ((JSON.parse(readFileSync(overrides, 'utf8')) as { hidden?: string[] }).hidden ?? []) : [];
   const runsDir = at('data/runs');
@@ -38,6 +39,7 @@ await main(() => {
     hidden,
     zones,
     tz: process.env.TZ_HOME ?? 'America/Toronto',
+    privacy,
   });
   if (!dryRun) {
     for (const { path, record } of records) {
@@ -45,6 +47,6 @@ await main(() => {
       writeFileSync(at(path), JSON.stringify(record) + '\n');
     }
   }
-  console.log(JSON.stringify({ dryRun, existing: existing.length, types: activityTypes(csv), ...counts, failed: counts.failed.length, failedBy }));
+  console.log(JSON.stringify({ dryRun, privacy, existing: existing.length, types: activityTypes(csv), ...counts, failed: counts.failed.length, failedBy }));
   if (counts.failed.length) console.log(`failed ids: ${counts.failed.join(' ')}`);
 });

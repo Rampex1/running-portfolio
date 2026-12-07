@@ -2,7 +2,7 @@
 import { bestEfforts, splits, type Split } from './efforts.ts';
 import type { Activity } from './fit.ts';
 import { encode } from './polyline.ts';
-import { trimRoute, type Zone } from './privacy.ts';
+import { fullRoute, trimRoute, type Zone } from './privacy.ts';
 import { series } from './series.ts';
 
 export type Sport = 'run' | 'trail' | 'track' | 'treadmill';
@@ -55,11 +55,12 @@ export function isoInZone(d: Date, tz: string): string {
 
 export function buildRun(
   activity: Activity,
-  opts: { id: string; name: string | null; sportCode?: number; tz: string; zones: Zone[]; trimM?: number },
+  // privacy 'full' publishes whole routes (D15); anything else trims and requires zones (D10).
+  opts: { id: string; name: string | null; sportCode?: number; tz: string; zones: Zone[]; trimM?: number; privacy?: 'hide' | 'full' },
 ): RunRecord {
   const { totals, points } = activity;
   const hasGps = points.some((p) => p.lat !== undefined && p.lon !== undefined);
-  const segments = trimRoute(points, { zones: opts.zones, trimM: opts.trimM });
+  const segments = opts.privacy === 'full' ? fullRoute(points) : trimRoute(points, { zones: opts.zones, trimM: opts.trimM });
   const { hr_series, pace_series } = series(points);
   return {
     id: opts.id,

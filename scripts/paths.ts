@@ -36,3 +36,13 @@ export async function main(fn: () => void | Promise<void>): Promise<void> {
     process.exit(1);
   }
 }
+
+// Route privacy setting (D15), committed at the repo root. Missing file means hide; anything unknown fails closed.
+export function routePrivacy(): 'hide' | 'full' {
+  const f = at('privacy.json');
+  if (!existsSync(f)) return 'hide';
+  const routes = (JSON.parse(readFileSync(f, 'utf8')) as { routes?: unknown }).routes;
+  if (routes === 'full') return 'full';
+  if (routes === 'hidden') return 'hide';
+  throw new Error('privacy.json "routes" must be "full" or "hidden"');
+}

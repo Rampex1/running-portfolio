@@ -41,7 +41,9 @@ Known limit (for M4): the CLI's refresh request has no timeout of its own. If th
 
 ## History import (one-time, local)
 
-1. Create the home zone **in your own terminal** (not through a chat or logged shell). It asks for `lat lon` on stdin, so the coordinates never reach shell history, and writes only to the git-ignored `.private/` folder:
+Route privacy is set in `privacy.json`: `{"routes":"full"}` publishes whole routes, including where runs start and end (the current choice, D15), and `{"routes":"hidden"}` trims 200 m from every start and end and removes the private zones. A missing file means hidden.
+
+1. (Only for `hidden` routes.) Create the home zone **in your own terminal** (not through a chat or logged shell). It asks for `lat lon` on stdin, so the coordinates never reach shell history, and writes only to the git-ignored `.private/` folder:
    `node --experimental-strip-types scripts/zone.ts [radius_m=600]`
 2. Unzip the Strava account archive into `export/` (git-ignored).
 3. Dry run, then import:
