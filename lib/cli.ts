@@ -30,6 +30,9 @@ export function runCli(args: string[], opts: RunOpts = {}): Promise<unknown> {
   });
 }
 
-export function callTool(name: string, toolArgs: Record<string, unknown>, opts?: RunOpts): Promise<unknown> {
-  return runCli(['call-tool', '--tool', name, '--arguments-json', JSON.stringify(toolArgs)], opts);
+// The CLI exits 0 even when the tool reports isError, so check it here. The error text is not echoed: tool text can hold personal data.
+export async function callTool(name: string, toolArgs: Record<string, unknown>, opts?: RunOpts): Promise<unknown> {
+  const result = await runCli(['call-tool', '--tool', name, '--arguments-json', JSON.stringify(toolArgs)], opts);
+  if ((result as { isError?: unknown } | null)?.isError === true) throw new Error(`COROS tool ${name} returned isError`);
+  return result;
 }

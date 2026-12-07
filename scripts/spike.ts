@@ -2,11 +2,13 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { callTool, runCli } from '../lib/cli.ts';
 import { forceExpiry, ghSetSecret, maskLines, parseToken, saveIfChanged } from '../lib/token.ts';
-import { describeShape, fitHeaderInfo, sportCodes, yyyymmdd } from '../lib/spike.ts';
+import { describeShape, fitBlob, fitHeaderInfo, listEntries, sportCodes, unwrapText, yyyymmdd } from '../lib/spike.ts';
 
 const tokenPath = process.env.MCP_CACHE_PATH;
 if (!tokenPath) throw new Error('MCP_CACHE_PATH must be set');
 const statePath = `${tokenPath}.saved`;
+const pickPath = `${tokenPath}.pick.json`; // labelId + sportType of one run, for the fit step (not logged)
+const RUN_CODES = [100, 101, 102, 103]; // outdoor, indoor, trail, track (findings/coros-access.md)
 const log = (label: string, value: unknown) => console.log(`${label}: ${typeof value === 'string' ? value : JSON.stringify(value)}`);
 
 function secrets(): string[] {
@@ -29,7 +31,7 @@ function strings(value: unknown, out: string[] = []): string[] {
   return out;
 }
 
-const range = () => ({ startDate: yyyymmdd(new Date(Date.now() - 6 * 864e5)), endDate: yyyymmdd(new Date()) });
+const range = (days: number) => ({ startDate: yyyymmdd(new Date(Date.now() - (days - 1) * 864e5)), endDate: yyyymmdd(new Date()) });
 
 const commands: Record<string, () => Promise<void>> = {
   async restore() {
@@ -44,8 +46,8 @@ const commands: Record<string, () => Promise<void>> = {
   },
 
   async tools() {
-    const list = (await runCli(['list-tools'], { redact: secrets() })) as unknown;
-    const names = strings(list).filter((s) => /^[a-z][A-Za-z]+$/.test(s));
+    const list = (await runCli(['list-tools'], { redact: secrets() })) as { name: string }[];
+    const names = list.map((t) => t.name);
     log('toolCount', names.length);
     log('tools', names);
     log('Q3 title/race/shoe mentions', strings(list).filter((s) => /\b(title|race|shoe|gear)\b/i.test(s)).length);
@@ -54,31 +56,27 @@ const commands: Record<string, () => Promise<void>> = {
     }
   },
 
+  // The list text holds start coordinates for outdoor runs: only counts and codes are logged.
   async list() {
-    const result = await callTool('querySportRecords', { ...range(), limit: 50 }, { redact: secrets() });
-    const text = texts(result).join('\n');
-    log('shape', describeShape(result));
-    log('activities', (text.match(/^\s*\d+\.\s/gm) ?? []).length);
+    const result = await callTool('querySportRecords', { ...range(14), sportTypeCodes: RUN_CODES, limit: 50 }, { redact: secrets() });
+    const text = unwrapText(texts(result).join('\n'));
+    const entries = listEntries(text);
+    log('activities', entries.length);
     log('sportCodes', sportCodes(text));
-    log('mentions labelId', /labelId/i.test(text));
+    log('has Location field', /^\s*Location: /m.test(text));
+    if (!entries.length) throw new Error('no runs in the last 14 days; nothing to download');
+    writeFileSync(pickPath, JSON.stringify(entries.find((e) => e.sportType === 100) ?? entries[0]), { mode: 0o600 });
   },
 
   async fit() {
-    const result = await callTool('downloadActivityFitFiles', { ...range(), limit: 1 }, { redact: secrets() });
+    const pick = JSON.parse(readFileSync(pickPath, 'utf8')) as { labelId: string; sportType: number };
+    const result = await callTool('downloadActivityFitFiles', pick, { redact: secrets() });
     log('shape', describeShape(result));
-    for (const s of strings(result)) {
-      let bytes: Uint8Array | null = null;
-      let source = '';
-      if (/^https?:\/\//i.test(s)) {
-        const res = await fetch(s, { signal: AbortSignal.timeout(30_000) });
-        bytes = new Uint8Array(await res.arrayBuffer());
-        source = `url (HTTP ${res.status})`;
-      } else if (s.length > 100 && /^[A-Za-z0-9+/=\s]+$/.test(s)) {
-        bytes = Buffer.from(s, 'base64');
-        source = 'base64';
-      }
-      if (bytes) log('fit', { source, bytes: bytes.length, ...fitHeaderInfo(bytes) });
-    }
+    const bytes = fitBlob(result);
+    if (!bytes) throw new Error('no FIT blob in the result');
+    const header = fitHeaderInfo(bytes);
+    log('fit', { sportType: pick.sportType, bytes: bytes.length, ...header });
+    if (!header.valid) throw new Error('downloaded file is not a valid FIT');
   },
 
   async 'save-token'() {
