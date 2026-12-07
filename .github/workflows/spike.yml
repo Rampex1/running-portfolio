@@ -17,8 +17,6 @@ jobs:
     timeout-minutes: 10
     env:
       MCP_ISSUER_URL: ${{ vars.MCP_ISSUER_URL }}
-      MCP_CACHE_PATH: ${{ runner.temp }}/token.json
-      MCP_CACHE_ROOT: ${{ runner.temp }}/coros
     steps:
       - uses: actions/checkout@v4
         with:

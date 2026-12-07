@@ -22,6 +22,7 @@ export function parseToken(text: string | null): TokenSet | null {
   const t = value as Partial<TokenSet>;
   if (typeof t.access_token !== 'string' || !t.access_token) return null;
   if (typeof t.refresh_token !== 'string' || !t.refresh_token) return null;
+  if (typeof t.expires_at_epoch !== 'number') return null;
   return t as TokenSet;
 }
 
@@ -83,6 +84,7 @@ export function ghSetSecret(name: string, repo: string): (value: string) => Prom
       let stderr = '';
       child.stderr.on('data', (d) => (stderr += d));
       child.on('error', reject);
+      child.stdin.on('error', () => {}); // EPIPE if gh exits early; 'close' decides the outcome
       child.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`gh secret set exited ${code}: ${stderr.trim()}`))));
       child.stdin.end(value);
     });
