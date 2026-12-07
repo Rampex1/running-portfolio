@@ -14,9 +14,14 @@ export type Plan = {
 export const RUN_CODES = [100, 101, 102, 103]; // outdoor, indoor, trail, track (findings/coros-access.md)
 const RETRY_MS = 24 * 3600 * 1000;
 
+const blocks = (text: string) => unwrapText(text).split(/^\s*\d+\. /m).slice(1);
+
+// Every listed block, readable or not: list compares it with parseList to catch a COROS format change.
+export const blockCount = (text: string): number => blocks(text).length;
+
 export function parseList(text: string): Listed[] {
   const out: Listed[] = [];
-  for (const block of unwrapText(text).split(/^\s*\d+\. /m).slice(1)) {
+  for (const block of blocks(text)) {
     const id = block.match(/LabelId: (\d+) \| SportType: (\d+)/);
     const start = block.match(/startTimestamp=(\d+)/);
     const km = block.match(/Distance: ([\d.]+) km/);
@@ -39,6 +44,7 @@ export function planSync(opts: { listed: Listed[]; existing: Existing[]; hidden:
     counts: { listed: opts.listed.length, ignored: 0, hidden: 0, unchanged: 0, renamed: 0, duplicate: 0, retryLater: 0, new: 0 },
   };
   const byId = new Map(opts.existing.map((e) => [e.id, e]));
+  const seen = [...opts.existing]; // grows with this batch, so one activity listed twice is downloaded once
   for (const l of opts.listed) {
     const id = `coros-${l.labelId}`;
     const known = byId.get(id);
@@ -49,9 +55,13 @@ export function planSync(opts: { listed: Listed[]; existing: Existing[]; hidden:
     else if (known) {
       plan.rename.push({ id, name: l.name });
       plan.counts.renamed++;
-    } else if (findDuplicate(l, opts.existing)) plan.counts.duplicate++;
+    } else if (findDuplicate(l, seen)) plan.counts.duplicate++;
     else if (failedAt && opts.now.getTime() - Date.parse(failedAt) < RETRY_MS) plan.counts.retryLater++;
-    else plan.download.push({ ...l, id }), plan.counts.new++;
+    else {
+      plan.download.push({ ...l, id });
+      seen.push({ id, start: l.start, distance_m: l.distance_m, name: l.name });
+      plan.counts.new++;
+    }
   }
   return plan;
 }

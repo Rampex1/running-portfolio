@@ -8,7 +8,7 @@ import { parseFit } from '../lib/fit.ts';
 import { validateZones, type Zone } from '../lib/privacy.ts';
 import { buildRun } from '../lib/run.ts';
 import { fitBlob, unwrapText, yyyymmdd } from '../lib/spike.ts';
-import { parseList, planSync, RUN_CODES, type Listed } from '../lib/sync.ts';
+import { blockCount, parseList, planSync, RUN_CODES, type Listed } from '../lib/sync.ts';
 import { forceExpiry, ghSetSecret, maskLines, parseToken, saveIfChanged } from '../lib/token.ts';
 import { at, existingRuns, hiddenIds, main, routePrivacy } from './paths.ts';
 
@@ -66,11 +66,14 @@ function zonesFor(privacy: 'hide' | 'full'): Zone[] {
 async function processRuns(dryRun: boolean) {
   const privacy = routePrivacy();
   const zones = zonesFor(privacy); // fails closed before any download
-  const listed = JSON.parse(readFileSync(listPath, 'utf8')) as Listed[];
+  // With routes hidden, COROS's default "<area> Run" name would give the start area away.
+  const listed = (JSON.parse(readFileSync(listPath, 'utf8')) as Listed[]).map((l) => (privacy === 'full' ? l : { ...l, name: null }));
   const runs = existingRuns();
   const failures = readJson<Record<string, string>>(failuresPath, {});
   const now = new Date();
   const plan = planSync({ listed, existing: runs, hidden: hiddenIds(), failures, now });
+  const listedIds = new Set(listed.map((l) => `coros-${l.labelId}`));
+  for (const id of Object.keys(failures)) if (!listedIds.has(id)) delete failures[id]; // out of the window, hidden or gone
   const done = { written: 0, renamed: 0, failed: 0, quota: false };
   if (!dryRun) {
     const pathOf = (id: string, start: string) => at('data/runs', start.slice(0, 4), `${id}.json`);
@@ -90,8 +93,9 @@ async function processRuns(dryRun: boolean) {
         )) as { isError?: unknown };
         if (result?.isError === true) {
           // The quota wording is unverified; the text is matched, never printed.
-          if (/quota|limit|exceed/i.test(texts(result).join(' '))) {
+          if (/quota/i.test(texts(result).join(' '))) {
             done.quota = true;
+            console.log('::warning::COROS download quota reached; the remaining runs are retried next hour');
             break;
           }
           throw new Error('download returned isError');
@@ -105,6 +109,7 @@ async function processRuns(dryRun: boolean) {
       } catch {
         failures[l.id] = now.toISOString(); // the reason is not kept: errors can quote response data
         done.failed++;
+        if (!currentToken()) break; // refresh rejected: every later call would fail too; report turns the job red
       }
     }
     if (done.written || done.failed || existsSync(failuresPath)) write(failuresPath, failures);
@@ -113,13 +118,23 @@ async function processRuns(dryRun: boolean) {
   console.log(JSON.stringify({ dryRun, ...plan.counts, ...done }));
 }
 
-function git(args: string[], env: NodeJS.ProcessEnv = {}): string {
+function git(args: string[], env: NodeJS.ProcessEnv = {}, secrets: string[] = []): string {
   try {
     return execFileSync('git', ['-C', at(), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env } });
-  } catch {
-    throw new Error(`git ${args[0]} failed`); // the message would hold the push URL, which holds the token
+  } catch (error) {
+    const first = String((error as { stderr?: unknown }).stderr ?? '').trim().split('\n')[0]!.slice(0, 160);
+    throw new Error(`git ${args[0]} failed: ${secrets.reduce((t, x) => t.split(x).join('***'), first)}`);
   }
 }
+
+const ok = (args: string[]) => {
+  try {
+    git(args);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 const commands: Record<string, () => Promise<void>> = {
   async restore() {
@@ -136,9 +151,13 @@ const commands: Record<string, () => Promise<void>> = {
 
   // The list text holds start coordinates and place names: only counts are logged.
   async list() {
-    const range = { startDate: yyyymmdd(new Date(Date.now() - 6 * 864e5)), endDate: yyyymmdd(new Date()) };
+    const range = { startDate: yyyymmdd(new Date(Date.now() - 6 * 864e5), TZ), endDate: yyyymmdd(new Date(), TZ) };
     const result = await cli((o) => callTool('querySportRecords', { ...range, sportTypeCodes: RUN_CODES, limit: 50 }, o));
-    const listed = parseList(texts(result).join('\n'));
+    const text = texts(result).join('\n');
+    const listed = parseList(text);
+    const total = blockCount(text);
+    // A silent format change would sync nothing while staying green, until runs fall out of the 7-day window.
+    if (listed.length !== total) throw new Error(`only ${listed.length} of ${total} listed runs could be read; has the COROS list format changed?`);
     writeFileSync(listPath, JSON.stringify(listed), { mode: 0o600 });
     log('listed', listed.length);
   },
@@ -181,12 +200,26 @@ const commands: Record<string, () => Promise<void>> = {
     const files = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean).length;
     if (!files) return log('commit', 'no changes');
     const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo, PUSH_URL } = process.env;
-    const url = PUSH_URL ?? (token && repo ? `https://x-access-token:${token}@github.com/${repo}.git` : '');
-    if (!url) throw new Error('GITHUB_TOKEN and GITHUB_REPOSITORY (or PUSH_URL) must be set');
+    let url = PUSH_URL ?? '';
+    const secrets: string[] = [];
+    if (!url) {
+      if (!token || !repo) throw new Error('GITHUB_TOKEN and GITHUB_REPOSITORY (or PUSH_URL) must be set');
+      // The token goes in an env-only auth header (as actions/checkout does), never in a URL, argv, reflog or .git/config.
+      const header = Buffer.from(`x-access-token:${token}`).toString('base64');
+      console.log(`::add-mask::${header}`);
+      secrets.push(token, header);
+      Object.assign(env, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader', GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${header}` });
+      url = `https://github.com/${repo}.git`;
+    }
     const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+    const base = git(['rev-parse', 'HEAD']).trim();
     git(['commit', '-q', '-m', `sync: ${files} data file(s)`], env);
-    git(['pull', '-q', '--rebase', url, branch], env); // a concurrent human push is rebased over, never overwritten
-    git(['push', '-q', url, `HEAD:${branch}`], env);
+    git(['fetch', '-q', url, branch], env, secrets);
+    // Only a fast-forward upstream is rebased over. A rewritten one (e.g. a run removed from history) would bring the
+    // removed commits back, so the job fails and the next hour starts from the new history.
+    if (!ok(['merge-base', '--is-ancestor', base, 'FETCH_HEAD'])) throw new Error(`${branch} was rewritten upstream; not pushing over it`);
+    git(['rebase', '-q', '--onto', 'FETCH_HEAD', base], env); // replays only the sync commit over a concurrent push
+    git(['push', '-q', url, `HEAD:${branch}`], env, secrets);
     log('commit', `${files} file(s) pushed`);
   },
 

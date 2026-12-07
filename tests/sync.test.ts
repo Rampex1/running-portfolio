@@ -1,7 +1,7 @@
 // M4 hourly sync, pure part: parsing the COROS list text and planning what to download, rename or skip.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseList, planSync, type Existing, type Listed } from '../lib/sync.ts';
+import { blockCount, parseList, planSync, type Existing, type Listed } from '../lib/sync.ts';
 
 const HEADER = 'Sport Records — 2026-11-30 to 2026-12-07 (3 records)\n========================\n\n';
 const OUTDOOR =
@@ -173,4 +173,18 @@ test('planSync counts a mixed list, one bucket per run', () => {
 test('planSync of an empty list plans nothing', () => {
   const p = plan({ listed: [] });
   assert.deepEqual(p, { download: [], rename: [], counts: { listed: 0, ignored: 0, hidden: 0, unchanged: 0, renamed: 0, duplicate: 0, retryLater: 0, new: 0 } });
+});
+
+// Review fixes (M4).
+
+test('blockCount counts every numbered block, readable or not, so list can detect a format change', () => {
+  assert.equal(blockCount(TEXT), 3);
+  assert.equal(blockCount(JSON.stringify(HEADER + OUTDOOR.replace('LabelId', 'Label ID'))), 1);
+  assert.equal(blockCount(HEADER), 0);
+});
+
+test('planSync downloads only one of two listed runs that are the same activity (same start and distance)', () => {
+  const p = planSync({ listed: [listed({ labelId: '1' }), listed({ labelId: '2' })], existing: [], hidden: [], failures: {}, now: new Date('2026-12-07T12:00:00Z') });
+  assert.deepEqual(p.download.map((d) => d.id), ['coros-1']);
+  assert.equal(p.counts.duplicate, 1);
 });

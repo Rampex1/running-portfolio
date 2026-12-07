@@ -43,6 +43,7 @@ jobs:
       - name: List runs (last 7 days)
         run: npm run --silent sync -- list
       - name: Save token
+        continue-on-error: true # the token in this job still works: process and commit good runs first; the final save and report turn it red
         env:
           GH_TOKEN: ${{ secrets.SECRETS_PAT }}
         run: npm run --silent sync -- save-token

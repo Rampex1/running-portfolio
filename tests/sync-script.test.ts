@@ -442,3 +442,135 @@ test('commit rebases onto a concurrent push and pushes the data; with no changes
   assert.equal(git(a, ['rev-parse', 'HEAD']), head);
   assert.equal(git(base, ['--git-dir', bare, 'log', '--format=%s', 'main']).split('\n').length, 3);
 });
+
+// ---- Review fixes (M4) ----
+
+test('list fails, without printing labelIds, when a listed block cannot be read (format change)', () => {
+  const s = setup([{ labelId: ID_A, start: START_A }, { labelId: ID_B, start: START_B, km: '3.10 mi' }]);
+  // "Distance: 3.10 mi km" is not understood: the second block is unreadable.
+  assert.equal(s.run('restore', { COROS_TOKEN_JSON: TOKEN }).code, 0);
+  const r = s.run('list');
+  assert.notEqual(r.code, 0);
+  assert.match(r.out, /1 of 2/);
+  for (const leak of [ID_A, ID_B, 'Secretville', '45.123456']) assert.ok(!r.out.includes(leak), `leaked ${leak}`);
+});
+
+test('a rejected refresh stops processing: later runs are neither downloaded nor marked as failed', () => {
+  const s = setup([{ labelId: ID_A, start: START_A }, { labelId: ID_B, start: START_B }]);
+  s.ready();
+  const r = s.run('process', { FAKE_REFRESH_FAIL: ID_A });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(s.downloads().length, 1);
+  const failures = JSON.parse(readFileSync(s.file('data/sync-failures.json'), 'utf8'));
+  assert.deepEqual(Object.keys(failures), [`coros-${ID_A}`]);
+});
+
+test('a quota stop prints a GitHub warning', () => {
+  const s = setup([{ labelId: ID_A, start: START_A }]);
+  s.ready();
+  const r = s.run('process', { FAKE_QUOTA: ID_A });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /::warning::/);
+});
+
+test('a failure entry for a run no longer listed is pruned', () => {
+  const s = setup([{ labelId: ID_A, start: START_A }]);
+  mkdirSync(s.file('data'), { recursive: true });
+  writeFileSync(s.file('data/sync-failures.json'), JSON.stringify({ 'coros-999': new Date().toISOString() }));
+  s.ready();
+  assert.equal(s.run('process').code, 0);
+  assert.deepEqual(JSON.parse(readFileSync(s.file('data/sync-failures.json'), 'utf8')), {});
+});
+
+test('with routes hidden, synced runs get no name', () => {
+  const s = setup([{ labelId: ID_A, start: START_A }], { privacy: '{"routes":"hidden"}\n' });
+  s.ready();
+  const r = s.run('process', { PRIVATE_ZONES: JSON.stringify([FAR_ZONE]) });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(s.record(ID_A).name, null);
+});
+
+function twoClones(opts: { depth?: boolean } = {}) {
+  const base = mkdtempSync(path.join(os.tmpdir(), 'sync-git2-'));
+  const bare = path.join(base, 'bare.git');
+  const a = path.join(base, 'a');
+  const b = path.join(base, 'b');
+  git(base, ['init', '-q', '--bare', bare]);
+  git(base, ['--git-dir', bare, 'symbolic-ref', 'HEAD', 'refs/heads/main']);
+  git(base, ['clone', '-q', bare, b]);
+  git(b, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
+  writeFileSync(path.join(b, 'README.md'), 'x\n');
+  git(b, ['add', '.']);
+  git(b, ['commit', '-q', '-m', 'initial']);
+  mkdirSync(path.join(b, 'data/runs/2026'), { recursive: true });
+  writeFileSync(path.join(b, 'data/runs/2026/import-7.json'), '{"id":"import-7"}\n');
+  git(b, ['add', '.']);
+  git(b, ['commit', '-q', '-m', 'run 7']);
+  git(b, ['push', '-q', 'origin', 'main']);
+  git(base, ['clone', '-q', ...(opts.depth ? ['--depth', '1'] : []), `file://${bare}`, a]);
+  mkdirSync(path.join(a, 'data/runs/2026'), { recursive: true });
+  writeFileSync(path.join(a, 'data/runs/2026/coros-1.json'), '{"id":"coros-1"}\n');
+  return { base, bare, a, b };
+}
+
+test('commit from a shallow clone rebases over a concurrent push', () => {
+  const g = twoClones({ depth: true });
+  writeFileSync(path.join(g.b, 'other.txt'), 'concurrent\n');
+  git(g.b, ['add', '.']);
+  git(g.b, ['commit', '-q', '-m', 'concurrent']);
+  git(g.b, ['push', '-q', 'origin', 'main']);
+  const r = setup([]).run('commit', { ...GIT_ENV, PORTFOLIO_ROOT: g.a, PUSH_URL: `file://${g.bare}` });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(git(g.base, ['--git-dir', g.bare, 'show', 'main:other.txt']), 'concurrent');
+  assert.equal(git(g.base, ['--git-dir', g.bare, 'show', 'main:data/runs/2026/coros-1.json']), '{"id":"coros-1"}');
+});
+
+test('commit refuses to push over a rewritten upstream and never resurrects a removed file', () => {
+  const g = twoClones({ depth: true });
+  git(g.b, ['reset', '-q', '--hard', 'HEAD~1']); // history rewrite: run 7 removed
+  writeFileSync(path.join(g.b, 'rewritten.txt'), 'y\n');
+  git(g.b, ['add', '.']);
+  git(g.b, ['commit', '-q', '-m', 'rewritten']);
+  git(g.b, ['push', '-q', '--force', 'origin', 'main']);
+  const r = setup([]).run('commit', { ...GIT_ENV, PORTFOLIO_ROOT: g.a, PUSH_URL: `file://${g.bare}` });
+  assert.notEqual(r.code, 0, r.out);
+  const files = git(g.base, ['--git-dir', g.bare, 'ls-tree', '-r', '--name-only', 'main']);
+  assert.ok(!files.includes('import-7.json'), files);
+  assert.ok(!files.includes('coros-1.json'), files);
+});
+
+test('commit with GITHUB_TOKEN keeps the token out of output, argv-derived reflogs and .git/config', () => {
+  const g = twoClones();
+  const cfg = path.join(g.base, 'gitconfig');
+  writeFileSync(cfg, `[url "file://${g.bare}"]\n\tinsteadOf = https://github.com/x/y.git\n`);
+  const env = { ...GIT_ENV, GIT_CONFIG_GLOBAL: cfg, PORTFOLIO_ROOT: g.a, GITHUB_TOKEN: 'SECRETTOKEN123', GITHUB_REPOSITORY: 'x/y' };
+  const r = setup([]).run('commit', env);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(git(g.base, ['--git-dir', g.bare, 'show', 'main:data/runs/2026/coros-1.json']), '{"id":"coros-1"}');
+  const b64 = Buffer.from('x-access-token:SECRETTOKEN123').toString('base64');
+  assert.ok(r.out.includes(`::add-mask::${b64}`), 'the auth header value is masked');
+  assert.ok(!r.out.replace(`::add-mask::${b64}`, '').includes(b64));
+  assert.ok(!r.out.includes('SECRETTOKEN123'));
+  const gitDir = path.join(g.a, '.git');
+  for (const f of readdirSync(gitDir, { recursive: true, encoding: 'utf8' })) {
+    const p = path.join(gitDir, f);
+    let text = '';
+    try {
+      text = readFileSync(p, 'latin1');
+    } catch {
+      continue;
+    }
+    assert.ok(!text.includes('SECRETTOKEN123') && !text.includes(b64), `token found in .git/${f}`);
+  }
+});
+
+test('a failed push with GITHUB_TOKEN prints neither the token nor the auth header', () => {
+  const g = twoClones();
+  const cfg = path.join(g.base, 'gitconfig');
+  writeFileSync(cfg, `[url "file://${g.base}/missing.git"]\n\tinsteadOf = https://github.com/x/y.git\n`);
+  const r = setup([]).run('commit', { ...GIT_ENV, GIT_CONFIG_GLOBAL: cfg, PORTFOLIO_ROOT: g.a, GITHUB_TOKEN: 'SECRETTOKEN123', GITHUB_REPOSITORY: 'x/y' });
+  assert.notEqual(r.code, 0);
+  const b64 = Buffer.from('x-access-token:SECRETTOKEN123').toString('base64');
+  assert.ok(!r.out.includes('SECRETTOKEN123'));
+  assert.ok(!r.out.replace(`::add-mask::${b64}`, '').includes(b64));
+});

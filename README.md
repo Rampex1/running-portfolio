@@ -20,7 +20,7 @@ Each run in the list is handled one way:
 The logs show counts only: no names, ids, coordinates or token values.
 
 - **Dry run:** start the workflow by hand with `dry_run: true`. It lists and plans without downloading, writing or committing anything.
-- **Hiding a run:** add its id to `hidden` in `data/overrides.json`, e.g. `{"hidden": ["coros-123"]}`. For a run from the last 7 days that came from the import, add its `coros-<id>` too. Its imported file is not written, so sync can't match it as a duplicate.
+- **Hiding a run:** add its id to `hidden` in `data/overrides.json`, e.g. `{"hidden": ["coros-123"]}`, and delete its file. Exception: for an *imported* run less than 7 days old, wait to delete its file until the run is more than 7 days old. Sync matches the COROS copy against that file; without it, the COROS copy would be published as a new run. (This only matters until 2026-12-14, the last import date plus 7 days.)
 - **Local commands:** `npm run sync -- <restore|list|save-token|process|heartbeat|commit|report>`. They need `RUNNER_TEMP`, and are normally run only by the workflow.
 
 ```sh
