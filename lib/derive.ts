@@ -1,0 +1,146 @@
+// Build-time aggregates (design §5.2 "Computed at build time"). Pure. A run's local date is the date part of its
+// `start`, which import and sync write in TZ_HOME, so no time-zone maths happens here.
+import { DISTANCES, type DistanceKey } from './distances.ts';
+import { visibleRuns, type Overrides } from './overrides.ts';
+import { isoInZone, type RunRecord } from './run.ts';
+
+export type Sum = { runs: number; distance_m: number; moving_s: number };
+export type Step = { date: string; time_s: number; run_id: string | null; source: 'effort' | 'race' | 'official'; delta_s: number | null };
+type Progression = Partial<Record<DistanceKey, Step[]>>;
+
+const DAY = 864e5;
+const localDate = (r: RunRecord) => r.start.slice(0, 10);
+const dayNum = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY;
+const zero = (): Sum => ({ runs: 0, distance_m: 0, moving_s: 0 });
+
+export const todayIn = (tz: string, now = new Date()): string => isoInZone(now, tz).slice(0, 10);
+
+// ISO 8601 week: the week belongs to the year of its Thursday.
+function isoWeek(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 3 - ((d.getUTCDay() + 6) % 7)); // that week's Thursday
+  const year = d.getUTCFullYear();
+  const week = 1 + Math.floor((d.getTime() - Date.UTC(year, 0, 1)) / DAY / 7);
+  return `${year}-W${String(week).padStart(2, '0')}`;
+}
+
+export function totals(runs: RunRecord[], today: string) {
+  const out = { allTime: zero(), ytd: zero(), byYear: {} as Record<string, Sum>, byMonth: {} as Record<string, Sum>, byWeek: {} as Record<string, Sum>, byDay: {} as Record<string, Sum> };
+  const add = (s: Sum, r: RunRecord) => {
+    s.runs++;
+    s.distance_m += r.distance_m;
+    s.moving_s += r.moving_s;
+  };
+  for (const r of runs) {
+    const d = localDate(r);
+    add(out.allTime, r);
+    if (d.slice(0, 4) === today.slice(0, 4)) add(out.ytd, r);
+    add((out.byYear[d.slice(0, 4)] ??= zero()), r);
+    add((out.byMonth[d.slice(0, 7)] ??= zero()), r);
+    add((out.byWeek[isoWeek(d)] ??= zero()), r);
+    add((out.byDay[d] ??= zero()), r);
+  }
+  return out;
+}
+
+export function streak(runs: RunRecord[], today: string): { current: number; longest: number; currentEnds: string | null } {
+  const days = [...new Set(runs.map(localDate))].sort();
+  let longest = 0;
+  let len = 0;
+  for (let i = 0; i < days.length; i++) {
+    len = i > 0 && dayNum(days[i]!) - dayNum(days[i - 1]!) === 1 ? len + 1 : 1;
+    longest = Math.max(longest, len);
+  }
+  const last = days.at(-1);
+  const live = last !== undefined && dayNum(today) - dayNum(last) <= 1;
+  return { current: live ? len : 0, longest, currentEnds: live ? last : null };
+}
+
+const RACE_NAME = /race|marathon|parkrun|championship|\b(5|10)k\b/i;
+
+export function raceTarget(run: RunRecord): DistanceKey | null {
+  return DISTANCES.find((d) => d.raceTarget && Math.abs(run.distance_m - d.m) / d.m <= 0.03)?.key ?? null;
+}
+
+export function isRace(run: RunRecord, o: Overrides): boolean {
+  if (o.races?.remove?.includes(run.id)) return false;
+  return Boolean(o.races?.add?.includes(run.id) || (run.name && RACE_NAME.test(run.name) && raceTarget(run)));
+}
+
+export function prProgression(all: RunRecord[], o: Overrides, mode: 'all' | 'races'): Progression {
+  type Cand = Omit<Step, 'delta_s'> & { distance: DistanceKey };
+  const cands: Cand[] = [];
+  for (const r of visibleRuns(all, o)) {
+    const target = isRace(r, o) ? raceTarget(r) : null;
+    if (target) cands.push({ distance: target, date: localDate(r), time_s: r.elapsed_s, run_id: r.id, source: 'race' });
+    if (mode === 'all' && r.sport !== 'treadmill') {
+      for (const d of DISTANCES) {
+        const t = r.best_efforts[d.key];
+        if (d.bestEffort && t !== undefined) cands.push({ distance: d.key, date: localDate(r), time_s: t, run_id: r.id, source: 'effort' });
+      }
+    }
+  }
+  for (const p of o.prs ?? []) cands.push({ distance: p.distance, date: p.date, time_s: p.time_s, run_id: null, source: 'official' });
+  cands.sort((a, b) => a.date.localeCompare(b.date));
+  const out: Progression = {};
+  for (const c of cands) {
+    const steps = (out[c.distance] ??= []);
+    const best = steps.at(-1);
+    const faster = !best || c.time_s < best.time_s;
+    const officialTie = best && c.time_s === best.time_s && c.source === 'official' && best.source !== 'official';
+    if (faster || officialTie) {
+      const { distance: _d, ...step } = c;
+      steps.push({ ...step, delta_s: best ? c.time_s - best.time_s : null });
+    }
+  }
+  return out;
+}
+
+export function currentPRs(p: Progression): Partial<Record<DistanceKey, Step>> {
+  return Object.fromEntries(Object.entries(p).map(([k, steps]) => [k, steps!.at(-1)!]));
+}
+
+export const riegel = (time_s: number, from_m: number, to_m: number): number => time_s * (to_m / from_m) ** 1.06;
+
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
+};
+
+export function equivalence(prs: Partial<Record<DistanceKey, { time_s: number }>>) {
+  const have = DISTANCES.filter((d) => prs[d.key]);
+  const byDistance: Partial<Record<DistanceKey, { actual_s: number; predicted_s: number | null; gap_s: number | null }>> = {};
+  let strongest: DistanceKey | null = null;
+  let weakest: DistanceKey | null = null;
+  for (const d of have) {
+    const actual_s = prs[d.key]!.time_s;
+    const others = have.filter((x) => x !== d).map((x) => riegel(prs[x.key]!.time_s, x.m, d.m));
+    const predicted_s = others.length ? median(others) : null;
+    const gap_s = predicted_s === null ? null : predicted_s - actual_s;
+    byDistance[d.key] = { actual_s, predicted_s, gap_s };
+    if (gap_s === null) continue;
+    if (strongest === null || gap_s > byDistance[strongest]!.gap_s!) strongest = d.key;
+    if (weakest === null || gap_s < byDistance[weakest]!.gap_s!) weakest = d.key;
+  }
+  return { byDistance, strongest, weakest };
+}
+
+export function yearInReview(all: RunRecord[], o: Overrides, year: string) {
+  const runs = visibleRuns(all, o).filter((r) => localDate(r).startsWith(year));
+  const t = totals(runs, `${year}-12-31`);
+  const months = Object.entries(t.byMonth).sort((a, b) => b[1].distance_m - a[1].distance_m);
+  const longest = [...runs].sort((a, b) => b.distance_m - a.distance_m)[0];
+  const prsSet = Object.entries(prProgression(all, o, 'all')).flatMap(([distance, steps]) =>
+    steps!.filter((s) => s.date.startsWith(year)).map((s) => ({ ...s, distance: distance as DistanceKey })),
+  );
+  return {
+    totals: t.allTime,
+    biggestMonth: months[0] ? { month: months[0][0], distance_m: months[0][1].distance_m } : null,
+    longestRun: longest ? { id: longest.id, distance_m: longest.distance_m } : null,
+    prsSet,
+    races: runs.filter((r) => isRace(r, o)).map((r) => r.id),
+  };
+}
+
+export const yearsWithRuns = (runs: RunRecord[]): string[] => [...new Set(runs.map((r) => localDate(r).slice(0, 4)))].sort();

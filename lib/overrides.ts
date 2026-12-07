@@ -1,0 +1,62 @@
+// data/overrides.json (design §5.2): optional hand corrections. Validated strictly, so a typo fails the build loudly.
+import { DISTANCES, type DistanceKey } from './distances.ts';
+
+export type OverridePR = { distance: DistanceKey; time_s: number; date: string; event?: string; url?: string };
+export type Overrides = {
+  prs?: OverridePR[];
+  races?: { add?: string[]; remove?: string[] };
+  hidden?: string[];
+  upcoming?: { name: string; date: string; distance?: DistanceKey; goal_s?: number };
+};
+
+const KEYS = new Set(DISTANCES.map((d) => d.key));
+const fail = (what: string): never => {
+  throw new Error(`overrides.json: ${what}`);
+};
+const isDate = (v: unknown) =>
+  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v);
+const strings = (v: unknown, what: string) => {
+  if (v !== undefined && !(Array.isArray(v) && v.every((x) => typeof x === 'string'))) fail(`${what} must be a list of run ids`);
+};
+const positive = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+
+export function parseOverrides(text: string | null): Overrides {
+  if (text === null) return {};
+  let o: Record<string, unknown>;
+  try {
+    o = JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    return fail('not valid JSON');
+  }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) fail('must be an object');
+  for (const k of Object.keys(o)) if (!['prs', 'races', 'hidden', 'upcoming'].includes(k)) fail(`unknown key "${k}"`);
+  if (o.prs !== undefined) {
+    if (!Array.isArray(o.prs)) fail('prs must be a list');
+    for (const p of o.prs as Record<string, unknown>[]) {
+      if (!KEYS.has(p?.distance as DistanceKey)) fail(`unknown PR distance "${String(p?.distance)}"`);
+      if (!positive(p.time_s)) fail(`PR time_s must be > 0`);
+      if (!isDate(p.date)) fail(`PR date must be YYYY-MM-DD`);
+    }
+  }
+  const races = o.races as Record<string, unknown> | undefined;
+  if (races !== undefined) {
+    if (!races || typeof races !== 'object' || Array.isArray(races)) fail('races must be an object');
+    for (const k of Object.keys(races)) if (k !== 'add' && k !== 'remove') fail(`unknown races key "${k}"`);
+    strings(races.add, 'races.add');
+    strings(races.remove, 'races.remove');
+  }
+  strings(o.hidden, 'hidden');
+  const u = o.upcoming as Record<string, unknown> | undefined;
+  if (u !== undefined) {
+    if (!u || typeof u.name !== 'string' || !isDate(u.date)) fail('upcoming needs a name and a YYYY-MM-DD date');
+    if (u.distance !== undefined && !KEYS.has(u.distance as DistanceKey)) fail(`unknown upcoming distance "${String(u.distance)}"`);
+    if (u.goal_s !== undefined && !positive(u.goal_s)) fail('upcoming goal_s must be > 0');
+  }
+  return o as Overrides;
+}
+
+// The build ignores hidden runs even when their file exists (design §5.2).
+export function visibleRuns<T extends { id: string }>(runs: T[], o: Overrides): T[] {
+  const hidden = new Set(o.hidden ?? []);
+  return runs.filter((r) => !hidden.has(r.id));
+}
