@@ -574,3 +574,41 @@ test('a failed push with GITHUB_TOKEN prints neither the token nor the auth head
   assert.ok(!r.out.includes('SECRETTOKEN123'));
   assert.ok(!r.out.replace(`::add-mask::${b64}`, '').includes(b64));
 });
+
+// ---- M6: commit reports whether it pushed through GITHUB_OUTPUT ----
+
+// GitHub creates the file per step and expects each step to append to it; a line already there must survive.
+function outputFile(base: string, name: string) {
+  const f = path.join(base, name);
+  writeFileSync(f, 'earlier=1\n');
+  return f;
+}
+const outputLines = (f: string) => readFileSync(f, 'utf8').split('\n').filter(Boolean);
+
+test('commit that pushes data appends changed=true to GITHUB_OUTPUT', () => {
+  const g = twoClones();
+  const out = outputFile(g.base, 'out-1');
+  const r = setup([]).run('commit', { ...GIT_ENV, PORTFOLIO_ROOT: g.a, PUSH_URL: `file://${g.bare}`, GITHUB_OUTPUT: out });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(git(g.base, ['--git-dir', g.bare, 'show', 'main:data/runs/2026/coros-1.json']), '{"id":"coros-1"}');
+  const lines = outputLines(out);
+  assert.ok(lines.includes('changed=true'), lines.join('|'));
+  assert.ok(lines.includes('earlier=1'), `overwrote the file: ${lines.join('|')}`);
+  assert.ok(!lines.includes('changed=false'), lines.join('|'));
+});
+
+test('commit with nothing to commit appends changed=false to GITHUB_OUTPUT', () => {
+  const g = twoClones();
+  const s = setup([]);
+  const env = { ...GIT_ENV, PORTFOLIO_ROOT: g.a, PUSH_URL: `file://${g.bare}` };
+  const first = s.run('commit', { ...env, GITHUB_OUTPUT: outputFile(g.base, 'out-1') });
+  assert.equal(first.code, 0, first.out);
+  const out = outputFile(g.base, 'out-2');
+  const r = s.run('commit', { ...env, GITHUB_OUTPUT: out });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /no changes/i);
+  const lines = outputLines(out);
+  assert.ok(lines.includes('changed=false'), lines.join('|'));
+  assert.ok(lines.includes('earlier=1'), `overwrote the file: ${lines.join('|')}`);
+  assert.ok(!lines.includes('changed=true'), lines.join('|'));
+});
