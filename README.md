@@ -46,7 +46,7 @@ npm run typecheck   # tsc --noEmit
 |---|---|---|
 | Variable | `MCP_ISSUER_URL` | `https://mcpus.coros.com` (the COROS account's region) |
 | Secret | `COROS_TOKEN_JSON` | The CLI's token file, set by the runbook below and rotated by CI |
-| Secret | `SECRETS_PAT` | Fine-grained PAT: this repo only, **Secrets: read and write**, 1-year expiry (set a calendar reminder) |
+| Secret | `SECRETS_PAT` | Fine-grained PAT: this repo only, **Secrets: read and write**, 1-year expiry (set a calendar reminder). Set with `gh secret set SECRETS_PAT --repo Rampex1/running-portfolio` |
 | Variable | `TZ_HOME` | Optional; default `America/Toronto` |
 | Secret | `PRIVATE_ZONES` | Only if `privacy.json` is `{"routes":"hidden"}`: the contents of `.private/zones.json` |
 
@@ -57,7 +57,7 @@ Use this the first time, or when a run fails with a token error (`invalid_grant`
 ```sh
 T=$(mktemp); R=$(mktemp -d)
 MCP_ISSUER_URL=https://mcpus.coros.com MCP_CACHE_ROOT=$R MCP_CACHE_PATH=$T npx -y coros-mcp@0.1.1 login \
-  && test -s "$T" && gh secret set COROS_TOKEN_JSON < "$T"   # approve in the browser
+  && test -s "$T" && gh secret set COROS_TOKEN_JSON --repo Rampex1/running-portfolio < "$T"   # approve in the browser
 rm -rf "$T" "$R"
 ```
 
