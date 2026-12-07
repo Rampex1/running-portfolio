@@ -11,6 +11,7 @@
     "spike": "node --experimental-strip-types --no-warnings scripts/spike.ts"
   },
   "dependencies": {
+    "@garmin/fitsdk": "21.223.0",
     "coros-mcp": "0.1.1"
   },
   "devDependencies": {
