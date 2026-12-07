@@ -15,7 +15,19 @@ function timeAt(xs: DT[], d: number, from = 0): { t: number; j: number } | null 
   return null;
 }
 
-const track = (points: Point[]): DT[] => points.filter((p) => p.dist !== undefined).map((p) => ({ t: p.t, d: p.dist! }));
+const MAX_SPEED = 12; // m/s
+
+// Distance samples, dropping any that go backwards or imply an impossible speed (sensor glitches, resets).
+function track(points: Point[]): DT[] {
+  const out: DT[] = [];
+  for (const p of points) {
+    if (p.dist === undefined || !Number.isFinite(p.dist)) continue;
+    const prev = out[out.length - 1];
+    if (prev && (p.dist < prev.d || (p.dist - prev.d) / Math.max(p.t - prev.t, 1) > MAX_SPEED)) continue;
+    out.push({ t: p.t, d: p.dist });
+  }
+  return out;
+}
 
 // Fastest elapsed time over any stretch of exactly D m. Distance-vs-time is piecewise linear, so the optimum has one
 // end on a sample: try every sample as a start (end interpolated) and as an end (start interpolated). Two pointers, O(n).
@@ -47,7 +59,7 @@ export function bestEfforts(points: Point[], distances: Distance[] = DISTANCES):
   for (const { key, m, bestEffort } of distances) {
     if (!bestEffort || m > total + EPS) continue;
     const s = fastest(xs, m);
-    if (s !== null) out[key] = Math.round(s);
+    if (s !== null && s > 0) out[key] = Math.round(s);
   }
   return out;
 }
@@ -73,11 +85,11 @@ export function splits(points: Point[]): Split[] {
   const marks: { km: number; t: number }[] = [];
   for (let k = 1; k * 1000 <= total + EPS; k++) marks.push({ km: k, t: timeAt(xs, d0 + k * 1000)!.t });
   const rest = total - marks.length * 1000;
-  if (rest >= 50 - EPS) marks.push({ km: Math.round(rest / 10) / 100, t: xs[xs.length - 1]!.t });
+  if (rest >= 50 - EPS) marks.push({ km: Math.floor(rest / 10 + 1e-6) / 100, t: xs[xs.length - 1]!.t });
 
   let t0 = xs[0]!.t;
-  return marks.map(({ km, t }) => {
-    const hrs = points.filter((p) => p.hr !== undefined && p.t > t0 && p.t <= t).map((p) => p.hr!);
+  return marks.map(({ km, t }, i) => {
+    const hrs = points.filter((p) => p.hr !== undefined && (p.t > t0 || (i === 0 && p.t === t0)) && p.t <= t).map((p) => p.hr!);
     const a0 = valueAt(points, 'alt', t0);
     const a1 = valueAt(points, 'alt', t);
     const split: Split = { km, s: Math.round(t - t0) };

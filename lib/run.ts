@@ -29,7 +29,10 @@ export type RunRecord = {
 const BY_CODE: Record<number, Sport> = { 100: 'run', 101: 'treadmill', 102: 'trail', 103: 'track' };
 
 function sportOf(code: number | undefined, subSport: string | undefined): Sport {
-  if (code !== undefined && BY_CODE[code]) return BY_CODE[code];
+  if (code !== undefined) {
+    if (!BY_CODE[code]) throw new Error(`COROS sport code ${code} is not a run`);
+    return BY_CODE[code];
+  }
   return subSport === 'treadmill' || subSport === 'trail' || subSport === 'track' ? subSport : 'run';
 }
 

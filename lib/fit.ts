@@ -53,13 +53,17 @@ export function parseFit(bytes: Uint8Array): Activity {
   if (!session?.startTime) throw new Error('FIT has no running session');
   const start = session.startTime;
 
+  // Only records inside this session: a multi-session file or a stray early timestamp must not leak in.
+  const endT = session.totalElapsedTime === undefined ? Infinity : session.totalElapsedTime + 5;
   const points: Point[] = [];
   for (const r of (messages.recordMesgs ?? []) as Rec[]) {
     if (!r.timestamp) continue;
+    const t = (r.timestamp.getTime() - start.getTime()) / 1000;
+    if (t < 0 || t > endT) continue;
     const hasFix = r.positionLat !== undefined && r.positionLong !== undefined;
     points.push(
       defined({
-        t: (r.timestamp.getTime() - start.getTime()) / 1000,
+        t,
         lat: hasFix ? semicirclesToDeg(r.positionLat!) : undefined,
         lon: hasFix ? semicirclesToDeg(r.positionLong!) : undefined,
         dist: r.distance,
@@ -75,9 +79,9 @@ export function parseFit(bytes: Uint8Array): Activity {
     sport: session.sport!,
     subSport: session.subSport,
     totals: defined({
-      distance_m: session.totalDistance ?? 0,
-      moving_s: session.totalTimerTime ?? 0,
-      elapsed_s: session.totalElapsedTime ?? 0,
+      distance_m: session.totalDistance ?? points.findLast((p) => p.dist !== undefined)?.dist ?? 0,
+      moving_s: session.totalTimerTime ?? session.totalElapsedTime ?? points.at(-1)?.t ?? 0,
+      elapsed_s: session.totalElapsedTime ?? points.at(-1)?.t ?? 0,
       elev_gain_m: session.totalAscent,
       avg_hr: session.avgHeartRate,
       max_hr: session.maxHeartRate,

@@ -6,7 +6,8 @@ export function findDuplicate(candidate: Summary, existing: (Summary & { id: str
   let best: { id: string; dt: number } | null = null;
   for (const e of existing) {
     const dt = Math.abs(Date.parse(e.start) - t) / 1000;
-    const dd = Math.abs(e.distance_m - candidate.distance_m) / Math.max(e.distance_m, candidate.distance_m);
+    const max = Math.max(e.distance_m, candidate.distance_m);
+    const dd = max === 0 ? 0 : Math.abs(e.distance_m - candidate.distance_m) / max;
     if (dt <= 60 && dd <= 0.01 + 1e-12 && (!best || dt < best.dt)) best = { id: e.id, dt };
   }
   return best?.id ?? null;
