@@ -3,12 +3,14 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.6"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "test": "node --experimental-strip-types --no-warnings --test 'tests/**/*.test.ts'",
     "typecheck": "tsc --noEmit",
-    "sync": "node --experimental-strip-types --no-warnings scripts/sync.ts"
+    "sync": "node --experimental-strip-types --no-warnings scripts/sync.ts",
+    "build": "astro build",
+    "dev": "astro dev"
   },
   "dependencies": {
     "@garmin/fitsdk": "21.223.0",

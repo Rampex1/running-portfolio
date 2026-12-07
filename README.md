@@ -2,6 +2,17 @@
 
 A personal running site that updates itself from COROS. The design lives locally in `research/design/running-portfolio.md` (not committed).
 
+## Site
+
+https://rampex1.github.io/running-portfolio/ — built by Astro from `data/` (GitHub Pages). It is deployed:
+- after every sync run that commits a new run (`sync.yml`);
+- every day at 06:17 UTC, so "today", YTD and the streak stay current;
+- on every push to `main` by you (`deploy.yml`), e.g. an `overrides.json` edit. It is live within minutes.
+
+Every deploy builds `main`'s head; the footer shows the commit it was built from. Pull requests run tests and a build (`ci.yml`).
+
+Local preview: `nvm use && npm ci --ignore-scripts && npm run dev` (Node 24, see `.nvmrc`).
+
 ## Hourly sync
 
 `.github/workflows/sync.yml` runs at minute 17 of every hour on the default branch:

@@ -3,3 +3,5 @@ node_modules/
 *.fit.gz
 export/
 .private/
+dist/
+.astro/

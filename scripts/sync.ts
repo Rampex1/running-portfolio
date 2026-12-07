@@ -1,7 +1,7 @@
 // Hourly COROS sync (design §5.3). Each command is one workflow step, so each secret is present only where needed.
 // Logs counts only: never names, labelIds, coordinates, FIT bytes or token values.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { callTool, runCli, type RunOpts } from '../lib/cli.ts';
 import { parseFit } from '../lib/fit.ts';
@@ -198,7 +198,11 @@ const commands: Record<string, () => Promise<void>> = {
     const env = { GIT_AUTHOR_NAME: bot.name, GIT_AUTHOR_EMAIL: bot.email, GIT_COMMITTER_NAME: bot.name, GIT_COMMITTER_EMAIL: bot.email };
     git(['add', 'data']);
     const files = git(['diff', '--cached', '--name-only']).split('\n').filter(Boolean).length;
-    if (!files) return log('commit', 'no changes');
+    const output = (changed: boolean) => process.env.GITHUB_OUTPUT && appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
+    if (!files) {
+      output(false);
+      return log('commit', 'no changes');
+    }
     const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo, PUSH_URL } = process.env;
     let url = PUSH_URL ?? '';
     const secrets: string[] = [];
@@ -220,6 +224,7 @@ const commands: Record<string, () => Promise<void>> = {
     if (!ok(['merge-base', '--is-ancestor', base, 'FETCH_HEAD'])) throw new Error(`${branch} was rewritten upstream; not pushing over it`);
     git(['rebase', '-q', '--onto', 'FETCH_HEAD', base], env); // replays only the sync commit over a concurrent push
     git(['push', '-q', url, `HEAD:${branch}`], env, secrets);
+    output(true);
     log('commit', `${files} file(s) pushed`);
   },
 

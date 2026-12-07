@@ -1,0 +1,63 @@
+---
+// Debug page (M6): proves data → build → deploy. Replaced by the real home page in M7/M8.
+import { execSync } from 'node:child_process';
+import { loadSite } from '../../lib/site.ts';
+import { DISTANCES } from '../../lib/distances.ts';
+
+const site = loadSite(process.cwd(), { tz: process.env.TZ_HOME ?? 'America/Toronto' });
+const sha = (() => {
+  try {
+    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+  } catch {
+    return 'unknown';
+  }
+})();
+const km = (m: number) => (m / 1000).toFixed(1);
+const time = (s: number) => {
+  const t = Math.round(s);
+  const h = Math.floor(t / 3600);
+  const mm = String(Math.floor((t % 3600) / 60)).padStart(h ? 2 : 1, '0');
+  return `${h ? `${h}:` : ''}${mm}:${String(t % 60).padStart(2, '0')}`;
+};
+const day = (iso: string) => iso.slice(0, 10);
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Running — debug</title>
+  </head>
+  <body>
+    <h1>Running (debug page)</h1>
+    <p>Today {site.today} · {site.runs.length} runs · {km(site.totals.allTime.distance_m)} km all time · {km(site.totals.ytd.distance_m)} km this year</p>
+    <p>Streak: {site.streak.current} days (longest {site.streak.longest})</p>
+    {site.lastRun && <p>Last run: {day(site.lastRun.start)} · {km(site.lastRun.distance_m)} km · {site.lastRun.name ?? 'untitled'}</p>}
+
+    <h2>PRs</h2>
+    <table>
+      <tr><th>Distance</th><th>All efforts</th><th>Races only</th></tr>
+      {DISTANCES.map((d) => (
+        <tr>
+          <td>{d.key}</td>
+          <td>{site.prs.all[d.key] ? `${time(site.prs.all[d.key]!.time_s)} (${site.prs.all[d.key]!.source}, ${site.prs.all[d.key]!.date})` : '—'}</td>
+          <td>{site.prs.races[d.key] ? `${time(site.prs.races[d.key]!.time_s)} (${site.prs.races[d.key]!.date})` : '—'}</td>
+        </tr>
+      ))}
+    </table>
+    <p>Strongest: {site.equivalence.strongest ?? '—'} · weakest: {site.equivalence.weakest ?? '—'}</p>
+
+    <h2>Races ({site.races.length})</h2>
+    <ul>{site.races.map((r) => <li>{day(r.start)} · {r.name ?? 'untitled'} · {km(r.distance_m)} km · {time(r.elapsed_s)}</li>)}</ul>
+    {site.upcoming && <p>Upcoming: {site.upcoming.name} on {site.upcoming.date}</p>}
+
+    <h2>Years</h2>
+    <ul>{site.years.map((y) => <li>{y}: {km(site.totals.byYear[y]!.distance_m)} km, {site.totals.byYear[y]!.runs} runs</li>)}</ul>
+
+    <h2>Latest runs</h2>
+    <ul>{site.runs.slice(0, 10).map((r) => <li>{day(r.start)} · {r.sport} · {km(r.distance_m)} km · {time(r.moving_s)}</li>)}</ul>
+
+    <footer>
+      <p>Data from my COROS watch · Last run: {site.lastRun ? day(site.lastRun.start) : '—'} · build {sha}</p>
+    </footer>
+  </body>
+</html>

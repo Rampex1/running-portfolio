@@ -1,0 +1,17 @@
+# Human pushes to main (code, overrides.json) go live in minutes. The sync bot's GITHUB_TOKEN pushes don't trigger this.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/_deploy.yml
