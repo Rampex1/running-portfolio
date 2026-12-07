@@ -134,3 +134,22 @@ test('every node-version is 24', () => {
   }
   assert.ok(seen > 0, 'no workflow sets node-version');
 });
+
+// ---- Review fixes (M6) ----
+{
+  const wf = (name: string) => readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
+  const deployJob = (text: string) => text.slice(text.search(/^\s{2}deploy:\s*$/m));
+
+  test('no caller passes secrets to the deploy job, and each grants pages/id-token write', () => {
+    for (const name of ['sync.yml', 'deploy.yml']) {
+      const body = deployJob(wf(name));
+      assert.ok(!/secrets:/.test(body), `${name} deploy job passes secrets`);
+      assert.match(body, /pages: write/, name);
+      assert.match(body, /id-token: write/, name);
+    }
+  });
+
+  test('builds run with Astro telemetry disabled', () => {
+    for (const name of ['_deploy.yml', 'ci.yml']) assert.match(wf(name), /ASTRO_TELEMETRY_DISABLED: 1/, name);
+  });
+}
