@@ -647,3 +647,14 @@ test('a training word in the name ("Easy", "Tempo", "Workout", "Interval", "Long
     assert.equal(isRace(run({ name, distance_m: name.includes('21') ? 21100 : name.includes('10') ? 10000 : 5000 }), {}), false, name);
   assert.equal(isRace(run({ name: 'Easy 10k' }), { races: { add: ['x'] } }), false);
 });
+
+test('a race with an official PR on the same date is represented by the official time only (no GPS-distance PR)', () => {
+  const meet = run({ id: 'meet', name: 'Meet 1.5k', distance_m: 1592, elapsed_s: 281, start: '2025-10-26T10:00:00-04:00' });
+  const o = { prs: [{ distance: '1500m' as const, time_s: 281, date: '2025-10-26' }], races: { add: ['meet'] } };
+  assert.equal(isRace(meet, o), true);
+  for (const mode of ['all', 'races'] as const) {
+    const p = prProgression([meet], o, mode);
+    assert.equal(p['1mi'], undefined, mode);
+    assert.equal(p['1500m']!.at(-1)!.source, 'official');
+  }
+});

@@ -85,8 +85,9 @@ export function isRace(run: RunRecord, o: Overrides): boolean {
 export function prProgression(all: RunRecord[], o: Overrides, mode: 'all' | 'races'): Progression {
   type Cand = Omit<Step, 'delta_s'> & { distance: DistanceKey };
   const cands: Cand[] = [];
+  const officialDates = new Set((o.prs ?? []).map((p) => p.date)); // that day's race is recorded by its official time
   for (const r of visibleRuns(all, o)) {
-    const target = isRace(r, o) ? raceTarget(r) : null;
+    const target = isRace(r, o) && !officialDates.has(localDate(r)) ? raceTarget(r) : null;
     if (target) cands.push({ distance: target, date: localDate(r), time_s: r.elapsed_s, run_id: r.id, source: 'race' });
     if (mode === 'all' && r.sport !== 'treadmill') {
       for (const d of DISTANCES) {
