@@ -2,9 +2,26 @@
 
 A personal running site that updates itself from COROS. The design lives locally in `research/design/running-portfolio.md` (not committed).
 
-## Status: M1 spike
+## Hourly sync
 
-`.github/workflows/spike.yml` (manual) shows that the official COROS MCP works unattended from GitHub Actions. It restores the COROS token from a secret, can force a token refresh, lists the last 14 days of runs, downloads one FIT file, and saves any rotated token back to the secret. It logs only counts, shapes and booleans: no token values, no FIT bytes, no coordinates.
+`.github/workflows/sync.yml` runs at minute 17 of every hour on the default branch:
+- restores the COROS token;
+- lists the last 7 days of runs;
+- downloads each new run's FIT and writes `data/runs/<YYYY>/coros-<id>.json`;
+- commits, rebasing over any concurrent push;
+- saves a rotated token back to the secret.
+
+Each run in the list is handled one way:
+- **Already written:** only its name is updated, with no download.
+- **Same run already imported** (start within 60 s, distance within 1 %): skipped.
+- **Listed in `data/overrides.json` `hidden`:** never written.
+- **Failed to download or parse:** recorded in `data/sync-failures.json` and retried after 24 h. The job turns red only after the good runs are committed.
+
+The logs show counts only: no names, ids, coordinates or token values.
+
+- **Dry run:** start the workflow by hand with `dry_run: true`. It lists and plans without downloading, writing or committing anything.
+- **Hiding a run:** add its id to `hidden` in `data/overrides.json`, e.g. `{"hidden": ["coros-123"]}`. For a run from the last 7 days that came from the import, add its `coros-<id>` too. Its imported file is not written, so sync can't match it as a duplicate.
+- **Local commands:** `npm run sync -- <restore|list|save-token|process|heartbeat|commit|report>`. They need `RUNNER_TEMP`, and are normally run only by the workflow.
 
 ```sh
 npm ci --ignore-scripts
@@ -19,6 +36,8 @@ npm run typecheck   # tsc --noEmit
 | Variable | `MCP_ISSUER_URL` | `https://mcpus.coros.com` (the COROS account's region) |
 | Secret | `COROS_TOKEN_JSON` | The CLI's token file, set by the runbook below and rotated by CI |
 | Secret | `SECRETS_PAT` | Fine-grained PAT: this repo only, **Secrets: read and write**, 1-year expiry (set a calendar reminder) |
+| Variable | `TZ_HOME` | Optional; default `America/Toronto` |
+| Secret | `PRIVATE_ZONES` | Only if `privacy.json` is `{"routes":"hidden"}`: the contents of `.private/zones.json` |
 
 ## Re-login runbook
 
@@ -35,9 +54,9 @@ The `&& test -s` makes sure a failed or cancelled login never overwrites the sec
 
 This gives CI its own token family. Never use that token file on a laptop afterwards, because a local call could rotate it and leave CI's copy stale.
 
-If a run fails because the access token was rejected before it expired, the CLI won't refresh by itself. Run the `spike` workflow with `force_refresh: true`.
+If a run fails because the access token was rejected before it expired, the CLI won't refresh by itself. Run the `sync` workflow by hand with `force_refresh: true`.
 
-Known limit (for M4): the CLI's refresh request has no timeout of its own. If the 90 s wrapper timeout kills it after COROS rotated the token but before the response was saved, the new refresh token is lost and a re-login is needed.
+Known limit: the CLI's refresh request has no timeout of its own. If the 90 s wrapper timeout kills it after COROS rotated the token but before the response was saved, the new refresh token is lost and a re-login is needed.
 
 ## History import (one-time, local)
 

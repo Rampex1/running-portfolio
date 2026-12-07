@@ -1,0 +1,68 @@
+name: sync
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List and plan only; download, write and commit nothing
+        type: boolean
+        default: false
+      force_refresh:
+        description: Force a token refresh (sets expires_at_epoch to 0)
+        type: boolean
+        default: false
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MCP_ISSUER_URL: ${{ vars.MCP_ISSUER_URL }}
+      TZ_HOME: ${{ vars.TZ_HOME || 'America/Toronto' }}
+    steps:
+      # No git credential is stored, so the COROS CLI never sees one; only the commit step gets GITHUB_TOKEN.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Restore token
+        env:
+          COROS_TOKEN_JSON: ${{ secrets.COROS_TOKEN_JSON }}
+        run: npm run --silent sync -- restore ${{ inputs.force_refresh && '--force-expiry' || '' }}
+      - name: List runs (last 7 days)
+        run: npm run --silent sync -- list
+      - name: Save token
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
+        run: npm run --silent sync -- save-token
+      - name: Process runs
+        env:
+          PRIVATE_ZONES: ${{ secrets.PRIVATE_ZONES }}
+        run: npm run --silent sync -- process ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Heartbeat
+        if: ${{ !inputs.dry_run }}
+        run: npm run --silent sync -- heartbeat
+      - name: Commit
+        if: ${{ !inputs.dry_run }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run --silent sync -- commit
+      - name: Save token (always)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
+        run: npm run --silent sync -- save-token
+      - name: Report
+        if: always()
+        run: npm run --silent sync -- report
