@@ -1,0 +1,576 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  currentPRs,
+  equivalence,
+  isRace,
+  prProgression,
+  raceTarget,
+  riegel,
+  streak,
+  todayIn,
+  totals,
+  yearInReview,
+  yearsWithRuns,
+} from '../lib/derive.ts';
+import type { RunRecord } from '../lib/run.ts';
+
+let seq = 0;
+function run(over: Partial<RunRecord> = {}): RunRecord {
+  return {
+    id: `r${++seq}`,
+    source: 'import',
+    sport: 'run',
+    name: null,
+    start: '2026-06-01T08:00:00-04:00',
+    distance_m: 5000,
+    moving_s: 1500,
+    elapsed_s: 1550,
+    elev_gain_m: null,
+    avg_hr: null,
+    max_hr: null,
+    avg_cadence: null,
+    splits: [],
+    best_efforts: {},
+    route: null,
+    hr_series: [],
+    pace_series: [],
+    ...over,
+  };
+}
+
+// A run on a local date (morning, EST offset is fine since only the date part is read).
+const on = (date: string, over: Partial<RunRecord> = {}) => run({ start: `${date}T08:00:00-05:00`, ...over });
+
+// Independent oracle for riegel, so equivalence tests don't lean on the implementation's riegel.
+const rg = (t: number, from: number, to: number) => t * (to / from) ** 1.06;
+const M = { '1mi': 1609.34, '5k': 5000, '10k': 10000, HM: 21097.5, M: 42195 };
+
+// ---------- todayIn ----------
+
+test('todayIn gives the local date in Toronto when UTC is already the next day', () => {
+  assert.equal(todayIn('America/Toronto', new Date('2026-12-08T03:00:00Z')), '2026-12-07');
+});
+
+test('todayIn gives the UTC date for UTC', () => {
+  assert.equal(todayIn('UTC', new Date('2026-12-08T03:00:00Z')), '2026-12-08');
+});
+
+test('todayIn zero-pads month and day', () => {
+  assert.equal(todayIn('UTC', new Date('2026-01-05T12:00:00Z')), '2026-01-05');
+});
+
+// ---------- totals ----------
+
+test('totals ytd counts only runs in the local year of today', () => {
+  const runs = [on('2025-12-30', { distance_m: 8000, moving_s: 2400 }), on('2026-02-01', { distance_m: 5000, moving_s: 1500 })];
+  const t = totals(runs, '2026-12-07');
+  assert.deepEqual(t.ytd, { runs: 1, distance_m: 5000, moving_s: 1500 });
+  assert.deepEqual(t.allTime, { runs: 2, distance_m: 13000, moving_s: 3900 });
+});
+
+test('totals byYear splits runs by local year', () => {
+  const runs = [on('2025-12-30', { distance_m: 8000, moving_s: 2400 }), on('2026-02-01', { distance_m: 5000, moving_s: 1500 })];
+  const t = totals(runs, '2026-12-07');
+  assert.deepEqual(t.byYear, {
+    '2025': { runs: 1, distance_m: 8000, moving_s: 2400 },
+    '2026': { runs: 1, distance_m: 5000, moving_s: 1500 },
+  });
+});
+
+test('a run at 23:30 local on Dec 31 counts in that year, month and day, not the UTC next day', () => {
+  const r = run({ start: '2026-12-31T23:30:00-05:00', distance_m: 6000, moving_s: 1800 });
+  const t = totals([r], '2026-12-31');
+  const s = { runs: 1, distance_m: 6000, moving_s: 1800 };
+  assert.deepEqual(t.byYear, { '2026': s });
+  assert.deepEqual(t.byMonth, { '2026-12': s });
+  assert.deepEqual(t.byDay, { '2026-12-31': s });
+  assert.deepEqual(t.ytd, s);
+});
+
+test('ISO week: Monday 2026-12-28 and Sunday 2027-01-03 are both 2026-W53', () => {
+  const t = totals([on('2026-12-28'), on('2027-01-03')], '2027-01-03');
+  assert.deepEqual(Object.keys(t.byWeek), ['2026-W53']);
+  assert.equal(t.byWeek['2026-W53']!.runs, 2);
+});
+
+test('ISO week: Monday 2027-01-04 is 2027-W01', () => {
+  const t = totals([on('2027-01-04')], '2027-01-04');
+  assert.deepEqual(Object.keys(t.byWeek), ['2027-W01']);
+});
+
+test('ISO week: 2025-12-29 belongs to 2026-W01', () => {
+  const t = totals([on('2025-12-29')], '2026-01-01');
+  assert.deepEqual(Object.keys(t.byWeek), ['2026-W01']);
+});
+
+test('ISO week keys are zero-padded (2026-01-28 is 2026-W05)', () => {
+  const t = totals([on('2026-01-28')], '2026-02-01');
+  assert.deepEqual(Object.keys(t.byWeek), ['2026-W05']);
+});
+
+test('byDay sums two runs on the same day, including moving_s', () => {
+  const t = totals(
+    [on('2026-12-07', { distance_m: 5000, moving_s: 1500 }), run({ start: '2026-12-07T18:00:00-05:00', distance_m: 3000, moving_s: 1000 })],
+    '2026-12-07',
+  );
+  assert.deepEqual(t.byDay, { '2026-12-07': { runs: 2, distance_m: 8000, moving_s: 2500 } });
+});
+
+test('byMonth keys are YYYY-MM', () => {
+  const t = totals([on('2026-03-02'), on('2026-03-20'), on('2026-04-01')], '2026-12-07');
+  assert.deepEqual(Object.keys(t.byMonth).sort(), ['2026-03', '2026-04']);
+  assert.equal(t.byMonth['2026-03']!.runs, 2);
+});
+
+test('totals of no runs are zero sums and empty maps', () => {
+  const zero = { runs: 0, distance_m: 0, moving_s: 0 };
+  assert.deepEqual(totals([], '2026-12-07'), { allTime: zero, ytd: zero, byYear: {}, byMonth: {}, byWeek: {}, byDay: {} });
+});
+
+// ---------- streak ----------
+
+test('streak: runs today and the 2 previous days give current 3 ending today', () => {
+  const s = streak([on('2026-12-05'), on('2026-12-06'), on('2026-12-07')], '2026-12-07');
+  assert.deepEqual(s, { current: 3, longest: 3, currentEnds: '2026-12-07' });
+});
+
+test('streak: a last run yesterday still gives current 3, ending yesterday', () => {
+  const s = streak([on('2026-12-04'), on('2026-12-05'), on('2026-12-06')], '2026-12-07');
+  assert.deepEqual(s, { current: 3, longest: 3, currentEnds: '2026-12-06' });
+});
+
+test('streak: a last run 2 days ago gives current 0 and currentEnds null', () => {
+  const s = streak([on('2026-12-03'), on('2026-12-04'), on('2026-12-05')], '2026-12-07');
+  assert.deepEqual(s, { current: 0, longest: 3, currentEnds: null });
+});
+
+test('streak is unaffected by DST start (offsets -05:00 then -04:00)', () => {
+  const runs = [
+    run({ start: '2026-03-07T23:45:00-05:00' }),
+    run({ start: '2026-03-08T23:45:00-04:00' }),
+    run({ start: '2026-03-09T23:45:00-04:00' }),
+  ];
+  assert.deepEqual(streak(runs, '2026-03-09'), { current: 3, longest: 3, currentEnds: '2026-03-09' });
+});
+
+test('streak is unaffected by DST end (offsets -04:00 then -05:00)', () => {
+  const runs = [
+    run({ start: '2026-10-31T23:45:00-04:00' }),
+    run({ start: '2026-11-01T23:45:00-05:00' }),
+    run({ start: '2026-11-02T23:45:00-05:00' }),
+  ];
+  assert.deepEqual(streak(runs, '2026-11-02'), { current: 3, longest: 3, currentEnds: '2026-11-02' });
+});
+
+test('streak uses the local date, not UTC (23:30 local yesterday is yesterday)', () => {
+  const s = streak([run({ start: '2026-12-06T23:30:00-05:00' })], '2026-12-07');
+  assert.deepEqual(s, { current: 1, longest: 1, currentEnds: '2026-12-06' });
+});
+
+test('streak: two runs on one day count once', () => {
+  const runs = [on('2026-12-06'), run({ start: '2026-12-07T07:00:00-05:00' }), run({ start: '2026-12-07T19:00:00-05:00' })];
+  assert.deepEqual(streak(runs, '2026-12-07'), { current: 2, longest: 2, currentEnds: '2026-12-07' });
+});
+
+test('streak: longest can exceed current', () => {
+  const runs = ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-12-06', '2026-12-07'].map((d) => on(d));
+  assert.deepEqual(streak(runs, '2026-12-07'), { current: 2, longest: 5, currentEnds: '2026-12-07' });
+});
+
+test('streak spans month and year boundaries', () => {
+  const runs = [on('2026-12-30'), on('2026-12-31'), on('2027-01-01')];
+  assert.deepEqual(streak(runs, '2027-01-01'), { current: 3, longest: 3, currentEnds: '2027-01-01' });
+});
+
+test('streak does not depend on input order', () => {
+  const runs = [on('2026-12-07'), on('2026-12-05'), on('2026-12-06')];
+  assert.deepEqual(streak(runs, '2026-12-07'), { current: 3, longest: 3, currentEnds: '2026-12-07' });
+});
+
+test('streak of no runs is {0, 0, null}', () => {
+  assert.deepEqual(streak([], '2026-12-07'), { current: 0, longest: 0, currentEnds: null });
+});
+
+// ---------- raceTarget / isRace ----------
+
+test('raceTarget: 10150 m is 10k (1.5 % off)', () => {
+  assert.equal(raceTarget(run({ distance_m: 10150 })), '10k');
+});
+
+test('raceTarget: 10400 m is null (4 % off)', () => {
+  assert.equal(raceTarget(run({ distance_m: 10400 })), null);
+});
+
+test('raceTarget: 1609 m is 1mi', () => {
+  assert.equal(raceTarget(run({ distance_m: 1609 })), '1mi');
+});
+
+test('raceTarget: just inside and just outside 3 % of the marathon', () => {
+  assert.equal(raceTarget(run({ distance_m: 43460 })), 'M');
+  assert.equal(raceTarget(run({ distance_m: 43500 })), null);
+});
+
+test('raceTarget: 1k and 1500m are never targets', () => {
+  assert.equal(raceTarget(run({ distance_m: 1000 })), null);
+  assert.equal(raceTarget(run({ distance_m: 1500 })), null);
+});
+
+test('raceTarget: 0 m is null', () => {
+  assert.equal(raceTarget(run({ distance_m: 0 })), null);
+});
+
+test('isRace: "City 10K" at 10150 m is a race', () => {
+  const r = run({ name: 'City 10K', distance_m: 10150 });
+  assert.equal(raceTarget(r), '10k');
+  assert.equal(isRace(r, {}), true);
+});
+
+test('isRace: "City 10K" at 10400 m is not a race (no target)', () => {
+  assert.equal(isRace(run({ name: 'City 10K', distance_m: 10400 }), {}), false);
+});
+
+test('isRace: "Tempo run" at 5000 m is not a race (name does not match)', () => {
+  assert.equal(isRace(run({ name: 'Tempo run', distance_m: 5000 }), {}), false);
+});
+
+test('isRace: races.add makes an untitled 7000 m run a race though raceTarget is null', () => {
+  const r = run({ id: 'x7', name: null, distance_m: 7000 });
+  assert.equal(raceTarget(r), null);
+  assert.equal(isRace(r, { races: { add: ['x7'] } }), true);
+});
+
+test('isRace: races.remove beats a name match', () => {
+  const r = run({ id: 'x5', name: 'Spring 5K', distance_m: 5000 });
+  assert.equal(isRace(r, { races: { remove: ['x5'] } }), false);
+});
+
+test('isRace: races.remove beats races.add', () => {
+  const r = run({ id: 'x5', name: null, distance_m: 5000 });
+  assert.equal(isRace(r, { races: { add: ['x5'], remove: ['x5'] } }), false);
+});
+
+test('isRace: "PARKRUN" at 5000 m is a race (case-insensitive)', () => {
+  assert.equal(isRace(run({ name: 'PARKRUN', distance_m: 5000 }), {}), true);
+});
+
+test('isRace: "Marathon" at 42195 m is a race', () => {
+  assert.equal(isRace(run({ name: 'Marathon', distance_m: 42195 }), {}), true);
+});
+
+test('isRace: "15k loop" at 15000 m is not a race', () => {
+  assert.equal(isRace(run({ name: '15k loop', distance_m: 15000 }), {}), false);
+});
+
+test('isRace: "15k loop" at 5000 m is not a race (5k needs a word boundary)', () => {
+  assert.equal(isRace(run({ name: '15k loop', distance_m: 5000 }), {}), false);
+});
+
+test('isRace: a null name never matches', () => {
+  assert.equal(isRace(run({ name: null, distance_m: 5000 }), {}), false);
+});
+
+// ---------- prProgression 'all' ----------
+
+test("'all': efforts 1300, 1250, 1280 on increasing dates give 2 steps", () => {
+  const runs = [
+    on('2026-01-10', { id: 'a', best_efforts: { '5k': 1300 } }),
+    on('2026-02-10', { id: 'b', best_efforts: { '5k': 1250 } }),
+    on('2026-03-10', { id: 'c', best_efforts: { '5k': 1280 } }),
+  ];
+  assert.deepEqual(prProgression(runs, {}, 'all'), {
+    '5k': [
+      { date: '2026-01-10', time_s: 1300, run_id: 'a', source: 'effort', delta_s: null },
+      { date: '2026-02-10', time_s: 1250, run_id: 'b', source: 'effort', delta_s: -50 },
+    ],
+  });
+});
+
+test("'all': candidates are ordered by date, not input order", () => {
+  const runs = [
+    on('2026-03-10', { id: 'c', best_efforts: { '5k': 1280 } }),
+    on('2026-01-10', { id: 'a', best_efforts: { '5k': 1300 } }),
+    on('2026-02-10', { id: 'b', best_efforts: { '5k': 1250 } }),
+  ];
+  const steps = prProgression(runs, {}, 'all')['5k']!;
+  assert.deepEqual(
+    steps.map((s) => s.run_id),
+    ['a', 'b'],
+  );
+});
+
+test("'all': a treadmill run's faster effort is ignored", () => {
+  const runs = [
+    on('2026-01-10', { id: 'a', best_efforts: { '5k': 1300 } }),
+    on('2026-02-10', { id: 'tm', sport: 'treadmill', best_efforts: { '5k': 1100 } }),
+  ];
+  const steps = prProgression(runs, {}, 'all')['5k']!;
+  assert.deepEqual(
+    steps.map((s) => s.run_id),
+    ['a'],
+  );
+});
+
+test("'all': a treadmill run in races.add with a target counts as a race", () => {
+  const r = on('2026-02-10', { id: 'tm', sport: 'treadmill', distance_m: 5000, elapsed_s: 1200, best_efforts: { '5k': 1190 } });
+  assert.deepEqual(prProgression([r], { races: { add: ['tm'] } }, 'all'), {
+    '5k': [{ date: '2026-02-10', time_s: 1200, run_id: 'tm', source: 'race', delta_s: null }],
+  });
+});
+
+test("'all': '1500m' appears only from an override PR, never from best_efforts", () => {
+  const r = on('2026-02-10', { id: 'a', best_efforts: { '1500m': 280, '1k': 180 } });
+  assert.equal(prProgression([r], {}, 'all')['1500m'], undefined);
+  const withOverride = prProgression([r], { prs: [{ distance: '1500m', time_s: 290, date: '2025-05-01' }] }, 'all');
+  assert.deepEqual(withOverride['1500m'], [{ date: '2025-05-01', time_s: 290, run_id: null, source: 'official', delta_s: null }]);
+});
+
+test("'all': steps are dated by the run's local date", () => {
+  const r = run({ id: 'late', start: '2026-12-31T23:30:00-05:00', best_efforts: { '5k': 1300 } });
+  assert.equal(prProgression([r], {}, 'all')['5k']![0]!.date, '2026-12-31');
+});
+
+test("'all': distances without candidates are absent", () => {
+  const r = on('2026-02-10', { best_efforts: { '5k': 1300 } });
+  assert.deepEqual(Object.keys(prProgression([r], {}, 'all')), ['5k']);
+  assert.deepEqual(prProgression([], {}, 'all'), {});
+});
+
+test("'all': a race's best effort can beat its elapsed time", () => {
+  const r = on('2026-04-12', { id: 'spring', name: 'Spring 5K', distance_m: 5050, elapsed_s: 1320, best_efforts: { '5k': 1290 } });
+  const steps = prProgression([r], {}, 'all')['5k']!;
+  assert.deepEqual(steps.at(-1), { date: '2026-04-12', time_s: 1290, run_id: 'spring', source: 'effort', delta_s: steps.length === 1 ? null : -30 });
+});
+
+// ---------- prProgression 'races' ----------
+
+test("'races': 'Spring 5K' at 5050 m gives its elapsed time, not its best effort", () => {
+  const r = on('2026-04-12', { id: 'spring', name: 'Spring 5K', distance_m: 5050, elapsed_s: 1320, best_efforts: { '5k': 1290, '1k': 240 } });
+  assert.deepEqual(prProgression([r], {}, 'races'), {
+    '5k': [{ date: '2026-04-12', time_s: 1320, run_id: 'spring', source: 'race', delta_s: null }],
+  });
+});
+
+test("'races': non-races are ignored", () => {
+  const r = on('2026-04-12', { name: 'Morning run', distance_m: 5000, elapsed_s: 1200, best_efforts: { '5k': 1200 } });
+  assert.deepEqual(prProgression([r], {}, 'races'), {});
+});
+
+test("'races': a races.add run with no target is ignored", () => {
+  const r = on('2026-04-12', { id: 'x7', distance_m: 7000, elapsed_s: 2000 });
+  assert.deepEqual(prProgression([r], { races: { add: ['x7'] } }, 'races'), {});
+});
+
+test("'races': override PRs are included", () => {
+  assert.deepEqual(prProgression([], { prs: [{ distance: '10k', time_s: 2500, date: '2025-09-01' }] }, 'races'), {
+    '10k': [{ date: '2025-09-01', time_s: 2500, run_id: null, source: 'official', delta_s: null }],
+  });
+});
+
+// ---------- ties ----------
+
+test('an override equal to the current best adds an official step with delta_s 0', () => {
+  const runs = [on('2026-01-10', { id: 'a', best_efforts: { '5k': 1250 } })];
+  const o = { prs: [{ distance: '5k' as const, time_s: 1250, date: '2026-02-01' }] };
+  assert.deepEqual(prProgression(runs, o, 'all')['5k'], [
+    { date: '2026-01-10', time_s: 1250, run_id: 'a', source: 'effort', delta_s: null },
+    { date: '2026-02-01', time_s: 1250, run_id: null, source: 'official', delta_s: 0 },
+  ]);
+});
+
+test('a later effort equal to the current best adds no step', () => {
+  const runs = [on('2026-01-10', { id: 'a', best_efforts: { '5k': 1250 } }), on('2026-02-10', { id: 'b', best_efforts: { '5k': 1250 } })];
+  assert.deepEqual(
+    prProgression(runs, {}, 'all')['5k']!.map((s) => s.run_id),
+    ['a'],
+  );
+});
+
+test('a later effort equal to an official best adds no step', () => {
+  const runs = [on('2026-02-10', { id: 'b', best_efforts: { '5k': 1250 } })];
+  const o = { prs: [{ distance: '5k' as const, time_s: 1250, date: '2026-01-01' }] };
+  assert.deepEqual(
+    prProgression(runs, o, 'all')['5k']!.map((s) => s.source),
+    ['official'],
+  );
+});
+
+test('a second official equal to an official best adds no step', () => {
+  const o = {
+    prs: [
+      { distance: '5k' as const, time_s: 1250, date: '2026-01-01' },
+      { distance: '5k' as const, time_s: 1250, date: '2026-03-01' },
+    ],
+  };
+  assert.equal(prProgression([], o, 'all')['5k']!.length, 1);
+});
+
+// ---------- hidden ----------
+
+test("a hidden run's best effort never appears in prProgression", () => {
+  const runs = [on('2026-01-10', { id: 'a', best_efforts: { '5k': 1300 } }), on('2026-02-10', { id: 'h', best_efforts: { '5k': 1000, '10k': 2100 } })];
+  const p = prProgression(runs, { hidden: ['h'] }, 'all');
+  assert.deepEqual(Object.keys(p), ['5k']);
+  assert.deepEqual(
+    p['5k']!.map((s) => s.run_id),
+    ['a'],
+  );
+});
+
+test('a hidden race never appears in races mode', () => {
+  const r = on('2026-04-12', { id: 'h', name: 'Spring 5K', distance_m: 5000, elapsed_s: 1300 });
+  assert.deepEqual(prProgression([r], { hidden: ['h'] }, 'races'), {});
+});
+
+// ---------- currentPRs ----------
+
+test('currentPRs takes the last step of each distance', () => {
+  const runs = [
+    on('2026-01-10', { id: 'a', best_efforts: { '5k': 1300, '10k': 2700 } }),
+    on('2026-02-10', { id: 'b', best_efforts: { '5k': 1250 } }),
+  ];
+  assert.deepEqual(currentPRs(prProgression(runs, {}, 'all')), {
+    '5k': { date: '2026-02-10', time_s: 1250, run_id: 'b', source: 'effort', delta_s: -50 },
+    '10k': { date: '2026-01-10', time_s: 2700, run_id: 'a', source: 'effort', delta_s: null },
+  });
+});
+
+test('currentPRs of an empty progression is empty', () => {
+  assert.deepEqual(currentPRs({}), {});
+});
+
+// ---------- riegel / equivalence ----------
+
+test('riegel(1200, 5000, 10000) is about 2501.9', () => {
+  assert.ok(Math.abs(riegel(1200, 5000, 10000) - 2501.9) <= 0.5, String(riegel(1200, 5000, 10000)));
+});
+
+test('riegel to the same distance returns the same time', () => {
+  assert.equal(riegel(1200, 5000, 5000), 1200);
+});
+
+test('equivalence with 3 PRs: each prediction is the mean of the two others', () => {
+  const prs = { '5k': { time_s: 1200 }, '10k': { time_s: 2500 }, HM: { time_s: 5600 } };
+  const e = equivalence(prs);
+  const exp = {
+    '5k': (rg(2500, M['10k'], M['5k']) + rg(5600, M.HM, M['5k'])) / 2,
+    '10k': (rg(1200, M['5k'], M['10k']) + rg(5600, M.HM, M['10k'])) / 2,
+    HM: (rg(1200, M['5k'], M.HM) + rg(2500, M['10k'], M.HM)) / 2,
+  };
+  for (const k of ['5k', '10k', 'HM'] as const) {
+    const d = e.byDistance[k]!;
+    assert.equal(d.actual_s, prs[k].time_s);
+    assert.ok(Math.abs(d.predicted_s! - exp[k]) < 1e-6, `${k}: ${d.predicted_s} vs ${exp[k]}`);
+    assert.ok(Math.abs(d.gap_s! - (exp[k] - prs[k].time_s)) < 1e-6, `${k} gap: ${d.gap_s}`);
+  }
+});
+
+test('equivalence with 4 PRs: each prediction is the middle of the three others', () => {
+  const prs = { '1mi': { time_s: 360 }, '5k': { time_s: 1200 }, '10k': { time_s: 2500 }, HM: { time_s: 5600 } };
+  const e = equivalence(prs);
+  const keys = ['1mi', '5k', '10k', 'HM'] as const;
+  for (const k of keys) {
+    const preds = keys
+      .filter((d) => d !== k)
+      .map((d) => rg(prs[d].time_s, M[d], M[k]))
+      .sort((a, b) => a - b);
+    assert.ok(Math.abs(e.byDistance[k]!.predicted_s! - preds[1]!) < 1e-6, `${k}: ${e.byDistance[k]!.predicted_s} vs ${preds[1]}`);
+  }
+});
+
+test('equivalence: strongest has the largest gap, weakest the smallest', () => {
+  // 10k is faster than 5k predicts (gap ~ +101.9); 5k is slower than 10k predicts (gap ~ -48.9).
+  const e = equivalence({ '5k': { time_s: 1200 }, '10k': { time_s: 2400 } });
+  assert.ok(e.byDistance['10k']!.gap_s! > 0);
+  assert.ok(e.byDistance['5k']!.gap_s! < 0);
+  assert.equal(e.strongest, '10k');
+  assert.equal(e.weakest, '5k');
+});
+
+test('equivalence with a single PR has null prediction, gap, strongest and weakest', () => {
+  assert.deepEqual(equivalence({ '5k': { time_s: 1200 } }), {
+    byDistance: { '5k': { actual_s: 1200, predicted_s: null, gap_s: null } },
+    strongest: null,
+    weakest: null,
+  });
+});
+
+test('equivalence with no PRs is empty with null strongest and weakest', () => {
+  assert.deepEqual(equivalence({}), { byDistance: {}, strongest: null, weakest: null });
+});
+
+// ---------- yearInReview / yearsWithRuns ----------
+
+function season(): RunRecord[] {
+  return [
+    on('2025-12-31', { id: 'y25', distance_m: 10000, moving_s: 3000, best_efforts: { '5k': 1400 } }),
+    on('2026-01-05', { id: 'jan', distance_m: 5000, moving_s: 1500, best_efforts: { '5k': 1300 } }),
+    on('2026-03-10', { id: 'mar1', distance_m: 8000, moving_s: 2400, best_efforts: { '5k': 1250 } }),
+    on('2026-03-20', { id: 'mar2', distance_m: 8000, moving_s: 2400 }),
+    on('2026-06-01', { id: 'race', name: 'City 10K', distance_m: 10050, moving_s: 2590, elapsed_s: 2600 }),
+    on('2026-07-01', { id: 'long', distance_m: 12000, moving_s: 3900 }),
+    on('2027-01-02', { id: 'pk', name: 'Parkrun', distance_m: 5000, moving_s: 1200, elapsed_s: 1200, best_efforts: { '5k': 1200 } }),
+    on('2027-02-01', { id: 'y27', distance_m: 30000, moving_s: 10000 }),
+  ];
+}
+
+const byDistDate = (a: { distance: string; date: string }, b: { distance: string; date: string }) =>
+  a.distance === b.distance ? a.date.localeCompare(b.date) : a.distance.localeCompare(b.distance);
+
+test('yearInReview totals sum only runs in that local year', () => {
+  assert.deepEqual(yearInReview(season(), {}, '2026').totals, { runs: 5, distance_m: 43050, moving_s: 12790 });
+});
+
+test('yearInReview biggestMonth is the month with the most distance', () => {
+  assert.deepEqual(yearInReview(season(), {}, '2026').biggestMonth, { month: '2026-03', distance_m: 16000 });
+});
+
+test('yearInReview longestRun is the longest run in that year only', () => {
+  assert.deepEqual(yearInReview(season(), {}, '2026').longestRun, { id: 'long', distance_m: 12000 });
+});
+
+test("yearInReview prsSet holds only that year's 'all'-mode steps, with their distance", () => {
+  const got = [...yearInReview(season(), {}, '2026').prsSet].sort(byDistDate);
+  assert.deepEqual(got, [
+    { distance: '10k', date: '2026-06-01', time_s: 2600, run_id: 'race', source: 'race', delta_s: null },
+    { distance: '5k', date: '2026-01-05', time_s: 1300, run_id: 'jan', source: 'effort', delta_s: -100 },
+    { distance: '5k', date: '2026-03-10', time_s: 1250, run_id: 'mar1', source: 'effort', delta_s: -50 },
+  ]);
+});
+
+test('yearInReview races holds only race ids from that year', () => {
+  assert.deepEqual(yearInReview(season(), {}, '2026').races, ['race']);
+  assert.deepEqual(yearInReview(season(), {}, '2027').races, ['pk']);
+});
+
+test('yearInReview drops hidden runs from totals, longestRun and prsSet', () => {
+  const runs = [...season(), on('2026-08-01', { id: 'h', distance_m: 40000, moving_s: 14000, best_efforts: { '5k': 1000 } })];
+  const y = yearInReview(runs, { hidden: ['h'] }, '2026');
+  assert.deepEqual(y.totals, { runs: 5, distance_m: 43050, moving_s: 12790 });
+  assert.deepEqual(y.longestRun, { id: 'long', distance_m: 12000 });
+  assert.ok(y.prsSet.every((s) => s.run_id !== 'h'));
+  assert.deepEqual(y.biggestMonth, { month: '2026-03', distance_m: 16000 });
+});
+
+test('yearInReview of an empty year gives a zero Sum and nulls', () => {
+  assert.deepEqual(yearInReview(season(), {}, '2030'), {
+    totals: { runs: 0, distance_m: 0, moving_s: 0 },
+    biggestMonth: null,
+    longestRun: null,
+    prsSet: [],
+    races: [],
+  });
+});
+
+test('yearsWithRuns gives distinct local years sorted ascending', () => {
+  const runs = [on('2027-03-01'), on('2025-05-01'), on('2026-01-01'), on('2026-02-01')];
+  assert.deepEqual(yearsWithRuns(runs), ['2025', '2026', '2027']);
+});
+
+test('yearsWithRuns uses the local year (23:30 on Dec 31 at -05:00 is not next year)', () => {
+  assert.deepEqual(yearsWithRuns([on('2024-06-01'), run({ start: '2026-12-31T23:30:00-05:00' })]), ['2024', '2026']);
+});
+
+test('yearsWithRuns of no runs is empty', () => {
+  assert.deepEqual(yearsWithRuns([]), []);
+});

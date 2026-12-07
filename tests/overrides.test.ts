@@ -1,0 +1,100 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseOverrides, visibleRuns, type Overrides } from '../lib/overrides.ts';
+
+const FULL: Overrides = {
+  prs: [
+    { distance: '1500m', time_s: 290, date: '2025-05-01', event: 'Club meet', url: 'https://example.com/results' },
+    { distance: '5k', time_s: 1199, date: '2026-04-12' },
+  ],
+  races: { add: ['coros-1'], remove: ['coros-2'] },
+  hidden: ['coros-3'],
+  upcoming: { name: 'Toronto Waterfront', date: '2027-10-17', distance: 'M', goal_s: 10800 },
+};
+
+const parseWith = (o: unknown) => parseOverrides(JSON.stringify(o));
+
+test('parseOverrides(null) gives an empty object', () => {
+  assert.deepEqual(parseOverrides(null), {});
+});
+
+test('parseOverrides of "{}" gives an empty object', () => {
+  assert.deepEqual(parseOverrides('{}'), {});
+});
+
+test('a valid full example with all four keys parses to the same object', () => {
+  assert.deepEqual(parseOverrides(JSON.stringify(FULL)), FULL);
+});
+
+test('malformed JSON throws', () => {
+  assert.throws(() => parseOverrides('{"prs": ['));
+});
+
+test('an unknown top-level key throws', () => {
+  assert.throws(() => parseWith({ hidden: [], extra: true }));
+});
+
+test('a PR distance that is not a DistanceKey throws', () => {
+  assert.throws(() => parseWith({ prs: [{ distance: '2k', time_s: 400, date: '2026-01-01' }] }));
+});
+
+test('a PR date with month 13 throws', () => {
+  assert.throws(() => parseWith({ prs: [{ distance: '5k', time_s: 1200, date: '2026-13-01' }] }));
+});
+
+test('a PR date with slashes throws', () => {
+  assert.throws(() => parseWith({ prs: [{ distance: '5k', time_s: 1200, date: '2026/01/01' }] }));
+});
+
+test('a PR date that does not exist on the calendar throws', () => {
+  assert.throws(() => parseWith({ prs: [{ distance: '5k', time_s: 1200, date: '2026-02-30' }] }));
+});
+
+test('an invalid upcoming date throws', () => {
+  assert.throws(() => parseWith({ upcoming: { name: 'X', date: '2026-13-01' } }));
+});
+
+test('time_s of 0 throws', () => {
+  assert.throws(() => parseWith({ prs: [{ distance: '5k', time_s: 0, date: '2026-01-01' }] }));
+});
+
+test('negative time_s throws', () => {
+  assert.throws(() => parseWith({ prs: [{ distance: '5k', time_s: -5, date: '2026-01-01' }] }));
+});
+
+test('a non-number time_s throws', () => {
+  assert.throws(() => parseWith({ prs: [{ distance: '5k', time_s: '1200', date: '2026-01-01' }] }));
+});
+
+test('hidden that is not an array throws', () => {
+  assert.throws(() => parseWith({ hidden: 'coros-1' }));
+});
+
+test('hidden containing a non-string throws', () => {
+  assert.throws(() => parseWith({ hidden: ['coros-1', 2] }));
+});
+
+test('races.add that is not an array throws', () => {
+  assert.throws(() => parseWith({ races: { add: 'coros-1' } }));
+});
+
+test('races.remove containing a non-string throws', () => {
+  assert.throws(() => parseWith({ races: { remove: [null] } }));
+});
+
+test('visibleRuns drops runs whose id is hidden', () => {
+  const runs = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  assert.deepEqual(visibleRuns(runs, { hidden: ['b'] }), [{ id: 'a' }, { id: 'c' }]);
+});
+
+test('visibleRuns keeps every run and its extra fields when nothing is hidden', () => {
+  const runs = [
+    { id: 'a', distance_m: 5000 },
+    { id: 'b', distance_m: 8000 },
+  ];
+  assert.deepEqual(visibleRuns(runs, {}), runs);
+});
+
+test('visibleRuns on an empty list gives an empty list', () => {
+  assert.deepEqual(visibleRuns([], { hidden: ['a'] }), []);
+});
