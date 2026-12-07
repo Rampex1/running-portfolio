@@ -98,3 +98,32 @@ test('visibleRuns keeps every run and its extra fields when nothing is hidden', 
 test('visibleRuns on an empty list gives an empty list', () => {
   assert.deepEqual(visibleRuns([], { hidden: ['a'] }), []);
 });
+
+// ---- Review fixes (M5) ----
+
+const failsWith = (o: unknown) => assert.throws(() => parseWith(o), /overrides\.json/);
+
+test('invalid dates fail with an overrides.json message (not a RangeError)', () => {
+  for (const date of ['2026-13-01', '2026-00-10', '2026-02-30']) failsWith({ prs: [{ distance: '5k', time_s: 1200, date }] });
+});
+
+test('unknown keys inside a PR, upcoming or races fail', () => {
+  failsWith({ prs: [{ distance: '5k', time_s: 1200, date: '2026-01-01', note: 'x' }] });
+  failsWith({ upcoming: { name: 'x', date: '2027-01-01', goal: 4680 } });
+  failsWith({ races: { add: [], drop: [] } });
+});
+
+test('event and url must be strings, and url must be http(s)', () => {
+  failsWith({ prs: [{ distance: '5k', time_s: 1200, date: '2026-01-01', url: 5 }] });
+  failsWith({ prs: [{ distance: '5k', time_s: 1200, date: '2026-01-01', url: 'javascript:alert(1)' }] });
+  failsWith({ prs: [{ distance: '5k', time_s: 1200, date: '2026-01-01', event: 7 }] });
+});
+
+test('structural errors fail: prs not a list, top-level array or null, empty upcoming name, bad upcoming distance or goal', () => {
+  failsWith({ prs: {} });
+  assert.throws(() => parseOverrides('[]'), /overrides\.json/);
+  assert.throws(() => parseOverrides('null'), /overrides\.json/);
+  failsWith({ upcoming: { name: '', date: '2027-01-01' } });
+  failsWith({ upcoming: { name: 'x', date: '2027-01-01', distance: '2k' } });
+  failsWith({ upcoming: { name: 'x', date: '2027-01-01', goal_s: 0 } });
+});

@@ -13,8 +13,14 @@ const KEYS = new Set(DISTANCES.map((d) => d.key));
 const fail = (what: string): never => {
   throw new Error(`overrides.json: ${what}`);
 };
-const isDate = (v: unknown) =>
-  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v);
+const isDate = (v: unknown) => {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const t = Date.parse(`${v}T00:00:00Z`);
+  return !Number.isNaN(t) && new Date(t).toISOString().startsWith(v); // rejects 2026-02-30 too
+};
+const only = (o: Record<string, unknown>, keys: string[], what: string) => {
+  for (const k of Object.keys(o)) if (!keys.includes(k)) fail(`unknown ${what} key "${k}"`);
+};
 const strings = (v: unknown, what: string) => {
   if (v !== undefined && !(Array.isArray(v) && v.every((x) => typeof x === 'string'))) fail(`${what} must be a list of run ids`);
 };
@@ -33,7 +39,11 @@ export function parseOverrides(text: string | null): Overrides {
   if (o.prs !== undefined) {
     if (!Array.isArray(o.prs)) fail('prs must be a list');
     for (const p of o.prs as Record<string, unknown>[]) {
-      if (!KEYS.has(p?.distance as DistanceKey)) fail(`unknown PR distance "${String(p?.distance)}"`);
+      if (!p || typeof p !== 'object') fail('each PR must be an object');
+      only(p, ['distance', 'time_s', 'date', 'event', 'url'], 'PR');
+      if (!KEYS.has(p.distance as DistanceKey)) fail(`unknown PR distance "${String(p.distance)}"`);
+      if (p.event !== undefined && typeof p.event !== 'string') fail('PR event must be text');
+      if (p.url !== undefined && !(typeof p.url === 'string' && /^https?:\/\//.test(p.url))) fail('PR url must start with http:// or https://');
       if (!positive(p.time_s)) fail(`PR time_s must be > 0`);
       if (!isDate(p.date)) fail(`PR date must be YYYY-MM-DD`);
     }
@@ -48,7 +58,8 @@ export function parseOverrides(text: string | null): Overrides {
   strings(o.hidden, 'hidden');
   const u = o.upcoming as Record<string, unknown> | undefined;
   if (u !== undefined) {
-    if (!u || typeof u.name !== 'string' || !isDate(u.date)) fail('upcoming needs a name and a YYYY-MM-DD date');
+    if (!u || typeof u !== 'object' || typeof u.name !== 'string' || !u.name.trim() || !isDate(u.date)) fail('upcoming needs a name and a YYYY-MM-DD date');
+    only(u, ['name', 'date', 'distance', 'goal_s'], 'upcoming');
     if (u.distance !== undefined && !KEYS.has(u.distance as DistanceKey)) fail(`unknown upcoming distance "${String(u.distance)}"`);
     if (u.goal_s !== undefined && !positive(u.goal_s)) fail('upcoming goal_s must be > 0');
   }

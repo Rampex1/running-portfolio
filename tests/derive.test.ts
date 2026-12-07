@@ -574,3 +574,76 @@ test('yearsWithRuns uses the local year (23:30 on Dec 31 at -05:00 is not next y
 test('yearsWithRuns of no runs is empty', () => {
   assert.deepEqual(yearsWithRuns([]), []);
 });
+
+// ---- Review fixes (M5) ----
+
+test('"1.5k" is not a 5k token: a 1592 m meet is not a race and never becomes a mile PR', () => {
+  const r = run({ name: 'INTERFACULTY MEET - 1.5k', distance_m: 1592, elapsed_s: 281 });
+  assert.equal(isRace(r, {}), false);
+  assert.equal(prProgression([r], {}, 'races')['1mi'], undefined);
+});
+
+test('a distance token in the name must agree with the matched distance', () => {
+  assert.equal(isRace(run({ name: 'Week 4 - 5k @HM pace', distance_m: 10220 }), {}), false);
+  assert.equal(isRace(run({ name: 'Spring 5K', distance_m: 5050 }), {}), true);
+});
+
+test('"5km", "10 km", "21k" and "42.2k" are recognised as their race distances', () => {
+  assert.equal(isRace(run({ name: 'Beneva 5km - 16:34', distance_m: 5042 }), {}), true);
+  assert.equal(isRace(run({ name: 'Lakeshore 10 km', distance_m: 10050 }), {}), true);
+  assert.equal(isRace(run({ name: 'MONTREAL 21k', distance_m: 21282 }), {}), true);
+  assert.equal(isRace(run({ name: 'City 42.2k', distance_m: 42500 }), {}), true);
+  assert.equal(isRace(run({ name: 'Easy 21k', distance_m: 10000 }), {}), false);
+});
+
+test('a treadmill run is never detected as a race from its name; races.add still makes it one', () => {
+  const r = run({ sport: 'treadmill', name: 'Treadmill 5K', distance_m: 5000, elapsed_s: 900 });
+  assert.equal(isRace(r, {}), false);
+  assert.equal(prProgression([r], {}, 'races')['5k'], undefined);
+  assert.equal(isRace(r, { races: { add: [r.id] } }), true);
+});
+
+test('runs on the same date: only the fastest makes a step, whatever the input order', () => {
+  const a = run({ start: '2026-05-01T08:00:00-04:00', best_efforts: { '5k': 1300 } });
+  const b = run({ start: '2026-05-01T18:00:00-04:00', best_efforts: { '5k': 1250 } });
+  for (const runs of [[a, b], [b, a]]) {
+    const steps = prProgression(runs, {}, 'all')['5k']!;
+    assert.deepEqual(steps.map((s) => s.time_s), [1250]);
+  }
+});
+
+test('a race and its own faster GPS effort on the same day give one step (the faster)', () => {
+  const r = run({ name: 'Brossard 5K', distance_m: 5050, elapsed_s: 1320, best_efforts: { '5k': 1290 } });
+  const steps = prProgression([r], {}, 'all')['5k']!;
+  assert.deepEqual(steps.map((s) => [s.time_s, s.source, s.delta_s]), [[1290, 'effort', null]]);
+});
+
+test('an official PR on the same day as an equal effort is the step', () => {
+  const r = run({ start: '2026-05-01T08:00:00-04:00', best_efforts: { '5k': 1250 } });
+  const steps = prProgression([r], { prs: [{ distance: '5k', time_s: 1250, date: '2026-05-01' }] }, 'all')['5k']!;
+  assert.equal(steps.at(-1)!.source, 'official');
+});
+
+test('a run dated after today is not a live streak', () => {
+  assert.equal(streak([run({ start: '2026-12-09T08:00:00-05:00' })], '2026-12-07').current, 0);
+});
+
+test('yearInReview with a partial year string matches nothing', () => {
+  const y = yearInReview([run({ start: '2026-06-01T08:00:00-04:00' })], {}, '202');
+  assert.equal(y.totals.runs, 0);
+});
+
+test('strongest and weakest are the max and min gap even when every gap has the same sign', () => {
+  const e = equivalence({ '5k': { time_s: 1200 }, '10k': { time_s: 2400 }, HM: { time_s: 5200 } });
+  const gaps = Object.entries(e.byDistance).map(([k, v]) => [k, v!.gap_s!] as const);
+  const max = gaps.reduce((a, b) => (b[1] > a[1] ? b : a));
+  const min = gaps.reduce((a, b) => (b[1] < a[1] ? b : a));
+  assert.equal(e.strongest, max[0]);
+  assert.equal(e.weakest, min[0]);
+});
+
+test('a training word in the name ("Easy", "Tempo", "Workout", "Interval", "Long Run", "Progressive", "Recovery", "@") stops name detection', () => {
+  for (const name of ['10km Easy', 'Easy 10k', '5km Easy Run', '5k Workout', 'Tempo 10k', '10k Recovery', '21k Long Run', '10k Progressive', '5k @ race pace'])
+    assert.equal(isRace(run({ name, distance_m: name.includes('21') ? 21100 : name.includes('10') ? 10000 : 5000 }), {}), false, name);
+  assert.equal(isRace(run({ name: 'Easy 10k' }), { races: { add: ['x'] } }), false);
+});
