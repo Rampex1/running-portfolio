@@ -1,28 +1,44 @@
 ---
-// Home (R3): bio, headline tiles, last run, PR strip, 12-month calendar and weekly distance. The cards below them are
-// stopgaps until their own pages ship (recent runs → M13).
+// Home (R3), Night Track: the track panel (km this year, runs, longest streak), the goal, fastest times as lanes, time
+// in each pace zone, the last run, the 12-month calendar and weekly distance, in plain words for non-runners. Recent runs
+// stay until M13.
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
-import { SOURCE, day, km, pace, time } from '../format.ts';
+import { day, km, pace, time } from '../format.ts';
 import { BASE, TZ, site } from '../site.ts';
 import { LEVELS, heatmap, weeklyBars } from '../charts.ts';
 import { calendar, routeShape, weekly } from '../../lib/home.ts';
 import { splitKm } from '../../lib/efforts.ts';
-import type { DistanceKey } from '../../lib/distances.ts';
+import { DISTANCES, type DistanceKey } from '../../lib/distances.ts';
+import { paceBands } from '../../lib/training.ts';
 
 const now = new Date();
 const last = site.lastRun;
 const year = site.today.slice(0, 4);
 
 // The strip leads with the all-efforts PR, labelled by where it came from; a GPS effort also shows the race PR.
-const STRIP: { key: DistanceKey; label: string }[] = [
-  { key: '1k', label: '1K' },
-  { key: '1mi', label: 'Mile' },
-  { key: '5k', label: '5K' },
-  { key: '10k', label: '10K' },
-  { key: 'HM', label: 'Half' },
-  { key: 'M', label: 'Marathon' },
+const STRIP: { key: DistanceKey; label: string; plain: string }[] = [
+  { key: '1k', label: '1K', plain: '1 km' },
+  { key: '1mi', label: 'Mile', plain: '1.6 km' },
+  { key: '5k', label: '5K', plain: '5 km' },
+  { key: '10k', label: '10K', plain: '10 km' },
+  { key: 'HM', label: 'Half marathon', plain: '21.1 km' },
+  { key: 'M', label: 'Marathon', plain: '42.2 km' },
 ];
+const metres = (k: DistanceKey) => DISTANCES.find((d) => d.key === k)!.m;
+const kmh = (k: DistanceKey, s: number) => (metres(k) / s) * 3.6;
+const fastest = Math.max(...STRIP.map(({ key }) => (site.prs.all[key] ? kmh(key, site.prs.all[key]!.time_s) : 0)));
+const HOW = { race: 'in a race', official: 'official race result', effort: 'fastest stretch of a longer run' } as const;
+
+// The goal, in words: "1 hour 16 minutes".
+const spoken = (s: number) => {
+  const h = Math.floor(s / 3600);
+  const m = Math.round((s % 3600) / 60);
+  return [h && `${h} hour${h === 1 ? '' : 's'}`, m && `${m} minute${m === 1 ? '' : 's'}`].filter(Boolean).join(' ');
+};
+const up = site.upcoming;
+const firstRun = site.runs.at(-1)?.start.slice(0, 10);
+const firstMonth = firstRun ? new Date(`${firstRun}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 
 const ROUTE_W = 320;
 const ROUTE_H = 180;
@@ -36,100 +52,141 @@ const since = new Date(Date.parse(`${site.today}T00:00:00Z`) - 364 * 86_400_000)
 const yearKm = cal.weeks.flat().reduce((n, d) => n + (d && d.date >= since ? d.km : 0), 0);
 const weeks = weekly(site.totals.byWeek, site.today);
 const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is partial
----
-<Base title="David Zhou · Running" description="David Zhou's running log: PRs, mileage and races, synced hourly from his COROS watch.">
-  <h1 class="sr-only">Running overview</h1>
-  <p class="bio">Training for a sub-1:16 half marathon.</p>
 
-  <section aria-label="Headline numbers">
+// Time in each pace zone over the same 365 days, relative to the races-only HM pace (as on /training).
+const hm = site.prs.races.HM;
+const bands = hm ? paceBands(site.runs, hm.time_s / 21.0975, since) : null;
+const bandTotal = bands ? bands.race + bands.tempo + bands.easy : 0;
+const ZONES = [
+  { key: 'easy', label: 'Easy', what: 'relaxed, could hold a conversation' },
+  { key: 'tempo', label: 'Steady', what: 'hard but controlled' },
+  { key: 'race', label: 'Race pace', what: 'about half-marathon race speed or faster' },
+] as const;
+const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * bands[k]) / bandTotal : 0);
+---
+<Base title="David Zhou · Running" description="David Zhou's running: how far, how fast and how often, updated from his COROS watch after every run.">
+  <h1 class="sr-only">David Zhou's running</h1>
+
+  <section class="track" aria-label="Headline numbers">
     <dl class="tiles">
-      <div class="tile"><dt>km in {year}</dt><dd class="num">{km(site.totals.ytd.distance_m, 0)}</dd></div>
-      <div class="tile"><dt>runs, all time</dt><dd class="num">{site.totals.allTime.runs.toLocaleString('en-US')}</dd></div>
+      <div class="tile"><span class="lane-no" aria-hidden="true">1</span><dt>km run in {year}</dt><dd class="num">{km(site.totals.ytd.distance_m, 0)}</dd></div>
+      <div class="tile"><span class="lane-no" aria-hidden="true">2</span><dt>runs{firstMonth && ` since ${firstMonth}`}</dt><dd class="num">{site.totals.allTime.runs.toLocaleString('en-US')}</dd></div>
       <div class="tile">
-        <dt>day streak</dt>
-        <dd class="num" data-streak={site.streak.current} data-ends={site.streak.currentEnds ?? ''}>{site.streak.current}</dd>
-        <dd class="sub">Best {site.streak.longest}</dd>
+        <span class="lane-no" aria-hidden="true">3</span>
+        <dt>days in a row, best</dt>
+        <dd class="num">{site.streak.longest}</dd>
+        <dd class="sub">Now: <span data-streak={site.streak.current} data-ends={site.streak.currentEnds ?? ''}>{site.streak.current}</span></dd>
       </div>
     </dl>
   </section>
 
-  <section class="card" aria-labelledby="pr-strip">
-    <h2 id="pr-strip">Current PRs <a class="label" href={`${BASE}prs/`}>All PRs →</a></h2>
-    <ul class="pr-strip">
-      {STRIP.map(({ key, label }) => {
-        const pr = site.prs.all[key];
-        const race = site.prs.races[key];
-        return (
-          <li>
-            <span class="label">{label}</span>
-            {pr ? <span class="pr-time">{time(pr.time_s)}</span> : <span class="pr-time none">—</span>}
-            {pr && <span class="label">{SOURCE[pr.source]}<br />{pr.run_id ? <a href={`${BASE}runs/${pr.run_id}/`}>{day(pr.date)}</a> : day(pr.date)}</span>}
-            {pr && pr.source === 'effort' && race && <span class="label">Race {time(race.time_s)}</span>}
-          </li>
-        );
-      })}
-    </ul>
-  </section>
+  <div class="goal">
+    <p class="bio">Training for a sub-1:16 half marathon.</p>
+    {up && up.goal_s && (
+      <p class="goal-note">That's {up.distance ? `${km(metres(up.distance), 1)} km` : 'the race'} in under {spoken(up.goal_s)}, at the {up.name} on {day(up.date)}: <span data-countdown={up.date}>{Math.round((Date.parse(up.date) - Date.parse(site.today)) / 86_400_000)}</span> days away.</p>
+    )}
+  </div>
 
-  {last && (
-    <section class="card" aria-labelledby="last-run">
-      <h2 id="last-run">Last run <span class="label" data-ts={`${last.start.slice(0, 10)}T12:00:00Z`}>{relative(`${last.start.slice(0, 10)}T12:00:00Z`, now, TZ)}</span></h2>
-      <p class="run-name"><a href={`${BASE}runs/${last.id}/`}>{last.name ?? 'Run'}</a> · {day(last.start)}</p>
-      <div class="last-run">
-        {route && (
-          <svg class="route" viewBox={`0 0 ${ROUTE_W} ${ROUTE_H}`} role="img" aria-label="Route outline">
-            <path d={route} />
-          </svg>
-        )}
-        <div>
-          <dl class="stats four">
-            <div><dt class="label">Distance</dt><dd>{km(last.distance_m, 2)}<span class="unit">km</span></dd></div>
-            <div><dt class="label">Moving</dt><dd>{time(last.moving_s)}</dd></div>
-            <div><dt class="label">Pace</dt><dd>{pace(last.moving_s, last.distance_m)}<span class="unit">/km</span></dd></div>
-            <div><dt class="label">Avg HR</dt><dd>{last.avg_hr ?? '—'}<span class="unit">bpm</span></dd></div>
-          </dl>
-          {splits.length > 0 && (
-            <table class="splits">
-              <thead><tr><th scope="col">Km</th><th scope="col">Pace /km</th><th scope="col">HR</th></tr></thead>
-              <tbody>
-                {splits.map((s) => (
-                  <tr><th scope="row">{s.label}</th><td>{pace(s.s, splitKm(s) * 1000)}</td><td>{s.hr ?? '—'}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </div>
+  <div class="columns">
+    <section class="card" aria-labelledby="pr-strip">
+      <h2 id="pr-strip">Fastest times <a class="label" href={`${BASE}prs/`}>All records →</a></h2>
+      <ul class="pr-strip">
+        {STRIP.map(({ key, label, plain }) => {
+          const pr = site.prs.all[key];
+          const race = site.prs.races[key];
+          return (
+            <li>
+              <div class="lane-head"><span class="lane-name">{label} <span class="muted">· {plain}</span></span>{pr ? <span class="pr-time">{time(pr.time_s)}</span> : <span class="pr-time none">—</span>}</div>
+              <span class="speed" aria-hidden="true"><i style={pr ? `width:${((100 * kmh(key, pr.time_s)) / fastest).toFixed(1)}%` : 'width:0'}></i></span>
+              {pr ? (
+                <span class="label">{kmh(key, pr.time_s).toFixed(1)} km/h average · {HOW[pr.source]}, {pr.run_id ? <a href={`${BASE}runs/${pr.run_id}/`}>{day(pr.date)}</a> : day(pr.date)}{pr.source === 'effort' && race && ` · best race ${time(race.time_s)}`}</span>
+              ) : (
+                <span class="label">Not run yet</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p class="note">The bar shows each record's average speed, compared with the fastest one.</p>
     </section>
-  )}
+
+    <div class="stack">
+      {bands && bandTotal > 0 && (
+        <section class="card" aria-labelledby="zones">
+          <h2 id="zones">Easy or hard? <span class="label">last 12 months</span></h2>
+          <div class="zone-bar" aria-hidden="true">{ZONES.map((z) => <i class={`z-${z.key}`} style={`flex:${bands[z.key]}`}></i>)}</div>
+          <ul class="zone-list">
+            {ZONES.map((z) => (
+              <li><span class={`swatch z-${z.key}`} aria-hidden="true"></span><span><b>{z.label}</b> <span class="muted">{z.what}</span></span><span class="zone-pct">{Math.round(share(z.key))}%</span></li>
+            ))}
+          </ul>
+          <p class="note"><a href={`${BASE}training/`}>More on training →</a></p>
+        </section>
+      )}
+
+      {last && (
+        <section class="card" aria-labelledby="last-run">
+          <h2 id="last-run">Latest run <span class="label" data-ts={`${last.start.slice(0, 10)}T12:00:00Z`}>{relative(`${last.start.slice(0, 10)}T12:00:00Z`, now, TZ)}</span></h2>
+          <p class="run-name"><a href={`${BASE}runs/${last.id}/`}>{last.name ?? 'Run'}</a> · {day(last.start)}</p>
+          <div class="last-run">
+            {route && (
+              <svg class="route" viewBox={`0 0 ${ROUTE_W} ${ROUTE_H}`} role="img" aria-label="Route outline">
+                <path d={route} />
+              </svg>
+            )}
+            <div>
+              <dl class="stats four">
+                <div><dt class="label">Distance</dt><dd>{km(last.distance_m, 2)}<span class="unit">km</span></dd></div>
+                <div><dt class="label">Time</dt><dd>{time(last.moving_s)}</dd></div>
+                <div><dt class="label">Pace</dt><dd>{pace(last.moving_s, last.distance_m)}<span class="unit">/km</span></dd></div>
+                <div><dt class="label">Heart rate</dt><dd>{last.avg_hr ?? '—'}<span class="unit">bpm</span></dd></div>
+              </dl>
+              {splits.length > 0 && (
+                <table class="splits">
+                  <thead><tr><th scope="col">Km</th><th scope="col">Pace /km</th><th scope="col">HR</th></tr></thead>
+                  <tbody>
+                    {splits.map((s) => (
+                      <tr><th scope="row">{s.label}</th><td>{pace(s.s, splitKm(s) * 1000)}</td><td>{s.hr ?? '—'}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  </div>
 
   <section class="card" aria-labelledby="calendar">
-    <h2 id="calendar">Last 12 months <span class="label">{Math.round(yearKm).toLocaleString('en-US')} km</span></h2>
+    <h2 id="calendar">Every run, last 12 months <span class="label">{Math.round(yearKm).toLocaleString('en-US')} km</span></h2>
     <div class="scroll" tabindex="0" aria-label="Daily distance chart, scrollable">
       <figure class="chart heatmap" aria-label="Daily distance, last 12 months"><Fragment set:html={heatmap(cal)} /></figure>
     </div>
     <p class="legend label" aria-hidden="true">
-      Less {LEVELS.map((l) => <span class="swatch" style={`opacity:${l.opacity}`}></span>)} More
+      Rest day {LEVELS.map((l) => <span class="swatch" style={`opacity:${l.opacity}`}></span>)} Long run
     </p>
   </section>
 
-  <section class="card" aria-labelledby="weekly">
-    <h2 id="weekly">Weekly distance <span class="label">4-wk avg {km(avgNow * 1000)} km</span></h2>
-    <div class="scroll" tabindex="0" aria-label="Weekly distance chart, scrollable">
-      <figure class="chart weekly" aria-label="Kilometres per week, last 52 weeks, with the 4-week average"><Fragment set:html={weeklyBars(weeks)} /></figure>
-    </div>
-    <p class="note"><a href={`${BASE}training/`}>Monthly and yearly totals, and pace trends →</a></p>
-  </section>
+  <div class="columns">
+    <section class="card" aria-labelledby="weekly">
+      <h2 id="weekly">Distance per week <span class="label">average {km(avgNow * 1000)} km</span></h2>
+      <div class="scroll" tabindex="0" aria-label="Weekly distance chart, scrollable">
+        <figure class="chart weekly" aria-label="Kilometres per week, last 52 weeks, with the 4-week average"><Fragment set:html={weeklyBars(weeks)} /></figure>
+      </div>
+      <p class="note">Bars are weeks; the line is the average of the last four. <a href={`${BASE}training/`}>Monthly and yearly totals →</a></p>
+    </section>
 
-  <section class="card" aria-labelledby="recent">
-    <h2 id="recent">Recent runs</h2>
-    <table>
-      <thead><tr><th scope="col">Date</th><th scope="col">km</th><th scope="col">Pace /km</th></tr></thead>
-      <tbody>
-        {site.runs.slice(0, 10).map((r) => (
-          <tr><td><a href={`${BASE}runs/${r.id}/`}>{day(r.start)}</a></td><td>{km(r.distance_m, 2)}</td><td>{pace(r.moving_s, r.distance_m)}</td></tr>
-        ))}
-      </tbody>
-    </table>
-  </section>
+    <section class="card" aria-labelledby="recent">
+      <h2 id="recent">Recent runs</h2>
+      <table>
+        <thead><tr><th scope="col">Date</th><th scope="col">km</th><th scope="col">Pace /km</th></tr></thead>
+        <tbody>
+          {site.runs.slice(0, 10).map((r) => (
+            <tr><td><a href={`${BASE}runs/${r.id}/`}>{day(r.start)}</a></td><td>{km(r.distance_m, 2)}</td><td>{pace(r.moving_s, r.distance_m)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
 </Base>
