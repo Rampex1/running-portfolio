@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Bib from '../../components/Bib.astro';
 import RaceList from '../../components/RaceList.astro';
 import { BASE, site } from '../../site.ts';
-import { LABEL, day, km, time } from '../../format.ts';
+import { LABEL, SOURCE, day, km, time } from '../../format.ts';
 import { officialFor, raceStep, yearInReview } from '../../../lib/derive.ts';
 import { DISTANCES } from '../../../lib/distances.ts';
 
@@ -29,7 +29,7 @@ const records = DISTANCES.flatMap((d) => {
   // In the first year of data, a distance's first step is just its first time, not an improvement.
   const n = steps.length;
   const how = steps[0]!.delta_s === null
-    ? (n === 1 ? 'first time recorded' : `first recorded, then faster ${n - 1 === 1 ? 'once' : `${n - 1} times`}`)
+    ? (n === 1 ? 'first time recorded' : `faster ${n - 1 === 1 ? 'once' : `${n - 1} times`} after the first`)
     : `faster ${n === 1 ? 'once' : `${n} times`}`;
   return [{ d, n, best, runId, how, current: cur?.date === best.date && cur.time_s === best.time_s }];
 });
@@ -39,9 +39,9 @@ const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.ra
 <Base title={`${title} · David Zhou`} description={`David Zhou's running in ${year}: distance, runs, the biggest month, the longest run, the records he set and the races he ran.`}>
   <div class="page-head">
     <h1 class="page-title">{title}</h1>
-    <p class="intro">{now ? `His running this year, through ${day(site.today)}.` : `His running in ${year}.`} The biggest month, the longest run, the distances that got faster and the races.</p>
+    <p class="intro">{now ? `His running this year, through ${day(site.today)}.` : `His running in ${year}.`}</p>
   </div>
-  <Bib label={title} lanes={[
+  <Bib label="Year totals" lanes={[
     { num: km(y.totals.distance_m, 0), label: `km in ${year}` },
     { num: y.totals.runs.toLocaleString('en-US'), label: 'runs' },
     { num: Math.round(y.totals.moving_s / 3600).toLocaleString('en-US'), label: 'hours running' },
@@ -50,32 +50,34 @@ const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.ra
     {[...site.years].reverse().map((v) => <li><a href={`${BASE}year/${v}/`} aria-current={v === year ? 'page' : undefined}>{v}</a></li>)}
   </ul>
 
-  <section class="card highlights" aria-labelledby="highlights">
-    <h2 id="highlights">Highlights</h2>
-    <dl class="stats two">
-      {y.biggestMonth && <div><dt class="label">Biggest month</dt><dd>{km(y.biggestMonth.distance_m, 0)}<span class="unit">km</span></dd><dd class="sub">{monthName(y.biggestMonth.month)}</dd></div>}
-      {longest && <div><dt class="label">Longest run</dt><dd>{km(longest.distance_m, 1)}<span class="unit">km</span></dd><dd class="sub"><a href={`${BASE}runs/${longest.id}/`}>{day(longest.start)}</a></dd></div>}
-    </dl>
-  </section>
+  <div class="columns">
+    <section class="card records" aria-labelledby="records">
+      <h2 id="records">Records set <span class="label">any run</span></h2>
+      {records.length ? (
+        <table class="pr-table">
+          <thead><tr><th scope="col">Distance</th><th scope="col">Best</th><th scope="col">Date</th></tr></thead>
+          <tbody>
+            {records.map(({ d, n, best, runId, how, current }) => (
+              <tr data-distance={d.key} data-steps={n}>
+                <th scope="row">{LABEL[d.key]}</th>
+                <td><span class="pr-time">{time(best.time_s)}</span><span class="badge">{SOURCE[best.source]}</span>{current && <> <span class="badge pr current">PR</span></>}</td>
+                <td>{runId ? <a href={`${BASE}runs/${runId}/`}>{day(best.date)}</a> : day(best.date)}<span class="since label">{how}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <p class="note">No new records in {year}.</p>}
+      {records.some((x) => x.current) && <p class="note">A red PR is still his fastest time on any run.</p>}
+    </section>
 
-  <section class="card records" aria-labelledby="records">
-    <h2 id="records">Records set <span class="label">any run</span></h2>
-    {records.length ? (
-      <table class="pr-table">
-        <thead><tr><th scope="col">Distance</th><th scope="col">Best</th><th scope="col">Date</th></tr></thead>
-        <tbody>
-          {records.map(({ d, n, best, runId, how, current }) => (
-            <tr data-distance={d.key} data-steps={n}>
-              <th scope="row">{LABEL[d.key]}</th>
-              <td><span class="pr-time">{time(best.time_s)}</span>{current && <span class="badge pr current">PR</span>}</td>
-              <td>{runId ? <a href={`${BASE}runs/${runId}/`}>{day(best.date)}</a> : day(best.date)}<span class="since label">{how}</span></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    ) : <p class="note">No new records in {year}.</p>}
-    {records.some((x) => x.current) && <p class="note">A red PR is still his fastest time on any run.</p>}
-  </section>
+    <section class="card highlights" aria-labelledby="highlights">
+      <h2 id="highlights">Highlights</h2>
+      <dl class="stats two">
+        {y.biggestMonth && <div><dt class="label">Biggest month</dt><dd>{km(y.biggestMonth.distance_m, 0)}<span class="unit">km</span></dd><dd class="sub">{monthName(y.biggestMonth.month)}</dd></div>}
+        {longest && <div><dt class="label">Longest run</dt><dd>{km(longest.distance_m, 1)}<span class="unit">km</span></dd><dd class="sub"><a href={`${BASE}runs/${longest.id}/`}>{day(longest.start)}</a></dd></div>}
+      </dl>
+    </section>
+  </div>
 
   <section class="card" aria-labelledby="races">
     <h2 id="races">Races <span class="label">{races.length} in {year}</span></h2>
