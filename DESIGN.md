@@ -253,10 +253,10 @@ A segmented control on a sheet-cornered track; labels in band-label style; the c
 - **Route tile:** a link on surface-2 (2px corners) holding a 96px route outline in chart-ink (2px stroke), the short date in label type and the km in the condensed numeral style; three to a row on a 360px phone; hover rings it in accent. Tiles sit in one sheet per month, headed by the month with its run count as the muted label.
 
 ### Year in review
-One page per year: the bib (km as the lead number, then runs and hours) and the year switcher (the toggle holding links), then three sheets. Highlights is a two-up stats list, the biggest month and the longest run, each with a muted line under its number (the month, or the run's date as a link). Records set is a table with one row per distance that got faster that year: its best time in the condensed numeral style, a red PR badge while it is still his record, and the date with how many times it improved. Races reuses the Races page list. The current year's page is titled "so far".
+One page per year: the bib (km as the lead number, then runs and hours) and the year switcher (the toggle holding links), then three sheets. Highlights is a two-up stats list, the biggest month and the longest run, each with a muted line under its number (the month, or the run's date as a link). Records set is a table with one row per distance that got faster that year: its best time in the condensed numeral style, a red PR badge while it is still his record, and the date with how it got there ("first recorded, then faster 6 times"; a first-ever time is not counted as an improvement). Each card's note says what its red means: fastest on any run (Records set) or fastest race (Races). Races reuses the Races page list. The current year's page is titled "so far".
 
 ### Badges and record marks
-Neutral badges sit on surface-2 in muted text with 4px corners. A current record badge is record red with white bold text. Record times in tables and race lists are set in race red.
+Neutral badges sit on surface-2 in muted text with 4px corners. A current record badge is record red with white bold text. A race result that is still his fastest race is set in race red in race lists; times in the Records tables stay in page ink, marked by the badge.
 
 ### Zone bars
 Each pace zone is a lane: name and plain explanation, a 12px bar on surface-2 filled in its zone colour, the share in Archivo, the hours as a label. In forced-colors mode fills become CanvasText.

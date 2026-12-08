@@ -6,7 +6,7 @@ import Bib from '../../components/Bib.astro';
 import RaceList from '../../components/RaceList.astro';
 import { BASE, site } from '../../site.ts';
 import { LABEL, day, km, time } from '../../format.ts';
-import { yearInReview } from '../../../lib/derive.ts';
+import { officialFor, raceStep, yearInReview } from '../../../lib/derive.ts';
 import { DISTANCES } from '../../../lib/distances.ts';
 
 export function getStaticPaths() {
@@ -24,14 +24,22 @@ const records = DISTANCES.flatMap((d) => {
   const best = steps.at(-1);
   if (!best) return [];
   const cur = site.prs.all[d.key];
-  return [{ d, n: steps.length, best, current: cur?.date === best.date && cur.time_s === best.time_s }];
+  // An official result has no run of its own: link the race run it replaced.
+  const runId = best.run_id ?? site.races.find((r) => { const o = officialFor(r, site.overrides); return o?.date === best.date && o.distance === d.key; })?.id;
+  // In the first year of data, a distance's first step is just its first time, not an improvement.
+  const n = steps.length;
+  const how = steps[0]!.delta_s === null
+    ? (n === 1 ? 'first time recorded' : `first recorded, then faster ${n - 1 === 1 ? 'once' : `${n - 1} times`}`)
+    : `faster ${n === 1 ? 'once' : `${n} times`}`;
+  return [{ d, n, best, runId, how, current: cur?.date === best.date && cur.time_s === best.time_s }];
 });
 const races = site.races.filter((r) => y.races.includes(r.id));
+const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.races)?.current);
 ---
 <Base title={`${title} · David Zhou`} description={`David Zhou's running in ${year}: distance, runs, the biggest month, the longest run, the records he set and the races he ran.`}>
   <div class="page-head">
     <h1 class="page-title">{title}</h1>
-    <p class="intro">{now ? `His running this year, through ${day(site.today)}.` : `His running in ${year}, from January to December.`} Every number comes from his watch.</p>
+    <p class="intro">{now ? `His running this year, through ${day(site.today)}.` : `His running in ${year}.`} The biggest month, the longest run, the distances that got faster and the races.</p>
   </div>
   <Bib label={title} lanes={[
     { num: km(y.totals.distance_m, 0), label: `km in ${year}` },
@@ -56,21 +64,22 @@ const races = site.races.filter((r) => y.races.includes(r.id));
       <table class="pr-table">
         <thead><tr><th scope="col">Distance</th><th scope="col">Best</th><th scope="col">Date</th></tr></thead>
         <tbody>
-          {records.map(({ d, n, best, current }) => (
+          {records.map(({ d, n, best, runId, how, current }) => (
             <tr data-distance={d.key} data-steps={n}>
               <th scope="row">{LABEL[d.key]}</th>
               <td><span class="pr-time">{time(best.time_s)}</span>{current && <span class="badge pr current">PR</span>}</td>
-              <td>{best.run_id ? <a href={`${BASE}runs/${best.run_id}/`}>{day(best.date)}</a> : day(best.date)}<span class="since label">{n === 1 ? 'a new record once' : `a new record ${n} times`}</span></td>
+              <td>{runId ? <a href={`${BASE}runs/${runId}/`}>{day(best.date)}</a> : day(best.date)}<span class="since label">{how}</span></td>
             </tr>
           ))}
         </tbody>
       </table>
     ) : <p class="note">No new records in {year}.</p>}
-    {records.some((x) => x.current) && <p class="note">A red PR is still his record.</p>}
+    {records.some((x) => x.current) && <p class="note">A red PR is still his fastest time on any run.</p>}
   </section>
 
   <section class="card" aria-labelledby="races">
     <h2 id="races">Races <span class="label">{races.length} in {year}</span></h2>
     {races.length ? <RaceList runs={races} /> : <p class="note">No races in {year}.</p>}
+    {racePR && <p class="note">A red PR is still his fastest race.</p>}
   </section>
 </Base>
