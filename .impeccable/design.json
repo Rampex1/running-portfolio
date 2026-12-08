@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T01:06:52.898Z",
+  "title": "Design System: David Zhou · Running",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "PR Magenta (light)",
+        "tonalRamp": [
+          "#2a0004",
+          "#5b0015",
+          "#8a002c",
+          "#b10049",
+          "#d83268",
+          "#fa628a",
+          "#ff9fb5",
+          "#ffe3e9"
+        ]
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "PR Magenta (dark)",
+        "tonalRamp": [
+          "#2a0007",
+          "#5a001c",
+          "#880035",
+          "#af0052",
+          "#d63371",
+          "#f86393",
+          "#ff9fbc",
+          "#ffe3ec"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Cool Paper",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232425",
+          "#3f4041",
+          "#5d5e5f",
+          "#7c7d7f",
+          "#9d9ea0",
+          "#c3c4c5",
+          "#eeeeef"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#090b0e",
+          "#212429",
+          "#3c4046",
+          "#595e64",
+          "#797e84",
+          "#9a9fa5",
+          "#c1c4c9",
+          "#edeef0"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "tonalRamp": [
+          "#080b10",
+          "#1f242c",
+          "#39404b",
+          "#565e69",
+          "#767e89",
+          "#979faa",
+          "#bfc5cd",
+          "#edeff1"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3e4043",
+          "#5b5e61",
+          "#7b7d81",
+          "#9c9fa2",
+          "#c2c4c7",
+          "#eeeeef"
+        ]
+      },
+      "bg-dark": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4044",
+          "#5b5e62",
+          "#7b7d81",
+          "#9c9fa2",
+          "#c2c4c7",
+          "#eeeeef"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Raised Charcoal",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#212429",
+          "#3c4046",
+          "#5a5e64",
+          "#7a7d84",
+          "#9b9fa5",
+          "#c1c4c9",
+          "#edeef0"
+        ]
+      },
+      "text-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232426",
+          "#3e4042",
+          "#5c5e60",
+          "#7c7d80",
+          "#9d9ea1",
+          "#c3c4c6",
+          "#eeeeef"
+        ]
+      },
+      "text-muted-dark": {
+        "role": "neutral",
+        "displayName": "Slate Muted (dark)",
+        "tonalRamp": [
+          "#080c0f",
+          "#1f252b",
+          "#394149",
+          "#565f68",
+          "#767e88",
+          "#979fa9",
+          "#bfc5cc",
+          "#edeff1"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Hairline (dark)",
+        "tonalRamp": [
+          "#090b0f",
+          "#21242a",
+          "#3c4047",
+          "#595e66",
+          "#797d86",
+          "#9a9fa7",
+          "#c1c4ca",
+          "#edeef0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "tile-number-wide": {
+        "displayName": "Tile number (≥720 px)",
+        "purpose": "The three headline numbers on wide screens."
+      },
+      "tile-number": {
+        "displayName": "Tile number",
+        "purpose": "The three headline numbers below 720 px."
+      },
+      "card-value": {
+        "displayName": "Card value",
+        "purpose": "Stat values in cards and PR times in tables; the site name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card headings and nav links."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Table cells, run names, prose. Tabular figures."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Muted tile and stat labels, table headers, card meta, units, footer."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow",
+        "value": "0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08)",
+        "purpose": "Card and tile hairline, light scheme."
+      },
+      {
+        "name": "shadow-dark",
+        "value": "0 1px 2px rgb(0 0 0 / 0.4)",
+        "purpose": "Card and tile hairline, dark scheme."
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "columns",
+        "value": "720px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Headline Tile",
+      "kind": "card",
+      "refersTo": "tile",
+      "description": "Headline number above its muted label, three to a row.",
+      "html": "<dl class=\"ds-tiles\"><div class=\"ds-tile\"><dt>km in 2026</dt><dd class=\"ds-num\">2,729</dd></div><div class=\"ds-tile\"><dt>runs, all time</dt><dd class=\"ds-num\">724</dd></div><div class=\"ds-tile\"><dt>day streak</dt><dd class=\"ds-num\">0</dd><dd class=\"ds-sub\">Best 36</dd></div></dl>",
+      "css": ".ds-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;font-family:var(--font);font-variant-numeric:tabular-nums;color:var(--text)} .ds-tile{background:var(--surface);border-radius:12px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:2px} .ds-tile dd{margin:0} .ds-num{order:-1;font-size:1.75rem;font-weight:700;line-height:1.1;letter-spacing:-0.01em} .ds-tile dt,.ds-sub{font-size:0.8125rem;color:var(--text-muted)}"
+    },
+    {
+      "name": "Stat Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Card with heading, muted meta, and labels above bold values with muted units.",
+      "html": "<section class=\"ds-card\"><h2>Last run <span class=\"ds-label\">2 days ago</span></h2><dl class=\"ds-stats\"><div><dt class=\"ds-label\">Distance</dt><dd>1.50<span class=\"ds-unit\">km</span></dd></div><div><dt class=\"ds-label\">Time</dt><dd>4:24</dd></div><div><dt class=\"ds-label\">Pace</dt><dd>2:56<span class=\"ds-unit\">/km</span></dd></div></dl></section>",
+      "css": ".ds-card{background:var(--surface);border-radius:12px;box-shadow:var(--shadow);padding:16px;font-family:var(--font);font-variant-numeric:tabular-nums;color:var(--text)} .ds-card h2{font-size:0.9375rem;font-weight:600;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px} .ds-card h2 .ds-label{font-weight:400} .ds-label{font-size:0.8125rem;color:var(--text-muted)} .ds-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0} .ds-stats dd{margin:0;font-size:1.125rem;font-weight:700} .ds-unit{font-size:0.8125rem;font-weight:500;color:var(--text-muted);margin-left:2px}"
+    },
+    {
+      "name": "PR Table",
+      "kind": "custom",
+      "refersTo": "table-cell-pr",
+      "description": "Card table: muted headers, hairline rows, right-aligned numeric columns, PR time in the accent.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Distance</th><th>Time</th><th>Date</th></tr></thead><tbody><tr><td>5K</td><td class=\"ds-pr\">16:23</td><td class=\"ds-muted\">10 Oct 2026</td></tr><tr><td>10K</td><td class=\"ds-pr\">36:58</td><td class=\"ds-muted\">18 Apr 2026</td></tr></tbody></table>",
+      "css": ".ds-table{width:100%;border-collapse:collapse;font-family:var(--font);font-size:0.9375rem;font-variant-numeric:tabular-nums;color:var(--text);background:var(--surface)} .ds-table th{text-align:left;font-size:0.8125rem;font-weight:400;color:var(--text-muted);padding:0 0 6px} .ds-table td{padding:9px 0;border-top:1px solid var(--line)} .ds-table th:not(:first-child),.ds-table td:not(:first-child){text-align:right;padding-left:12px;white-space:nowrap} .ds-pr{color:var(--accent);font-weight:700;font-size:1.125rem} .ds-muted{color:var(--text-muted)}"
+    },
+    {
+      "name": "Site Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Header bar: name left, nav right; active item in the accent with a 2 px underline.",
+      "html": "<header class=\"ds-header\"><a class=\"ds-name\" href=\"#\">David Zhou</a><nav><a href=\"#\" aria-current=\"page\">Home</a><a href=\"#\">PRs</a></nav></header>",
+      "css": ".ds-header{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line);font-family:var(--font)} .ds-name{font-weight:700;font-size:1.125rem;text-decoration:none;color:var(--text)} .ds-header nav{display:flex;gap:20px} .ds-header nav a{line-height:56px;font-weight:600;text-decoration:none;color:var(--text-muted)} .ds-header nav a:hover{color:var(--text)} .ds-header nav a[aria-current=page]{color:var(--accent);box-shadow:inset 0 -2px var(--accent)} .ds-header a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}"
+    },
+    {
+      "name": "Footer",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Muted label-size attribution line above a hairline.",
+      "html": "<footer class=\"ds-footer\">Data from my COROS watch · Last run: 2026-12-05 · build f375656</footer>",
+      "css": ".ds-footer{border-top:1px solid var(--line);color:var(--text-muted);font-family:var(--font);font-size:0.8125rem;padding:16px 16px 24px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Training Hub, Played Straight",
+    "overview": "This is the category-standard running dashboard, built to the polish of Strava, COROS Training Hub and Garmin Connect without borrowing any of their branding. There is no metaphor and no costume: a cool grey ground, calm white cards, the platform's own sans with tabular figures, and one magenta accent that marks a PR. The numbers are the content; the chrome stays out of their way.\n\nDensity is that of a phone app read minutes after a run: three headline tiles, then cards of stats and tables, single column at 360 px and two columns from 720 px. Light and dark follow the OS; dark is a near-black ground with raised charcoal cards and the same accent lifted for contrast. There is no manual theme toggle.",
+    "keyCharacteristics": [
+      "Cool grey ground, white (or charcoal) cards, 12 px radius, hairline shadow.",
+      "System sans only, tabular figures everywhere.",
+      "One accent, one job: PRs and the active nav item.",
+      "Numbers bold and large; labels small and muted; units smaller and muted beside the number.",
+      "No third-party requests of any kind."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent, One Job Rule",
+        "body": "The accent marks PRs and the active nav item, and nothing else. Never decoration: no accent backgrounds, borders, icons, headings, charts or highlights. Its only other appearances are interaction affordances the platform expects (focus ring, text selection tint, caret) and the favicon mark. If a later page wants a second emphasis colour, the answer is weight or size, not a new hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token-Only Rule",
+        "body": "Colours come from the custom properties; no hex literals in components. A new colour token is added to both scheme blocks and to the contrast test.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "`font-variant-numeric: tabular-nums` is set on `body` and inherited everywhere. Never turn it off; columns of times and paces must align.",
+        "section": "typography"
+      },
+      {
+        "name": "The Unit Beside the Number Rule",
+        "body": "A unit sits directly after its number in a smaller, muted span (`.unit`: `--step--1`, weight 500, `--text-muted`, 2 px left margin): \"1.50 km\", \"2:56 /km\". The number keeps the weight; the unit never matches it. In table columns, put the unit in the column header (\"km\", \"Pace /km\") rather than repeating it in each cell.",
+        "section": "typography"
+      },
+      {
+        "name": "The System Stack Rule",
+        "body": "No third-party requests: no Google Fonts, no CDN, no font files. A later self-hosted face is allowed only with its licence file committed beside it.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Shadow Rule",
+        "body": "There is one shadow token and every surface uses it. No larger elevations, no hard offset shadows, no glows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use `--bg`, `--surface`, `--text`, `--text-muted`, `--accent` (and optionally `--accent-text`) on every page, and add any new colour token to both schemes and the contrast test.",
+      "**Do** put PRs, races, training and year-in-review data in cards and tables built from the patterns above.",
+      "**Do** keep tile numbers above their labels and card-stat labels above their values.",
+      "**Do** set units in the smaller, muted `.unit` style beside the number, or in the column header.",
+      "**Do** mark client-refreshed values with `data-ts`, `data-streak` or `data-countdown`.",
+      "**Do** add a page's nav link only when the page ships."
+    ],
+    "donts": [
+      "**Don't** use the accent for anything but PRs and the active nav item: no decoration.",
+      "**Don't** use Strava orange, or any Strava, COROS or Garmin logo or branding.",
+      "**Don't** make any third-party request: no web fonts from a CDN, no analytics. (The planned map tiles on Routes are the one exception named in PRODUCT.md.)",
+      "**Don't** switch off tabular figures or set numbers in a mono face.",
+      "**Don't** add a second shadow, a second radius or a second accent hue."
+    ]
+  }
+}

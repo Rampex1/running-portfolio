@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+import { BASE, BUILD_SHA, TZ, site } from '../site.ts';
+
+interface Props { title: string; description: string; path: string }
+const { title, description, path } = Astro.props;
+// Built pages only (D19): each milestone adds its link here.
+const NAV = [{ href: BASE, label: 'Home' }];
+const current = BASE + path.replace(/^\//, '');
+---
+<!doctype html>
+<html lang="en" data-tz={TZ}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#181b20" media="(prefers-color-scheme: dark)" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="site-name" href={BASE}>David Zhou</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>{NAV.map((n) => <li><a href={n.href} aria-current={n.href === current ? 'page' : undefined}>{n.label}</a></li>)}</ul>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Data from my COROS watch · Last run: {site.lastRun ? site.lastRun.start.slice(0, 10) : '—'} · build {BUILD_SHA}</p>
+      </div>
+    </footer>
+    <script>
+      import { apply } from '../scripts/clock.ts';
+      apply(document as unknown as Parameters<typeof apply>[0], { tz: document.documentElement.dataset.tz! });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+/* Colour, type and space tokens. Light follows :root; dark overrides under prefers-color-scheme.
+   tests/tokens.test.ts checks AA contrast for the required names in both schemes. */
+:root {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --text: #1b1f24;
+  --text-muted: #5b636e;
+  --accent: #c81e5b; /* PRs and the active nav item only */
+  --line: #e3e6ea;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --step--1: 0.8125rem; /* labels */
+  --step-0: 0.9375rem; /* body */
+  --step-1: 1.125rem; /* card values */
+  --step-2: 1.75rem; /* tile numbers */
+  --step-3: 2.5rem; /* tile numbers, wide screens */
+  --radius: 12px;
+  --gap: 12px;
+  --pad: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0e1013;
+    --surface: #181b20;
+    --text: #e8eaed;
+    --text-muted: #9aa3ad;
+    --accent: #ff5c93;
+    --line: #262a31;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  }
+}

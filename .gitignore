@@ -5,3 +5,7 @@ export/
 .private/
 dist/
 .astro/
+# impeccable: commit only the durable design record (D19)
+.impeccable/*
+!.impeccable/design.json
+!.impeccable/config.json

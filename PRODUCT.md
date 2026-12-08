@@ -1,0 +1,70 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+- **Primary: David himself.** It is his own training log and motivation, opened on his phone, usually shortly after a run has synced, to see where the numbers stand now.
+- **Secondary:** anyone who taps the link in his Instagram or Strava bio. The site is public, so it has to read well to a stranger, but it is not built around them.
+
+## Product Purpose
+A personal running site that updates itself from a COROS watch, with no manual input after a run. It shows two things, **progress over time (PRs)** and **consistency**. Progress leads: the takeaway after ten seconds should be "fast, and getting faster". Success means David checks it after runs because it tells him something his watch app doesn't: his PR history and trend, in one place, always current.
+
+## Positioning
+- **It updates itself:** an hourly sync from COROS, with full history back to 2024 (Strava export plus COROS).
+- **Every number is computed here, from the raw FIT files:** best efforts, PR progression, race detection, Riegel equivalence, streaks. None of it is a COROS or Strava estimate.
+- **Two kinds of PR:** races-only PRs and all-effort PRs are kept apart. Official results, such as the 1500 m on the track, can be added by hand.
+
+## Operating Context
+- **The hourly GitHub Actions sync:**
+  - commits new runs to `data/runs/`;
+  - the static site rebuilds after each sync that saved a run, and daily at 06:17 UTC.
+- **Manual edits:** a hand-edited `data/overrides.json` (official PRs, races to add or remove, hidden runs, an upcoming race) goes live within minutes of a push.
+- **How it's opened:** mostly on a phone, often minutes after finishing a run.
+
+## Capabilities and Constraints
+- **Hosting:**
+  - static Astro site on GitHub Pages under `/running-portfolio/`;
+  - no server, no database, no cost;
+  - light interaction only (hover and tap tooltips, toggles); total client JS stays small (≤ 10 KB in the shell; Home ≤ 20 KB).
+- **Theme:** light and dark follow the OS setting. There is no manual toggle in v1.
+- **Privacy and requests:**
+  - no third-party requests (self-hosted fonts, no analytics, no font or CDN loads);
+  - map tiles on `/routes` (M12) are the only planned exception.
+- **COROS terms:**
+  - footer text "Data from my COROS watch", plain text, with no COROS logo;
+  - non-commercial: no ads, no sponsorships.
+- **Routes:** routes are shown in full, including starts and ends near home (an accepted decision). Runs listed in `hidden` never appear anywhere.
+- **Time:** "today", streaks and relative times are computed in America/Toronto (`TZ_HOME`), so every visitor sees the same answer.
+- **Pages:** the pages planned are Home, PRs, Races and run detail, Training, Routes, and Year in review. Only Home exists today, and the nav lists only pages that exist.
+
+## Brand Commitments
+- **Name:** the header shows "David Zhou".
+- **Visual standard (chosen 2026-12-07):** the category-standard running dashboard, at the craft level of Strava, COROS Training Hub and Garmin Connect. Their polish is the bar, but none of their branding is used (no Strava orange, no logos).
+- **Voice:** training-log technical. Use coach-sheet terseness: paces, splits and the abbreviations runners know (min/km, HM, M, PR, LT), with no hype and no exclamation marks.
+
+## Evidence on Hand
+- **Runs:** 724 runs from 2024-01 to now, in `data/runs/<year>/*.json`, with splits, best efforts, HR and pace series, and the encoded route.
+- **Current all-effort PRs:**
+  - 5k: 16:23
+  - 10k: 36:58
+  - HM: 1:18:46
+- **Races-only PRs:**
+  - 5k: 16:34
+  - 10k: 37:17
+  - HM: 1:19:28
+- **Official PRs:** 1500 m, 4:22 (2026-12-05) and 4:40.51 earlier.
+- **Known data quirks:** the 1k all-effort "PR" (2:44) is a suspected GPS glitch, and the marathon-distance figure comes from a long run with stops. Neither may be presented as a real performance.
+- **Missing, and not to be invented:** there is no bio line yet (it comes with Home in M8), no photos, and no race-result links beyond the overrides.
+
+## Product Principles
+1. **Progress leads.** The PR history and its trend are the headline; consistency is the supporting evidence.
+2. **Numbers are the content.** Times and distances get the visual weight; the chrome stays out of their way.
+3. **Only true numbers.** Everything shown is computed from recorded data or a stated official result. Nothing is estimated or embellished.
+4. **Current without effort.** Nothing on the site should ever need a manual update to stay true.
+
+## Accessibility & Inclusion
+WCAG 2.2 AA contrast in both themes, tested in CI against the colour tokens. The site has to work at a 360 px width, and tooltips must also work on tap.

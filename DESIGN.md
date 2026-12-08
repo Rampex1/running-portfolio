@@ -1,0 +1,216 @@
+---
+name: David Zhou · Running
+description: A self-updating personal running dashboard, played straight at the category's craft level.
+colors:
+  accent: "#c81e5b"
+  accent-dark: "#ff5c93"
+  bg: "#f4f5f7"
+  surface: "#ffffff"
+  text: "#1b1f24"
+  text-muted: "#5b636e"
+  line: "#e3e6ea"
+  bg-dark: "#0e1013"
+  surface-dark: "#181b20"
+  text-dark: "#e8eaed"
+  text-muted-dark: "#9aa3ad"
+  line-dark: "#262a31"
+typography:
+  tile-number-wide:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "2.5rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.01em"
+    fontFeature: "tnum"
+  tile-number:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.01em"
+    fontFeature: "tnum"
+  card-value:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    fontFeature: "tnum"
+  title:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+  body:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.45
+    fontFeature: "tnum"
+  label:
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+rounded:
+  card: "12px"
+spacing:
+  tight: "8px"
+  gap: "12px"
+  pad: "16px"
+  page-bottom: "32px"
+components:
+  tile:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.card}"
+    padding: "12px"
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.pad}"
+  nav-link:
+    textColor: "{colors.text-muted}"
+    typography: "{typography.title}"
+    height: "56px"
+  nav-link-hover:
+    textColor: "{colors.text}"
+  nav-link-active:
+    textColor: "{colors.accent}"
+  table-cell-pr:
+    textColor: "{colors.accent}"
+    typography: "{typography.card-value}"
+  unit:
+    textColor: "{colors.text-muted}"
+    typography: "{typography.label}"
+---
+
+# Design System: David Zhou · Running
+
+## Overview
+
+**Creative North Star: "The Training Hub, Played Straight"**
+
+This is the category-standard running dashboard, built to the polish of Strava, COROS Training Hub and Garmin Connect without borrowing any of their branding. There is no metaphor and no costume: a cool grey ground, calm white cards, the platform's own sans with tabular figures, and one magenta accent that marks a PR. The numbers are the content; the chrome stays out of their way.
+
+Density is that of a phone app read minutes after a run: three headline tiles, then cards of stats and tables, single column at 360 px and two columns from 720 px. Light and dark follow the OS; dark is a near-black ground with raised charcoal cards and the same accent lifted for contrast. There is no manual theme toggle.
+
+**Key Characteristics:**
+- Cool grey ground, white (or charcoal) cards, 12 px radius, hairline shadow.
+- System sans only, tabular figures everywhere.
+- One accent, one job: PRs and the active nav item.
+- Numbers bold and large; labels small and muted; units smaller and muted beside the number.
+- No third-party requests of any kind.
+
+## Colors
+
+A neutral, cool-grey system with a single saturated magenta; every colour is a CSS custom property in `src/styles/tokens.css`, light in `:root` and dark in `:root` inside `@media (prefers-color-scheme: dark)`.
+
+### Primary
+- **PR Magenta** (`accent`, light #c81e5b; `accent-dark`, dark #ff5c93): the single accent. It marks personal-record values (the PR time in a table) and the active nav item (text plus a 2 px underline). Both values pass 4.5:1 as text on `--bg` and `--surface` in their scheme, so the accent may be used as bold text. Deliberately not Strava orange.
+
+### Neutral
+- **Cool Paper** (`bg` / `bg-dark`): the page ground.
+- **Card White / Raised Charcoal** (`surface` / `surface-dark`): tiles, cards and the header bar. Also the `theme-color` meta values.
+- **Ink** (`text` / `text-dark`): numbers, headings, body.
+- **Slate Muted** (`text-muted` / `text-muted-dark`): labels, units, dates, table headers, inactive nav, footer.
+- **Hairline** (`line` / `line-dark`): table row rules, header and footer borders.
+
+### Required token names
+Every page uses these names, never raw hex: `--bg`, `--surface`, `--text`, `--text-muted`, `--accent`, and optionally `--accent-text` (an accent variant for small text, if one is ever needed). `tests/tokens.test.ts` parses `tokens.css` and fails CI unless, in both schemes, `--text` and `--text-muted` reach 4.5:1 on `--bg` and `--surface`, `--accent` reaches 3:1 on `--bg`, and `--accent-text` (if declared) reaches 4.5:1 on both grounds. `--line` and `--shadow` are support tokens, not tested.
+
+### Named Rules
+**The One Accent, One Job Rule.** The accent marks PRs and the active nav item, and nothing else. Never decoration: no accent backgrounds, borders, icons, headings, charts or highlights. Its only other appearances are interaction affordances the platform expects (focus ring, text selection tint, caret) and the favicon mark. If a later page wants a second emphasis colour, the answer is weight or size, not a new hue.
+
+**The Token-Only Rule.** Colours come from the custom properties; no hex literals in components. A new colour token is added to both scheme blocks and to the contrast test.
+
+## Typography
+
+**Display Font:** the platform system sans (`-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif`)
+**Body Font:** the same stack
+**Label/Mono Font:** none; figures are tabular sans, not mono.
+
+**Character:** native and neutral, the way the platform apps set numbers: bold for values, regular and muted for everything describing them. No font files are loaded.
+
+### Hierarchy (the display scale for numbers)
+- **Tile number** (700, `--step-2` 1.75rem below 720 px, `--step-3` 2.5rem from 720 px, line-height 1.1, -0.01em): the three headline numbers.
+- **Card value** (700, `--step-1` 1.125rem): stat values inside cards and PR times in tables. The site name also uses this size.
+- **Title** (600, `--step-0` 0.9375rem): card headings.
+- **Body** (400, `--step-0` 0.9375rem, line-height 1.45): table cells, run names, prose.
+- **Label** (400, `--step--1` 0.8125rem, muted): tile labels, stat labels, table headers, card-heading meta ("2 days ago", "8 of 10"), footer.
+
+### Named Rules
+**The Tabular Figures Rule.** `font-variant-numeric: tabular-nums` is set on `body` and inherited everywhere. Never turn it off; columns of times and paces must align.
+
+**The Unit Beside the Number Rule.** A unit sits directly after its number in a smaller, muted span (`.unit`: `--step--1`, weight 500, `--text-muted`, 2 px left margin): "1.50 km", "2:56 /km". The number keeps the weight; the unit never matches it. In table columns, put the unit in the column header ("km", "Pace /km") rather than repeating it in each cell.
+
+**The System Stack Rule.** No third-party requests: no Google Fonts, no CDN, no font files. A later self-hosted face is allowed only with its licence file committed beside it.
+
+## Layout
+
+A single centred column, max-width 960 px, side padding 16 px (`--pad`). `main` is a grid with a 12 px gap (`--gap`), 16 px top padding, 32 px bottom.
+
+- **Tiles:** always three equal columns. 8 px gap and 12 px padding below 720 px; 12 px gap and 16 px padding from 720 px.
+- **Columns:** `.columns` pairs two cards side by side from 720 px (equal halves, 12 px gap); below 720 px they stack.
+- **Card stats:** three equal columns, 8 px gap.
+- **Breakpoint:** one, at 720 px. The page must work at 360 px.
+
+## Elevation & Depth
+
+Flat tonal layering with one hairline shadow. Cards and tiles sit on the grey ground in a lighter (or, in dark, lifted charcoal) surface, with a soft two-layer shadow that is ambient, never structural.
+
+### Shadow Vocabulary
+- **Card hairline** (`--shadow`, light `0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08)`; dark `0 1px 2px rgb(0 0 0 / 0.4)`): every tile and card, at rest. No hover lift.
+
+### Named Rules
+**The One Shadow Rule.** There is one shadow token and every surface uses it. No larger elevations, no hard offset shadows, no glows.
+
+## Shapes
+
+Gently rounded cards (12 px, `--radius`) on tiles and cards only. Tables, nav and the header are square. Dividers are 1 px hairlines in `--line`. The focus ring is a 2 px accent outline with 2 px offset and a 4 px radius.
+
+## Components
+
+### Cards / Containers
+- **Corner Style:** 12 px.
+- **Background:** `--surface`.
+- **Shadow Strategy:** the card hairline.
+- **Border:** none.
+- **Internal Padding:** 16 px.
+- **Heading:** 600 at body size, 10 px below; optional meta on the right in muted label style (a relative time, a count).
+
+### Headline Tiles
+Three tiles in a `<dl>`. The number sits **above** its label (DOM order is `dt` then `dd`, with the number reordered visually above it), the label in muted label style, and an optional muted sub-line ("Best 36").
+
+### Card Stats
+A three-column `<dl>` inside a card. The label sits **above** the value: muted label, then the bold card-value number with its `.unit`.
+
+### Tables
+Full width, collapsed borders. Header cells are muted label-size, regular weight, left-aligned in the first column. Rows are separated by a 1 px top hairline with 9 px vertical padding. Every column after the first is right-aligned, no-wrap, with 12 px left padding. A PR value takes the accent at card-value size and bold. Secondary lines (dates under a race name) use `.muted`.
+
+### Navigation
+A white (`--surface`) header bar, 56 px tall, hairline bottom border. The site name "David Zhou" on the left (700, card-value size); nav on the right, links 600, muted, 20 px apart. Hover goes to `--text`. The active item (`aria-current="page"`) is accent with a 2 px inset underline. The nav lists only pages that exist; each milestone adds its own link when its page ships.
+
+### Footer
+Hairline top border, muted label-size text: "Data from my COROS watch · Last run: YYYY-MM-DD · build <sha>". Plain text, no COROS logo.
+
+### Client-updated values
+The static build renders every value; the small clock script then refreshes these in `TZ_HOME` (America/Toronto) so the page stays true between builds:
+- `data-ts="<ISO>"`: relative time ("2 days ago").
+- `data-streak="<n>"` (with `data-ends`): the live day streak.
+- `data-countdown="<date>"`: days until an upcoming race; when past, emptied and marked `data-past="true"`.
+
+Later pages reuse these attributes rather than writing new client code.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** use `--bg`, `--surface`, `--text`, `--text-muted`, `--accent` (and optionally `--accent-text`) on every page, and add any new colour token to both schemes and the contrast test.
+- **Do** put PRs, races, training and year-in-review data in cards and tables built from the patterns above.
+- **Do** keep tile numbers above their labels and card-stat labels above their values.
+- **Do** set units in the smaller, muted `.unit` style beside the number, or in the column header.
+- **Do** mark client-refreshed values with `data-ts`, `data-streak` or `data-countdown`.
+- **Do** add a page's nav link only when the page ships.
+
+### Don't:
+- **Don't** use the accent for anything but PRs and the active nav item: no decoration.
+- **Don't** use Strava orange, or any Strava, COROS or Garmin logo or branding.
+- **Don't** make any third-party request: no web fonts from a CDN, no analytics. (The planned map tiles on Routes are the one exception named in PRODUCT.md.)
+- **Don't** switch off tabular figures or set numbers in a mono face.
+- **Don't** add a second shadow, a second radius or a second accent hue.

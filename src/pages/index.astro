@@ -1,63 +1,108 @@
 ---
-// Debug page (M6): proves data → build → deploy. Replaced by the real home page in M7/M8.
-import { execFileSync } from 'node:child_process';
-import { loadSite } from '../../lib/site.ts';
-import { DISTANCES } from '../../lib/distances.ts';
+// Home in the M7 shell. M8 replaces the lower cards with the real Home components.
+import Base from '../layouts/Base.astro';
+import { relative } from '../scripts/clock.ts';
+import { TZ, site } from '../site.ts';
+import type { DistanceKey } from '../../lib/distances.ts';
 
-const site = loadSite(process.cwd(), { tz: process.env.TZ_HOME ?? 'America/Toronto' });
-const sha = (() => {
-  try {
-    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
-  } catch {
-    return 'unknown';
-  }
-})();
-const km = (m: number) => (m / 1000).toFixed(1);
+const km = (m: number, digits = 1) =>
+  (m / 1000).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const time = (s: number) => {
   const t = Math.round(s);
   const h = Math.floor(t / 3600);
   const mm = String(Math.floor((t % 3600) / 60)).padStart(h ? 2 : 1, '0');
   return `${h ? `${h}:` : ''}${mm}:${String(t % 60).padStart(2, '0')}`;
 };
-const day = (iso: string) => iso.slice(0, 10);
+const pace = (s: number, m: number) => (m > 0 ? time((s / m) * 1000) : '—');
+const day = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+const now = new Date();
+const last = site.lastRun;
+// Home lists the race distances; the 1k and marathon "efforts" are not real performances yet (PRODUCT.md).
+const PR_ROWS: { key: DistanceKey; label: string }[] = [
+  { key: '5k', label: '5K' },
+  { key: '10k', label: '10K' },
+  { key: 'HM', label: 'Half marathon' },
+];
+const year = site.today.slice(0, 4);
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Running — debug</title>
-  </head>
-  <body>
-    <h1>Running (debug page)</h1>
-    <p>Today {site.today} · {site.runs.length} runs · {km(site.totals.allTime.distance_m)} km all time · {km(site.totals.ytd.distance_m)} km this year</p>
-    <p>Streak: {site.streak.current} days (longest {site.streak.longest})</p>
-    {site.lastRun && <p>Last run: {day(site.lastRun.start)} · {km(site.lastRun.distance_m)} km · {site.lastRun.name ?? 'untitled'}</p>}
+<Base title="David Zhou · Running" description="David Zhou's running log: PRs, mileage and races, synced hourly from his COROS watch." path="/">
+  <h1 class="sr-only">Running overview</h1>
 
-    <h2>PRs</h2>
+  <section aria-label="Headline numbers">
+    <dl class="tiles">
+      <div class="tile"><dt>km in {year}</dt><dd class="num">{km(site.totals.ytd.distance_m, 0)}</dd></div>
+      <div class="tile"><dt>runs, all time</dt><dd class="num">{site.totals.allTime.runs.toLocaleString('en-US')}</dd></div>
+      <div class="tile">
+        <dt>day streak</dt>
+        <dd class="num" data-streak={site.streak.current} data-ends={site.streak.currentEnds ?? ''}>{site.streak.current}</dd>
+        <dd class="sub">Best {site.streak.longest}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="columns">
+    {last && (
+      <section class="card" aria-labelledby="last-run">
+        <h2 id="last-run">Last run <span class="label" data-ts={last.start}>{relative(last.start, now, TZ)}</span></h2>
+        <p class="run-name">{last.name ?? 'Run'} · {day(last.start)}</p>
+        <dl class="stats">
+          <div><dt class="label">Distance</dt><dd>{km(last.distance_m, 2)}<span class="unit">km</span></dd></div>
+          <div><dt class="label">Time</dt><dd>{time(last.moving_s)}</dd></div>
+          <div><dt class="label">Pace</dt><dd>{pace(last.moving_s, last.distance_m)}<span class="unit">/km</span></dd></div>
+        </dl>
+      </section>
+    )}
+
+    <section class="card" aria-labelledby="prs">
+      <h2 id="prs">Personal records</h2>
+      <table>
+        <thead><tr><th scope="col">Distance</th><th scope="col">Time</th><th scope="col">Date</th></tr></thead>
+        <tbody>
+          {PR_ROWS.filter((r) => site.prs.all[r.key]).map((r) => (
+            <tr><td>{r.label}</td><td class="pr">{time(site.prs.all[r.key]!.time_s)}</td><td class="muted">{day(site.prs.all[r.key]!.date)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="columns">
+    <section class="card" aria-labelledby="races">
+      <h2 id="races">Races <span class="label">{Math.min(8, site.races.length)} of {site.races.length}</span></h2>
+      <table>
+        <thead><tr><th scope="col">Race</th><th scope="col">km</th><th scope="col">Time</th></tr></thead>
+        <tbody>
+          {site.races.slice(0, 8).map((r) => (
+            <tr><td>{r.name ?? 'Race'}<br /><span class="muted">{day(r.start)}</span></td><td>{km(r.distance_m)}</td><td>{time(r.elapsed_s)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card" aria-labelledby="years">
+      <h2 id="years">By year</h2>
+      <table>
+        <thead><tr><th scope="col">Year</th><th scope="col">km</th><th scope="col">Runs</th></tr></thead>
+        <tbody>
+          {[...site.years].reverse().map((y) => (
+            <tr><td>{y}</td><td>{km(site.totals.byYear[y]!.distance_m)}</td><td>{site.totals.byYear[y]!.runs}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="recent">
+    <h2 id="recent">Recent runs</h2>
     <table>
-      <tr><th>Distance</th><th>All efforts</th><th>Races only</th></tr>
-      {DISTANCES.map((d) => (
-        <tr>
-          <td>{d.key}</td>
-          <td>{site.prs.all[d.key] ? `${time(site.prs.all[d.key]!.time_s)} (${site.prs.all[d.key]!.source}, ${site.prs.all[d.key]!.date})` : '—'}</td>
-          <td>{site.prs.races[d.key] ? `${time(site.prs.races[d.key]!.time_s)} (${site.prs.races[d.key]!.date})` : '—'}</td>
-        </tr>
-      ))}
+      <thead><tr><th scope="col">Date</th><th scope="col">km</th><th scope="col">Pace /km</th></tr></thead>
+      <tbody>
+        {site.runs.slice(0, 10).map((r) => (
+          <tr><td>{day(r.start)}</td><td>{km(r.distance_m, 2)}</td><td>{pace(r.moving_s, r.distance_m)}</td></tr>
+        ))}
+      </tbody>
     </table>
-    <p>Strongest: {site.equivalence.strongest ?? '—'} · weakest: {site.equivalence.weakest ?? '—'}</p>
-
-    <h2>Races ({site.races.length})</h2>
-    <ul>{site.races.map((r) => <li>{day(r.start)} · {r.name ?? 'untitled'} · {km(r.distance_m)} km · {time(r.elapsed_s)}</li>)}</ul>
-    {site.upcoming && <p>Upcoming: {site.upcoming.name} on {site.upcoming.date}</p>}
-
-    <h2>Years</h2>
-    <ul>{site.years.map((y) => <li>{y}: {km(site.totals.byYear[y]!.distance_m)} km, {site.totals.byYear[y]!.runs} runs</li>)}</ul>
-
-    <h2>Latest runs</h2>
-    <ul>{site.runs.slice(0, 10).map((r) => <li>{day(r.start)} · {r.sport} · {km(r.distance_m)} km · {time(r.moving_s)}</li>)}</ul>
-
-    <footer>
-      <p>Data from my COROS watch · Last run: {site.lastRun ? day(site.lastRun.start) : '—'} · build {sha}</p>
-    </footer>
-  </body>
-</html>
+  </section>
+</Base>
