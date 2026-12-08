@@ -7,9 +7,11 @@ export type Overrides = {
   races?: { add?: string[]; remove?: string[] };
   hidden?: string[];
   upcoming?: { name: string; date: string; distance?: DistanceKey; goal_s?: number };
+  ignore_efforts?: { run: string; distance: DistanceKey }[]; // GPS best efforts that are glitches, not performances
 };
 
 const KEYS = new Set(DISTANCES.map((d) => d.key));
+const EFFORT_KEYS = new Set(DISTANCES.filter((d) => d.bestEffort).map((d) => d.key));
 const fail = (what: string): never => {
   throw new Error(`overrides.json: ${what}`);
 };
@@ -35,7 +37,7 @@ export function parseOverrides(text: string | null): Overrides {
     return fail('not valid JSON');
   }
   if (!o || typeof o !== 'object' || Array.isArray(o)) fail('must be an object');
-  for (const k of Object.keys(o)) if (!['prs', 'races', 'hidden', 'upcoming'].includes(k)) fail(`unknown key "${k}"`);
+  for (const k of Object.keys(o)) if (!['prs', 'races', 'hidden', 'upcoming', 'ignore_efforts'].includes(k)) fail(`unknown key "${k}"`);
   if (o.prs !== undefined) {
     if (!Array.isArray(o.prs)) fail('prs must be a list');
     for (const p of o.prs as Record<string, unknown>[]) {
@@ -62,6 +64,15 @@ export function parseOverrides(text: string | null): Overrides {
     only(u, ['name', 'date', 'distance', 'goal_s'], 'upcoming');
     if (u.distance !== undefined && !KEYS.has(u.distance as DistanceKey)) fail(`unknown upcoming distance "${String(u.distance)}"`);
     if (u.goal_s !== undefined && !positive(u.goal_s)) fail('upcoming goal_s must be > 0');
+  }
+  if (o.ignore_efforts !== undefined) {
+    if (!Array.isArray(o.ignore_efforts)) fail('ignore_efforts must be a list');
+    for (const e of o.ignore_efforts as Record<string, unknown>[]) {
+      if (!e || typeof e !== 'object' || Array.isArray(e)) fail('each ignore_efforts entry must be an object');
+      only(e, ['run', 'distance'], 'ignore_efforts');
+      if (typeof e.run !== 'string' || !e.run) fail('ignore_efforts run must be a run id');
+      if (!EFFORT_KEYS.has(e.distance as DistanceKey)) fail(`ignore_efforts distance "${String(e.distance)}" is not a GPS best-effort distance`);
+    }
   }
   return o as Overrides;
 }

@@ -163,7 +163,7 @@ Flat tonal layering with one hairline shadow. Cards and tiles sit on the grey gr
 
 ## Shapes
 
-Gently rounded cards (12 px, `--radius`) on tiles and cards only. Tables, nav and the header are square. Dividers are 1 px hairlines in `--line`. The focus ring is a 2 px accent outline with 2 px offset and a 4 px radius.
+Gently rounded cards (12 px, `--radius`) on tiles and cards only. Tables, nav and the header are square. Dividers are 1 px hairlines in `--line`. The focus ring is a 2 px accent outline with 2 px offset and a 4 px radius. Small radii inside cards: heatmap cells and legend swatches 2 px, the tooltip 6 px, the route panel 8 px.
 
 ## Components
 
@@ -189,6 +189,18 @@ A white (`--surface`) header bar, 56 px tall, hairline bottom border. The site n
 
 ### Footer
 Hairline top border, muted label-size text: "Data from my COROS watch · Last run: YYYY-MM-DD · build <sha>". Plain text, no COROS logo.
+
+### Charts
+- **Build-time only:** Observable Plot renders each chart to inline SVG at build; no chart code ships to the browser.
+- **Ink, never the accent:** marks are `currentColor` (`--text`) at fixed opacity steps, so one SVG serves both themes. The accent stays on PR times (One Accent, One Job).
+- **Calendar heatmap:** 16 px cells, Monday-first weeks, five opacity steps (rest day 0.07 up to 1 at 16 km+), with a Less→More legend.
+- **Weekly distance:** bars at 0.32 opacity, the 4-week average as a 2 px line in full ink above them; grid lines in `--line`, axis text in `--text-muted`.
+- **Text:** axis and tick labels at `--step--1` in `--text-muted`.
+- **Tooltips:** every mark carries a `<title>`; one delegated pointer handler shows it on hover and on tap (`.tooltip`, inverse colours).
+- **Narrow screens:** a chart wider than its card scrolls inside it and opens at the newest end.
+
+### PR strip
+Six distances (1K · Mile · 5K · 10K · Half · Marathon), three per row on phones and six on wide screens. Each shows the all-efforts PR in the accent, its source (Race, Official, GPS effort) and date, plus the race PR when the PR is a GPS effort. No PR shows "—".
 
 ### Client-updated values
 The static build renders every value; the small clock script then refreshes these in `TZ_HOME` (America/Toronto) so the page stays true between builds:

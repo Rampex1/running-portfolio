@@ -32,6 +32,7 @@ The logs show counts only: no names, ids, coordinates or token values.
 
 - **Dry run:** start the workflow by hand with `dry_run: true`. It lists and plans without downloading, writing or committing anything.
 - **Hiding a run:** add its id to `hidden` in `data/overrides.json`, e.g. `{"hidden": ["coros-123"]}`, and delete its file. Exception: for an *imported* run less than 7 days old, wait to delete its file until the run is more than 7 days old. Sync matches the COROS copy against that file; without it, the COROS copy would be published as a new run. (This only matters until 2026-12-14, the last import date plus 7 days.)
+- **Ignoring a glitchy GPS effort:** add `{"run": "<run id>", "distance": "1k"}` to `ignore_efforts` in `data/overrides.json` (distance is one of `1k`, `1mi`, `5k`, `10k`, `HM`, `M`). That effort no longer counts as a PR anywhere; the run itself and its other distances still count.
 - **Local commands:** `npm run sync -- <restore|list|save-token|process|heartbeat|commit|report>`. They need `RUNNER_TEMP`, and are normally run only by the workflow.
 
 ```sh

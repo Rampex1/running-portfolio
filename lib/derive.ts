@@ -18,7 +18,7 @@ const zero = (): Sum => ({ runs: 0, distance_m: 0, moving_s: 0 });
 export const todayIn = (tz: string, now = new Date()): string => isoInZone(now, tz).slice(0, 10);
 
 // ISO 8601 week: the week belongs to the year of its Thursday.
-function isoWeek(date: string): string {
+export function isoWeek(date: string): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 3 - ((d.getUTCDay() + 6) % 7)); // that week's Thursday
   const year = d.getUTCFullYear();
@@ -86,13 +86,14 @@ export function prProgression(all: RunRecord[], o: Overrides, mode: 'all' | 'rac
   type Cand = Omit<Step, 'delta_s'> & { distance: DistanceKey };
   const cands: Cand[] = [];
   const officialDates = new Set((o.prs ?? []).map((p) => p.date)); // that day's race is recorded by its official time
+  const ignored = new Set((o.ignore_efforts ?? []).map((e) => `${e.run} ${e.distance}`)); // GPS glitches (overrides.json)
   for (const r of visibleRuns(all, o)) {
     const target = isRace(r, o) && !officialDates.has(localDate(r)) ? raceTarget(r) : null;
     if (target) cands.push({ distance: target, date: localDate(r), time_s: r.elapsed_s, run_id: r.id, source: 'race' });
     if (mode === 'all' && r.sport !== 'treadmill') {
       for (const d of DISTANCES) {
         const t = r.best_efforts[d.key];
-        if (d.bestEffort && t !== undefined) cands.push({ distance: d.key, date: localDate(r), time_s: t, run_id: r.id, source: 'effort' });
+        if (d.bestEffort && t !== undefined && !ignored.has(`${r.id} ${d.key}`)) cands.push({ distance: d.key, date: localDate(r), time_s: t, run_id: r.id, source: 'effort' });
       }
     }
   }

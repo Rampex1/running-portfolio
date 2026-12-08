@@ -26,6 +26,7 @@ ul { padding: 0; list-style: none; }
 
 .wrap { max-width: 960px; margin: 0 auto; padding: 0 var(--pad); }
 main.wrap { padding-top: var(--pad); padding-bottom: 32px; display: grid; gap: var(--gap); }
+main.wrap > *, .columns > * { min-width: 0; } /* wide charts scroll inside their card instead of widening it */
 
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .tile, .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
@@ -63,3 +64,30 @@ main > .columns:first-of-type { align-items: stretch; }
   .columns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: start; }
 }
 @media (max-width: 719px) { .columns { display: grid; gap: var(--gap); } }
+
+/* M8 Home */
+.bio { color: var(--text-muted); }
+.pr-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
+.pr-strip li { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.pr-time { font-size: var(--step-1); font-weight: 700; color: var(--accent); line-height: 1.25; }
+.pr-time.none { color: var(--text-muted); font-weight: 400; }
+.stats.four { grid-template-columns: repeat(2, 1fr); row-gap: 10px; }
+.last-run { display: grid; gap: var(--gap); }
+.route { width: 100%; max-width: 320px; height: auto; background: var(--bg); border-radius: 8px; }
+.route path { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.splits { margin-top: 12px; max-width: 420px; }
+.splits td, .splits tbody th { padding: 5px 0; }
+.scroll { display: flex; flex-direction: row-reverse; overflow-x: auto; } /* opens at the right end: the newest weeks */
+.chart { margin: 0; color: var(--text); flex: none; }
+.chart svg { display: block; }
+.chart text { fill: var(--text-muted); }
+.chart [aria-label='y-grid'] line, .chart line[stroke-opacity] { stroke: var(--line); stroke-opacity: 1; }
+.chart .avg path, .chart path.avg { stroke: var(--text); }
+.legend { display: flex; align-items: center; gap: 3px; margin-top: 8px; }
+.swatch { width: 11px; height: 11px; border-radius: 2px; background: var(--text); }
+.tooltip { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; padding: 4px 8px; border-radius: 6px; font-size: var(--step--1); background: var(--text); color: var(--surface); white-space: nowrap; }
+@media (min-width: 720px) {
+  .pr-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .last-run:has(.route) { grid-template-columns: 320px 1fr; align-items: start; }
+  .stats.four { grid-template-columns: repeat(4, 1fr); }
+}

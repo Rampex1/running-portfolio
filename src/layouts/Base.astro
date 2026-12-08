@@ -39,5 +39,9 @@ const current = Astro.url.pathname.replace(/\/?$/, '/');
       import { apply } from '../scripts/clock.ts';
       apply(document as unknown as Parameters<typeof apply>[0], { tz: document.documentElement.dataset.tz! });
     </script>
+    <script>
+      import { install } from '../scripts/tooltip.ts';
+      install(document);
+    </script>
   </body>
 </html>

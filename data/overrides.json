@@ -1,9 +1,35 @@
 {
   "prs": [
-    { "distance": "1500m", "time_s": 281, "date": "2025-10-26", "event": "Interfaculty meet" },
-    { "distance": "1500m", "time_s": 262, "date": "2026-12-05" }
+    {
+      "distance": "1500m",
+      "time_s": 281,
+      "date": "2025-10-26",
+      "event": "Interfaculty meet"
+    },
+    {
+      "distance": "1500m",
+      "time_s": 262,
+      "date": "2026-12-05"
+    }
   ],
   "races": {
-    "add": ["import-16257802113", "coros-482241190696092148"]
-  }
+    "add": [
+      "import-16257802113",
+      "coros-482241190696092148"
+    ]
+  },
+  "ignore_efforts": [
+    {
+      "run": "import-16783410756",
+      "distance": "1k"
+    },
+    {
+      "run": "import-16257802113",
+      "distance": "1k"
+    },
+    {
+      "run": "import-16809179233",
+      "distance": "M"
+    }
+  ]
 }
