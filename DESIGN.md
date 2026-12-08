@@ -252,6 +252,9 @@ A segmented control on a sheet-cornered track; labels in band-label style; the c
 - **Place picture:** every route of one place drawn together on surface-2 (2px corners), each route its own chart-ink path at 0.35 opacity and 1.5px non-scaling stroke, so often-run streets stack brighter. Framed on where most runs go (the 10th–90th percentile of each run's extent) and clipped there; labelled by dates ("Main area · 360 runs since Aug 2024"), never by city. The figure is `role="img"` with the label in its `aria-label`; the visible label is a plain paragraph (a figcaption would forbid the role). Up to three side by side from 720px; stacked on phones.
 - **Route tile:** a link on surface-2 (2px corners) holding a 96px route outline in chart-ink (2px stroke), the short date in label type and the km in the condensed numeral style; three to a row on a 360px phone; hover rings it in accent. Tiles sit in one sheet per month, headed by the month with its run count as the muted label.
 
+### Year in review
+One page per year: the bib (km as the lead number, then runs and hours) and the year switcher (the toggle holding links), then three sheets. Highlights is a two-up stats list, the biggest month and the longest run, each with a muted line under its number (the month, or the run's date as a link). Records set is a table with one row per distance that got faster that year: its best time in the condensed numeral style, a red PR badge while it is still his record, and the date with how many times it improved. Races reuses the Races page list. The current year's page is titled "so far".
+
 ### Badges and record marks
 Neutral badges sit on surface-2 in muted text with 4px corners. A current record badge is record red with white bold text. Record times in tables and race lists are set in race red.
 

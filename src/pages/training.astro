@@ -2,7 +2,7 @@
 // Training (R6): distance by month and year, pace at a fixed heart rate over time, and time per pace band (D23).
 import Base from '../layouts/Base.astro';
 import Bib from '../components/Bib.astro';
-import { site } from '../site.ts';
+import { BASE, site } from '../site.ts';
 import { monthlyBars, paceTrend } from '../charts.ts';
 import { day } from '../format.ts';
 import { km, time } from '../format.ts';
@@ -88,10 +88,10 @@ const BANDS = hmPace
       <thead><tr><th scope="col">Year</th><th scope="col">km</th><th scope="col">Runs</th><th scope="col">Hours</th><th scope="col">km/week</th></tr></thead>
       <tbody>
         {years.map(({ y, s, perWeek }) => (
-          <tr><th scope="row">{y}</th><td>{km(s.distance_m)}</td><td>{s.runs.toLocaleString('en-US')}</td><td>{Math.round(s.moving_s / 3600).toLocaleString('en-US')}</td><td>{perWeek.toFixed(1)}</td></tr>
+          <tr><th scope="row"><a href={`${BASE}year/${y}/`}>{y}</a></th><td>{km(s.distance_m)}</td><td>{s.runs.toLocaleString('en-US')}</td><td>{Math.round(s.moving_s / 3600).toLocaleString('en-US')}</td><td>{perWeek.toFixed(1)}</td></tr>
         ))}
       </tbody>
     </table>
-    <p class="note">km/week counts the weeks the log covers: from the first run ({first.slice(0, 4)}), and up to today this year.</p>
+    <p class="note">Each year links to its review. km/week counts the weeks the log covers: from the first run ({first.slice(0, 4)}), and up to today this year.</p>
   </section>
 </Base>

@@ -3,35 +3,21 @@
 // An official result replaces the watch time on its date (overrides win, as in prProgression).
 import Base from '../layouts/Base.astro';
 import Bib from '../components/Bib.astro';
+import RaceList from '../components/RaceList.astro';
 import { daysUntil } from '../scripts/clock.ts';
-import { BASE, site } from '../site.ts';
-import { LABEL, day, km, pace, time } from '../format.ts';
-import { officialFor, raceStep, raceTarget } from '../../lib/derive.ts';
+import { site } from '../site.ts';
+import { LABEL, day, pace, time } from '../format.ts';
+import { raceStep } from '../../lib/derive.ts';
 import { DISTANCES } from '../../lib/distances.ts';
 
 const u = site.upcoming;
 const goalM = u?.distance && DISTANCES.find((d) => d.key === u.distance)!.m;
-const rows = site.races.map((r) => {
-  const date = r.start.slice(0, 10);
-  const official = officialFor(r, site.overrides);
-  const target = official?.distance ?? raceTarget(r); // an official result is for its own distance (a 1500 m, not the GPS mile)
-  const t = official ? official.time_s : r.elapsed_s;
-  return {
-    r,
-    date,
-    official,
-    t,
-    distance: target ? LABEL[target] : `${km(r.distance_m)} km`,
-    pace: pace(t, target ? DISTANCES.find((d) => d.key === target)!.m : r.distance_m),
-    pr: raceStep(r, site.overrides, site.progression.races), // accent only while it is still the PR
-  };
-});
-const prCount = rows.filter((x) => x.pr).length;
-const firstYear = rows.at(-1)?.date.slice(0, 4);
+const prCount = site.races.filter((r) => raceStep(r, site.overrides, site.progression.races)).length;
+const firstYear = site.races.at(-1)?.start.slice(0, 4);
 const lanes = [
-  { num: String(rows.length), label: `races${firstYear ? ` since ${firstYear}` : ''}` },
+  { num: String(site.races.length), label: `races${firstYear ? ` since ${firstYear}` : ''}` },
   { num: String(prCount), label: 'set a personal record' },
-  { num: String(rows.filter((x) => x.date.startsWith(site.today.slice(0, 4))).length), label: `races in ${site.today.slice(0, 4)}` },
+  { num: String(site.races.filter((r) => r.start.startsWith(site.today.slice(0, 4))).length), label: `races in ${site.today.slice(0, 4)}` },
 ];
 ---
 <Base title="Races · David Zhou" description="David Zhou's races: every result, the ones that set a personal record, and the countdown to the next one.">
@@ -56,20 +42,6 @@ const lanes = [
 
   <section class="card" aria-labelledby="results">
     <h2 id="results">Results <span class="label">a red PR is still his record</span></h2>
-    <ol class="races">
-      {rows.map((x) => (
-        <li data-run={x.r.id}>
-          <div class="race-what">
-            <a href={`${BASE}runs/${x.r.id}/`}>{x.r.name ?? 'Race'}</a>
-            <span class="label">{x.official?.event && <>{x.official.event} · </>}{day(x.date)} · {x.distance}</span>
-          </div>
-          <div class="race-result">
-            <span class:list={['result', { pr: x.pr?.current }]}>{time(x.t)}</span>
-            <span class="label">{x.pace} /km</span>
-            <span class="badges">{x.official && <span class="badge">Official</span>}{x.pr && <span class:list={['badge', 'pr', { current: x.pr.current }]}>PR</span>}</span>
-          </div>
-        </li>
-      ))}
-    </ol>
+    <RaceList runs={site.races} />
   </section>
 </Base>

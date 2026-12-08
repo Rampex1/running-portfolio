@@ -1,0 +1,41 @@
+---
+// One row per race, newest first, shared by /races/ and the year pages (M13). An official result replaces the watch
+// time on its date (overrides win, as in prProgression); a red PR is still his record.
+import { BASE, site } from '../site.ts';
+import { LABEL, day, km, pace, time } from '../format.ts';
+import { officialFor, raceStep, raceTarget } from '../../lib/derive.ts';
+import { DISTANCES } from '../../lib/distances.ts';
+import type { RunRecord } from '../../lib/run.ts';
+
+interface Props { runs: RunRecord[] }
+const rows = Astro.props.runs.map((r) => {
+  const date = r.start.slice(0, 10);
+  const official = officialFor(r, site.overrides);
+  const target = official?.distance ?? raceTarget(r); // an official result is for its own distance (a 1500 m, not the GPS mile)
+  const t = official ? official.time_s : r.elapsed_s;
+  return {
+    r,
+    date,
+    official,
+    t,
+    distance: target ? LABEL[target] : `${km(r.distance_m)} km`,
+    pace: pace(t, target ? DISTANCES.find((d) => d.key === target)!.m : r.distance_m),
+    pr: raceStep(r, site.overrides, site.progression.races), // accent only while it is still the PR
+  };
+});
+---
+<ol class="races">
+  {rows.map((x) => (
+    <li data-run={x.r.id}>
+      <div class="race-what">
+        <a href={`${BASE}runs/${x.r.id}/`}>{x.r.name ?? 'Race'}</a>
+        <span class="label">{x.official?.event && <>{x.official.event} · </>}{day(x.date)} · {x.distance}</span>
+      </div>
+      <div class="race-result">
+        <span class:list={['result', { pr: x.pr?.current }]}>{time(x.t)}</span>
+        <span class="label">{x.pace} /km</span>
+        <span class="badges">{x.official && <span class="badge">Official</span>}{x.pr && <span class:list={['badge', 'pr', { current: x.pr.current }]}>PR</span>}</span>
+      </div>
+    </li>
+  ))}
+</ol>
