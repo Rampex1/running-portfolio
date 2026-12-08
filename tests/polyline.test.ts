@@ -60,3 +60,24 @@ test('a long route round-trips without accumulating drift', () => {
   for (let i = 0; i < 5000; i++) pts.push([45 + i * 0.0000371, -73 + Math.sin(i / 50) * 0.01]);
   assertClose(decode(encode(pts)), pts, 1e-5);
 });
+
+// ---- M8 ----
+test('decode(encode(points)) round-trips to 5 decimals with negative coordinates and a lon sign flip at the antimeridian', () => {
+  const pts: [number, number][] = [
+    [-12.34567, -45.67891],
+    [-12.3, -179.99998],
+    [-12.29, 179.99997],
+    [-11.9, 179.5],
+    [3.14159, -0.00001],
+  ];
+  const back = decode(encode(pts));
+  assert.equal(back.length, pts.length);
+  back.forEach(([lat, lon], i) => {
+    assert.equal(lat.toFixed(5), pts[i]![0].toFixed(5), `lat ${i}`);
+    assert.equal(lon.toFixed(5), pts[i]![1].toFixed(5), `lon ${i}`);
+  });
+});
+
+test("decode('') is []", () => {
+  assert.deepEqual(decode(''), []);
+});

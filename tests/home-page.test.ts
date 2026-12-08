@@ -1,0 +1,144 @@
+// M8 Home page: build the real site once into a temp dir and check the Home markup contract against loadSite's numbers
+// (bio, tiles, heatmap, weekly chart, PR strip, last-run card, JS budget). The build runs with TZ_HOME unset, so both
+// sides use America/Toronto.
+import { before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { calendar } from '../lib/home.ts';
+import { loadSite } from '../lib/site.ts';
+
+const repo = fileURLToPath(new URL('..', import.meta.url));
+const site = loadSite(repo, { tz: 'America/Toronto' });
+let out = '';
+let html = '';
+
+before(() => {
+  out = mkdtempSync(path.join(os.tmpdir(), 'home-'));
+  const env = { ...process.env };
+  delete env.TZ_HOME;
+  const r = spawnSync(path.join(repo, 'node_modules/.bin/astro'), ['build', '--outDir', out], { cwd: repo, env, encoding: 'utf8', timeout: 120_000 });
+  assert.equal(r.status, 0, `astro build failed:\n${r.stdout}\n${r.stderr}`);
+  html = readFileSync(path.join(out, 'index.html'), 'utf8');
+});
+
+const files = () => readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => statSync(path.join(out, f)).isFile());
+const text = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// A number as a whole token: "724" does not match inside "1,724" or "7245".
+const hasNumber = (s: string, n: string) => new RegExp(`(?<![\\d.,])${esc(n)}(?![\\d]|[.,]\\d)`).test(s);
+// Start tags named `name` (or every tag, for '\w+') as attribute maps; a bare attribute has the value ''.
+function tags(s: string, name: string): Record<string, string>[] {
+  return [...s.matchAll(new RegExp(`<(${name})(\\s[^>]*)?>`, 'gi'))].map((m) =>
+    Object.fromEntries([...(m[2] ?? '').matchAll(/([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)].map((a) => [a[1]!.toLowerCase(), a[2] ?? a[3] ?? a[4] ?? ''])),
+  );
+}
+// The whole element (start tag to its matching end tag) of the first <tag> whose start tag matches `attrs`.
+function block(tag: string, attrs: RegExp): string | undefined {
+  const start = [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'gi'))].find((m) => attrs.test(m[0]));
+  if (!start) return undefined;
+  const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi');
+  re.lastIndex = start.index;
+  let depth = 0;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return html.slice(start.index, m.index + m[0].length);
+  }
+  return undefined;
+}
+const classes = (...names: string[]) => new RegExp(`\\bclass="${names.map((n) => `(?=[^"]*\\b${n}\\b)`).join('')}[^"]*"`);
+const titles = (s: string) => [...s.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)].map((m) => m[1]!);
+// Each tile's text: from a class="tile…" start tag up to the next tile (the last one up to its </section>).
+const tiles = () => {
+  const starts = [...html.matchAll(/<\w+\b[^>]*\bclass="(?=[^"]*\btile\b)[^"]*"[^>]*>/g)].map((m) => m.index);
+  return starts.map((s, i) => text(html.slice(s, starts[i + 1] ?? html.indexOf('</section>', s))));
+};
+
+test('the page shows the bio "Training for a sub-1:16 half marathon."', () => {
+  assert.ok(html.includes('Training for a sub-1:16 half marathon.'));
+});
+
+test('a tile shows the YTD kilometres rounded, with en-US grouping', () => {
+  const n = Math.round(site.totals.ytd.distance_m / 1000).toLocaleString('en-US');
+  assert.ok(tiles().some((t) => hasNumber(t, n) && /km/i.test(t)), `no tile with ${n} km`);
+});
+
+test('a tile shows the all-time run count', () => {
+  const n = site.totals.allTime.runs;
+  assert.ok(tiles().some((t) => (hasNumber(t, String(n)) || hasNumber(t, n.toLocaleString('en-US'))) && /run/i.test(t)), `no tile with ${n} runs`);
+});
+
+test('the streak element carries data-streak equal to the current streak', () => {
+  const el = tags(html, '\\w+').find((t) => 'data-streak' in t);
+  assert.ok(el, 'no data-streak');
+  assert.equal(el['data-streak'], String(site.streak.current));
+});
+
+test('the heatmap has one <title> per day in the calendar window, each with a year', () => {
+  const fig = block('figure', classes('chart', 'heatmap'));
+  assert.ok(fig, 'no <figure class="chart heatmap">');
+  const days = calendar(site.totals.byDay, site.today).weeks.flat().filter((d) => d !== null).length;
+  const t = titles(fig);
+  assert.equal(t.length, days);
+  for (const s of t) assert.match(s, /\b\d{4}\b/, s);
+});
+
+test('the weekly chart has 52 <title> elements', () => {
+  const fig = block('figure', classes('chart', 'weekly'));
+  assert.ok(fig, 'no <figure class="chart weekly">');
+  assert.equal(titles(fig).length, 52);
+});
+
+const LABELS = ['1K', 'Mile', '5K', '10K', 'Half', 'Marathon'];
+const strip = () => {
+  const ul = block('ul', classes('pr-strip'));
+  assert.ok(ul, 'no <ul class="pr-strip">');
+  return [...ul.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => text(m[1]!));
+};
+
+test('the PR strip lists 1K, Mile, 5K, 10K, Half, Marathon in that order', () => {
+  const items = strip();
+  assert.equal(items.length, 6);
+  items.forEach((t, i) => assert.match(t, new RegExp(`(^|\\W)${LABELS[i]}(\\W|$)`), `item ${i}: ${t}`));
+});
+
+test('the PR strip shows no marathon time (—)', () => {
+  assert.ok(strip()[5]!.includes('—'), strip()[5]);
+});
+
+test('data/overrides.json ignores the glitchy efforts', () => {
+  const o = JSON.parse(readFileSync(path.join(repo, 'data/overrides.json'), 'utf8')) as { ignore_efforts?: unknown };
+  assert.ok(Array.isArray(o.ignore_efforts) && o.ignore_efforts.length > 0, 'no ignore_efforts in data/overrides.json');
+});
+
+test('the page shows none of the ignored efforts (2:44, 2:47, 7:30:30)', () => {
+  for (const t of ['2:44', '2:47', '7:30:30']) assert.ok(!new RegExp(`(?<![\\d:])${t}(?![\\d:])`).test(html), `page shows ${t}`);
+});
+
+const lastRun = () => {
+  const card = block('section', /\b(id|aria-labelledby)="last-run"/);
+  assert.ok(card, 'no last-run section');
+  return card;
+};
+
+test('the last-run card has a data-ts time, a /km pace and a bpm heart rate', () => {
+  assert.ok(site.lastRun, 'no runs in data/');
+  const card = lastRun();
+  assert.ok(tags(card, '\\w+').some((t) => 'data-ts' in t), 'no data-ts');
+  assert.ok(card.includes('/km'), 'no /km');
+  assert.ok(card.includes('bpm'), 'no bpm');
+});
+
+test('the last-run card draws <svg class="route"> exactly when the run has a route', () => {
+  const has = Array.isArray(site.lastRun?.route) && site.lastRun.route.length > 0;
+  assert.equal(/<svg\b[^>]*\bclass="route\b/.test(lastRun()), has);
+});
+
+test('inline and external JavaScript together total at most 20 KiB', () => {
+  const external = files().filter((f) => f.endsWith('.js')).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
+  const inline = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].reduce((n, m) => n + Buffer.byteLength(m[1]!), 0);
+  assert.ok(external + inline <= 20480, `${external + inline} bytes of JS`);
+});

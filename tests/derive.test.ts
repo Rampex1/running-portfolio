@@ -658,3 +658,56 @@ test('a race with an official PR on the same date is represented by the official
     assert.equal(p['1500m']!.at(-1)!.source, 'official');
   }
 });
+
+// ---- M8 ----
+// A (a 5 km race on 1 May) has a glitchy 1k effort of 170 s; B (2 May) has an honest 180 s.
+const ignoreA = () => {
+  const a = on('2026-05-01', { id: 'A', name: 'Spring 5K', distance_m: 5000, elapsed_s: 1150, best_efforts: { '1k': 170, '5k': 1100 } });
+  const b = on('2026-05-02', { id: 'B', best_efforts: { '1k': 180 } });
+  return { runs: [a, b], races: { add: ['A'] } };
+};
+
+test('without an ignore list the 1k PR is the faster effort (control)', () => {
+  const { runs, races } = ignoreA();
+  assert.equal(currentPRs(prProgression(runs, { races }, 'all'))['1k']!.run_id, 'A');
+});
+
+test('ignore_efforts removes that run’s effort at that distance, so the next best becomes the PR', () => {
+  const { runs, races } = ignoreA();
+  const p = prProgression(runs, { races, ignore_efforts: [{ run: 'A', distance: '1k' }] }, 'all');
+  assert.deepEqual(p['1k'], [{ date: '2026-05-02', time_s: 180, run_id: 'B', source: 'effort', delta_s: null }]);
+});
+
+test('ignore_efforts leaves the same run’s other distances alone', () => {
+  const { runs, races } = ignoreA();
+  const pr = currentPRs(prProgression(runs, { races, ignore_efforts: [{ run: 'A', distance: '1k' }] }, 'all'))['5k']!;
+  assert.equal(pr.run_id, 'A');
+  assert.equal(pr.time_s, 1100);
+  assert.equal(pr.source, 'effort');
+});
+
+test('ignore_efforts leaves another run’s effort at the same distance alone', () => {
+  const { runs, races } = ignoreA();
+  const p = prProgression(runs, { races, ignore_efforts: [{ run: 'B', distance: '1k' }] }, 'all');
+  assert.equal(currentPRs(p)['1k']!.run_id, 'A');
+});
+
+test('ignoring a race’s 5k effort keeps its whole-race time as the 5k PR', () => {
+  const { runs, races } = ignoreA();
+  const pr = currentPRs(prProgression(runs, { races, ignore_efforts: [{ run: 'A', distance: '5k' }] }, 'all'))['5k']!;
+  assert.deepEqual([pr.run_id, pr.time_s, pr.source], ['A', 1150, 'race']);
+});
+
+test('ignore_efforts does not touch official PRs', () => {
+  const { runs, races } = ignoreA();
+  const prs = [{ distance: '1k' as const, time_s: 175, date: '2026-04-01' }];
+  const p = prProgression(runs, { races, prs, ignore_efforts: [{ run: 'A', distance: '1k' }] }, 'all');
+  assert.deepEqual(currentPRs(p)['1k'], { date: '2026-04-01', time_s: 175, run_id: null, source: 'official', delta_s: null });
+});
+
+test("prProgression 'races' is identical with and without an ignore list", () => {
+  const { runs, races } = ignoreA();
+  const ignored = prProgression(runs, { races, ignore_efforts: [{ run: 'A', distance: '1k' }, { run: 'A', distance: '5k' }] }, 'races');
+  assert.deepEqual(ignored, prProgression(runs, { races }, 'races'));
+  assert.equal(ignored['5k']![0]!.run_id, 'A'); // the race is really there
+});

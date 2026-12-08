@@ -127,3 +127,42 @@ test('structural errors fail: prs not a list, top-level array or null, empty upc
   failsWith({ upcoming: { name: 'x', date: '2027-01-01', distance: '2k' } });
   failsWith({ upcoming: { name: 'x', date: '2027-01-01', goal_s: 0 } });
 });
+
+// ---- M8 ----
+test('ignore_efforts with a run id and a best-effort distance parses', () => {
+  const o = { ignore_efforts: [{ run: 'coros-1', distance: '1k' }] };
+  assert.deepEqual(parseWith(o), o);
+});
+
+test('ignore_efforts accepts every GPS best-effort distance', () => {
+  const o = { ignore_efforts: ['1k', '1mi', '5k', '10k', 'HM', 'M'].map((distance) => ({ run: 'coros-1', distance })) };
+  assert.deepEqual(parseWith(o), o);
+});
+
+test('ignore_efforts rejects a distance that is not a best effort (1500m)', () => {
+  failsWith({ ignore_efforts: [{ run: 'coros-1', distance: '1500m' }] });
+});
+
+test('ignore_efforts rejects an unknown distance', () => {
+  failsWith({ ignore_efforts: [{ run: 'coros-1', distance: '2k' }] });
+});
+
+test('ignore_efforts rejects an empty run id', () => {
+  failsWith({ ignore_efforts: [{ run: '', distance: '1k' }] });
+});
+
+test('ignore_efforts rejects a missing or non-string run id', () => {
+  failsWith({ ignore_efforts: [{ distance: '1k' }] });
+  failsWith({ ignore_efforts: [{ run: 7, distance: '1k' }] });
+});
+
+test('ignore_efforts rejects an unknown key in an entry', () => {
+  failsWith({ ignore_efforts: [{ run: 'coros-1', distance: '1k', note: 'gps glitch' }] });
+});
+
+test('ignore_efforts must be a list of objects', () => {
+  failsWith({ ignore_efforts: { run: 'coros-1', distance: '1k' } });
+  failsWith({ ignore_efforts: 'coros-1' });
+  failsWith({ ignore_efforts: [null] });
+  failsWith({ ignore_efforts: ['coros-1'] });
+});
