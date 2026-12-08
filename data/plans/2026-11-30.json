@@ -1,0 +1,171 @@
+{
+  "start": "2026-11-30",
+  "days": [
+    {
+      "date": "2026-12-01",
+      "weekday_fr": "Mardi",
+      "kind": "workout",
+      "title_en": "6 × 400 m (72 → 68), 3 × 200 m",
+      "est_km": 7,
+      "original": "2km WU + 6x400m (72 à 68) r:1:30 + 3x200m en 33 r:45 + 2km CD.",
+      "steps": [
+        {
+          "type": "warmup",
+          "count": null,
+          "distance_m": 2000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        },
+        {
+          "type": "reps",
+          "count": 6,
+          "distance_m": 400,
+          "duration_s": null,
+          "target_s": 72,
+          "target_to_s": 68,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": 90,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        },
+        {
+          "type": "reps",
+          "count": 3,
+          "distance_m": 200,
+          "duration_s": null,
+          "target_s": 33,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": 45,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        },
+        {
+          "type": "cooldown",
+          "count": null,
+          "distance_m": 2000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "weekday_fr": "Mercredi",
+      "kind": "easy",
+      "title_en": "8 km easy",
+      "est_km": 8,
+      "original": "8km jog;",
+      "steps": [
+        {
+          "type": "run",
+          "count": null,
+          "distance_m": 8000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "weekday_fr": "Vendredi",
+      "kind": "workout",
+      "title_en": "5 × 200 m at 2:55/km",
+      "est_km": 5,
+      "original": "2km WU + 5x200m ou 30 sec en 2:55/km r:1 + 2CD.",
+      "steps": [
+        {
+          "type": "warmup",
+          "count": null,
+          "distance_m": 2000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        },
+        {
+          "type": "reps",
+          "count": 5,
+          "distance_m": 200,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": 175,
+          "pace_to_s_km": null,
+          "rest_s": 60,
+          "rest_after_s": null,
+          "note": "or 30 s",
+          "steps": null
+        },
+        {
+          "type": "cooldown",
+          "count": null,
+          "distance_m": 2000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "weekday_fr": "Samedi",
+      "kind": "race",
+      "title_en": "1500 m time trial",
+      "est_km": 1.5,
+      "original": "1500m TT.",
+      "steps": [
+        {
+          "type": "reps",
+          "count": 1,
+          "distance_m": 1500,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": "time trial",
+          "steps": null
+        }
+      ]
+    }
+  ]
+}

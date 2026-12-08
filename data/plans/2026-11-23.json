@@ -1,0 +1,248 @@
+{
+  "start": "2026-11-23",
+  "days": [
+    {
+      "date": "2026-11-23",
+      "weekday_fr": "Lundi",
+      "kind": "easy",
+      "title_en": "10 km easy",
+      "est_km": 10,
+      "original": "10km jog;",
+      "steps": [
+        {
+          "type": "run",
+          "count": null,
+          "distance_m": 10000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "date": "2026-11-25",
+      "weekday_fr": "Mercredi",
+      "kind": "workout",
+      "title_en": "2 × (1000 + 300 + 200 m), 5 × 200 m",
+      "est_km": 7,
+      "original": "2km WU + 2(1000m en 2:55 r:4+ 300m en 51 r:1:30 + 200m en 33) r:6 + 5x200m en 32 r:1:15 + 1km CD.",
+      "steps": [
+        {
+          "type": "warmup",
+          "count": null,
+          "distance_m": 2000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        },
+        {
+          "type": "set",
+          "count": 2,
+          "distance_m": null,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": 360,
+          "note": null,
+          "steps": [
+            {
+              "type": "reps",
+              "count": 1,
+              "distance_m": 1000,
+              "duration_s": null,
+              "target_s": 175,
+              "target_to_s": null,
+              "pace_s_km": null,
+              "pace_to_s_km": null,
+              "rest_s": 240,
+              "rest_after_s": null,
+              "note": null,
+              "steps": null
+            },
+            {
+              "type": "reps",
+              "count": 1,
+              "distance_m": 300,
+              "duration_s": null,
+              "target_s": 51,
+              "target_to_s": null,
+              "pace_s_km": null,
+              "pace_to_s_km": null,
+              "rest_s": 90,
+              "rest_after_s": null,
+              "note": null,
+              "steps": null
+            },
+            {
+              "type": "reps",
+              "count": 1,
+              "distance_m": 200,
+              "duration_s": null,
+              "target_s": 33,
+              "target_to_s": null,
+              "pace_s_km": null,
+              "pace_to_s_km": null,
+              "rest_s": null,
+              "rest_after_s": null,
+              "note": null,
+              "steps": null
+            }
+          ]
+        },
+        {
+          "type": "reps",
+          "count": 5,
+          "distance_m": 200,
+          "duration_s": null,
+          "target_s": 32,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": 75,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        },
+        {
+          "type": "cooldown",
+          "count": null,
+          "distance_m": 1000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "weekday_fr": "Jeudi",
+      "kind": "easy",
+      "title_en": "10 km easy",
+      "est_km": 10,
+      "original": "10km jog;",
+      "steps": [
+        {
+          "type": "run",
+          "count": null,
+          "distance_m": 10000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "date": "2026-11-27",
+      "weekday_fr": "Vendredi",
+      "kind": "easy",
+      "title_en": "8 km easy",
+      "est_km": 8,
+      "original": "8km jog;",
+      "steps": [
+        {
+          "type": "run",
+          "count": null,
+          "distance_m": 8000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "date": "2026-11-28",
+      "weekday_fr": "Samedi",
+      "kind": "workout",
+      "title_en": "12 km incl. 5 × 2 min at 3:45/km",
+      "est_km": 12,
+      "original": "12km, inclure 5x2min en 3.45/km.",
+      "steps": [
+        {
+          "type": "run",
+          "count": null,
+          "distance_m": 12000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": "includes the reps below",
+          "steps": null
+        },
+        {
+          "type": "reps",
+          "count": 5,
+          "distance_m": null,
+          "duration_s": 120,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": 225,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": "within the 12 km",
+          "steps": null
+        }
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "weekday_fr": "Dimanche",
+      "kind": "easy",
+      "title_en": "8 km easy",
+      "est_km": 8,
+      "original": "8km jog.",
+      "steps": [
+        {
+          "type": "run",
+          "count": null,
+          "distance_m": 8000,
+          "duration_s": null,
+          "target_s": null,
+          "target_to_s": null,
+          "pace_s_km": null,
+          "pace_to_s_km": null,
+          "rest_s": null,
+          "rest_after_s": null,
+          "note": null,
+          "steps": null
+        }
+      ]
+    }
+  ]
+}
