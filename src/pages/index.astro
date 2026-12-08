@@ -174,4 +174,5 @@ const share = (k: keyof typeof site.kinds) => (kindTotal ? (100 * site.kinds[k])
       <figure class="chart weekly" aria-label="Kilometres per week, last 52 weeks, with the 4-week average"><Fragment set:html={weeklyBars(weeks)} /></figure>
     </div>
   </section>
+  <p class="year-links label">Year in review: {[...site.years].reverse().map((y, i) => <>{i > 0 && ' · '}<a href={`${BASE}year/${y}/`}>{y}</a></>)}</p>
 </Base>

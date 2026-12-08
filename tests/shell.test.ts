@@ -93,13 +93,15 @@ test('an element carries data-ts', () => {
   assert.ok(tags(html, '\\w+').some((t) => 'data-ts' in t));
 });
 
-test('no built HTML, CSS or JS file references a third-party URL', () => {
+// One exception (user, 2026-12-08): /plan/ starts the plan workflow through api.github.com when he presses a button.
+test('no built HTML, CSS or JS file references a third-party URL (but /plan/ may reach api.github.com)', () => {
   const bad: string[] = [];
   for (const f of files().filter((f) => /\.(html|css|js)$/.test(f))) {
     let body = readFileSync(path.join(out, f), 'utf8');
     if (f.endsWith('.html')) body = body.replace(/<!--[\s\S]*?-->/g, '');
+    const allowed = path.normalize(f) === path.join('plan', 'index.html') ? ['rampex1.github.io', 'api.github.com'] : ['rampex1.github.io'];
     for (const [url, host] of body.matchAll(/https?:\/\/([^/\s"'`<>()\\]+)[^\s"'`<>()\\]*/g)) {
-      if (!url.startsWith('http://www.w3.org/') && host!.toLowerCase() !== 'rampex1.github.io') bad.push(`${f}: ${url}`);
+      if (!url.startsWith('http://www.w3.org/') && !allowed.includes(host!.toLowerCase())) bad.push(`${f}: ${url}`);
     }
   }
   assert.deepEqual(bad, []);

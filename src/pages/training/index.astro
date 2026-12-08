@@ -1,0 +1,6 @@
+---
+// /training/: this month's calendar (src/components/TrainingMonth.astro); other months are /training/YYYY-MM/.
+import TrainingMonth from '../../components/TrainingMonth.astro';
+import { site } from '../../site.ts';
+---
+<TrainingMonth month={site.today.slice(0, 7)} />

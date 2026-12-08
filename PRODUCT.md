@@ -28,18 +28,19 @@ A personal running site that updates itself from a COROS watch, with no manual i
 ## Capabilities and Constraints
 - **Hosting:**
   - static Astro site on GitHub Pages under `/running-portfolio/`;
-  - no server, no database, no cost;
+  - no server and no database; the one running cost is Claude reading a pasted training plan (a few cents each, paid from his Anthropic API key), done by the `plan` GitHub Actions workflow (2026-12-08, the user's choice);
   - light interaction only (hover and tap tooltips, toggles); total client JS stays small (≤ 10 KB in the shell; Home ≤ 20 KB).
 - **Theme:** light and dark follow the OS setting. There is no manual toggle in v1.
 - **Privacy and requests:**
-  - no third-party requests (self-hosted fonts, no analytics, no font or CDN loads);
+  - no third-party requests (self-hosted fonts, no analytics, no font or CDN loads), with one exception: `/plan/` (not indexed) calls `api.github.com` with his own token, kept in his browser, only when he presses a button to add or remove a week;
   - `/routes` has no exception either: places are static pictures drawn at build time, with no street map, tiles or JS (D26, the user's choice, 2026-12-08).
 - **COROS terms:**
   - footer text "Data from my COROS watch", plain text, with no COROS logo;
   - non-commercial: no ads, no sponsorships.
 - **Routes:** routes are shown in full, including starts and ends near home (an accepted decision). Runs listed in `hidden` never appear anywhere.
 - **Time:** "today", streaks and relative times are computed in America/Toronto (`TZ_HOME`), so every visitor sees the same answer.
-- **Pages:** Home, Records (`/prs/`), Races, Training, Routes (`/routes/` for the current year, `/routes/<YYYY>/` for past years), Year in review (`/year/<YYYY>/`, the current year titled "so far") and a page per run. The nav is a bottom tab bar on phones (at most 5 tabs, now full) and a top bar from 720 px; Year in review has no tab and is reached from Training's By year table.
+- **Pages:** Home, Records (`/prs/`), Races, Training, Routes (`/routes/` for the current year, `/routes/<YYYY>/` for past years), Year in review (`/year/<YYYY>/`, the current year titled "so far") and a page per run. The nav is a bottom tab bar on phones (at most 5 tabs, now full) and a top bar from 720 px; Year in review has no tab and is reached from the "Year in review" line at the foot of Home.
+- **Training (2026-12-08):** a month calendar (`/training/`, other months at `/training/<YYYY-MM>/`) of his coach's plan beside the runs he did: each planned day is done, missed or upcoming, and opens to its steps in English and the coach's French line. He adds a plan by pasting the coach's text into `/plan/`; Claude reads it into `data/plans/<monday>.json`, checked by `lib/plan.ts`, and pasting a week again replaces it.
 
 ## Brand Commitments
 - **Name:** the header shows "David Zhou".

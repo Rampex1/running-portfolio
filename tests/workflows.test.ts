@@ -96,6 +96,31 @@ test('sync.yml deploys through _deploy.yml only when not cancelled and data chan
   for (const needle of ['!cancelled()', "needs.sync.outputs.changed == 'true'", "github.event.schedule == '17 6 * * *'"]) has(body, needle, `job ${id}`);
 });
 
+// ---------- plan.yml (2026-12-08): /plan/ starts it with the coach's text ----------
+
+test('plan.yml runs only by hand (workflow_dispatch), with a run-name that carries the id /plan/ looks for', () => {
+  const t = wf('plan.yml');
+  assert.match(t, /^on:\s*\n\s+workflow_dispatch:/m);
+  assert.doesNotMatch(t, /^\s+(push|pull_request|schedule|workflow_run|pull_request_target):/m);
+  has(t, 'run-name: plan ${{ inputs.action }} ${{ inputs.id }}', 'plan.yml');
+});
+
+test('plan.yml uses no secret but ANTHROPIC_API_KEY, and never interpolates an input into a run: line', () => {
+  const t = wf('plan.yml');
+  assert.deepEqual([...new Set(t.match(/secrets\.[A-Z_]+/g))], ['secrets.ANTHROPIC_API_KEY']);
+  for (const line of t.split('\n').filter((l) => /^\s+(- )?run:/.test(l))) assert.doesNotMatch(line, /\$\{\{/, line.trim());
+});
+
+test('plan.yml checks out without persisted credentials and deploys through _deploy.yml only when data changed', () => {
+  const t = wf('plan.yml');
+  has(t, 'persist-credentials: false', 'plan.yml');
+  const { deploy } = jobs(t);
+  assert.ok(deploy, 'plan.yml has no deploy job');
+  assert.match(deploy, /uses:\s*\.\/\.github\/workflows\/_deploy\.yml/);
+  has(deploy, "if: ${{ needs.plan.outputs.changed == 'true' }}", 'the deploy job');
+  assert.match(t, /^permissions:\s*\n\s+contents: write\s*$/m);
+});
+
 // ---------- ci.yml ----------
 
 test('ci.yml triggers on pull_request', () => {

@@ -273,6 +273,9 @@ Full width, collapsed, a hairline above every row, 10 px cell padding, header ro
 ### Charts
 Observable Plot SVG rendered at build time, coloured through `currentColor`: distance charts in indigo (chart indigo in dark), progression and heart-rate charts in the text indigo, pace bands in the zone colours. Grid lines are hairlines, axis text muted, averages in ink with a surface halo. Opacity steps show intensity in the heatmap. Hover feedback is a 6 % fill band; tooltips use the Floating shadow.
 
+### Training calendar
+A card per month: the month name centred between muted previous and next links, a muted "N planned · N done · N missed" line, then a Monday–Sunday grid of `surface-2` day cells from 720 px (104 px minimum, the day number top left, days outside the month at 40 %). Phones get a list of only the days with a plan or a run. A planned day carries a 3 px left bar by kind (easy and long in tints of chart indigo, workout in full chart indigo, race in the accent), a small uppercase kind label and its English title; a missed title is struck through in muted ink; today has a 2 px brand outline. The plan opens as a native `<details>` to its steps and the coach's line in italic. A run is a muted "km · pace" link to its page.
+
 ### YTD Curve (signature)
 Home's overview: this year's cumulative distance as a 2.25 px indigo line over an indigo wash fading from 18 % to 0, against last year as a dashed muted line, on three hairline guides, full bleed inside the card (132 px tall on phones, 200 px from 720 px), with a month rail below. The line and wash draw once on load with a left-to-right reveal (1100 ms, `cubic-bezier(0.22, 1, 0.36, 1)`); reduced motion skips it.
 

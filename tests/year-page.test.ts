@@ -203,12 +203,12 @@ for (const year of site.years) {
 
 // ---- links in, and the JS budget ----
 
-test('/training/ years table links every /year/<YYYY>/ page, and each resolves to a built file', () => {
-  const f = path.join(out, 'training', 'index.html');
-  assert.ok(existsSync(f), 'training/index.html was not built');
-  const table = block(readFileSync(f, 'utf8'), 'table', classes('years'));
-  assert.ok(table, 'no <table class="years">');
-  const hrefs = tags(table, 'a').map((a) => a.href);
+// The links moved from Training's years table to a line on Home when Training became the calendar (2026-12-08).
+test("Home's year-in-review line links every /year/<YYYY>/ page, and each resolves to a built file", () => {
+  const f = path.join(out, 'index.html');
+  const line = readFileSync(f, 'utf8').match(/<p class="year-links[^"]*"[\s\S]*?<\/p>/)?.[0];
+  assert.ok(line, 'no <p class="year-links">');
+  const hrefs = tags(line, 'a').map((a) => a.href);
   for (const y of site.years) {
     assert.ok(hrefs.includes(yearUrl(y)), `no <a href="${yearUrl(y)}">`);
     assert.ok(resolves(yearUrl(y)), `${yearUrl(y)} was not built`);

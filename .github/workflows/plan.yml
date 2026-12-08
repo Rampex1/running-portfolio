@@ -1,0 +1,77 @@
+# Training plan (2026-12-08): the website's /plan/ page starts this with the coach's text; Claude reads it into
+# data/plans/<monday>.json (scripts/plan.ts, checked by lib/plan.ts), the commit is pushed and the site redeploys.
+name: plan
+run-name: plan ${{ inputs.action }} ${{ inputs.id }}
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: add a plan, or remove one week
+        type: choice
+        options: [add, remove]
+        default: add
+      text:
+        description: The coach's plan (add)
+        type: string
+        default: ''
+      week:
+        description: The Monday of the week to remove, YYYY-MM-DD (remove)
+        type: string
+        default: ''
+      dry_run:
+        description: Read and print only; save nothing
+        type: boolean
+        default: false
+      id:
+        description: Set by the website to find this run again
+        type: string
+        default: ''
+
+# Its own group: in a shared one an hourly sync could cancel a pending plan run. The commit rebases over a sync push.
+concurrency:
+  group: plan
+  cancel-in-progress: false
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    env:
+      TZ_HOME: ${{ vars.TZ_HOME || 'America/Toronto' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # The inputs reach the script only through env, never through the shell line.
+      - name: Read the plan
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PLAN_ACTION: ${{ inputs.action }}
+          PLAN_TEXT: ${{ inputs.text }}
+          PLAN_WEEK: ${{ inputs.week }}
+          PLAN_DRY_RUN: ${{ inputs.dry_run }}
+        run: node --experimental-strip-types --no-warnings scripts/plan.ts "$PLAN_ACTION" $([ "$PLAN_DRY_RUN" = true ] && echo --dry-run)
+      - name: Commit
+        id: commit
+        if: ${{ !inputs.dry_run }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run --silent sync -- commit
+
+  deploy:
+    needs: plan
+    if: ${{ needs.plan.outputs.changed == 'true' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/_deploy.yml

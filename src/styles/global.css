@@ -173,7 +173,7 @@ tbody th { font-size: var(--step-0); color: var(--text); font-weight: 400; text-
 .scroll { display: flex; flex-direction: row-reverse; overflow-x: auto; scrollbar-width: thin; mask-image: linear-gradient(to right, transparent, var(--text) 28px); /* a mask reads only alpha */ } /* opens at the right end: the newest weeks */
 @media (min-width: 960px) { .scroll { mask-image: none; } } /* the 53-week charts fit the card: nothing is cut off */
 .chart { margin: 0; color: var(--text); flex: none; }
-.chart.heatmap, .chart.weekly, .chart.monthly { color: var(--chart-ink); } /* distance is always the indigo */
+.chart.heatmap, .chart.weekly { color: var(--chart-ink); } /* distance is always the indigo */
 .chart svg { display: block; }
 .chart text { fill: var(--text-muted); }
 .chart [aria-label='y-grid'] line, .chart line[stroke-opacity] { stroke: var(--line); stroke-opacity: 1; }
@@ -221,7 +221,7 @@ ul.years a[aria-current='page'] { background: var(--surface); color: var(--text)
 @media (max-width: 719px) { .pr-table .pace { display: none; } }
 .pr-table .pr-time { display: block; font-size: 1.125rem; font-weight: 500; letter-spacing: -0.02em; }
 .pr-table .badge { margin-top: 2px; }
-.chart.progression, .chart.pace-hr, .chart.hr { color: var(--accent); }
+.chart.hr { color: var(--accent); }
 .chart.progression svg { display: block; max-width: 100%; height: auto; margin-inline: auto; } /* drawn at phone width, never scaled up */
 /* Records: one card per record, its progression chart on top (2026-12-08). */
 .record-cards { display: grid; gap: var(--gap); }
@@ -299,7 +299,6 @@ ul.years a[aria-current='page'] { background: var(--surface); color: var(--text)
 
 /* Training page */
 .columns:has(> :only-child) { grid-template-columns: 1fr; }
-.chart.pace-hr svg { display: block; max-width: 100%; height: auto; } /* drawn at phone width, never scaled up */
 .band-list { display: grid; gap: 16px; }
 .band-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .band-name { font-weight: 500; white-space: nowrap; }
@@ -330,3 +329,63 @@ ul.years a[aria-current='page'] { background: var(--surface); color: var(--text)
 /* Year in review: two highlights side by side (the rest reuses .stats, .pr-table, .races and the toggle). */
 .stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .stats .sub { font-size: var(--step--1); font-weight: 400; color: var(--text-muted); letter-spacing: 0; }
+
+/* Training calendar (2026-12-08): a month of the coach's plan beside the runs done. Phones get the days with something
+   on them as a list; from 720 px it is a Monday–Sunday grid. A planned day's colour bar is its kind. */
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: var(--radius-sm); background: var(--brand); color: var(--on-brand); font: inherit; font-size: 0.875rem; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; transition: opacity 150ms ease-out; }
+.button:hover { opacity: 0.9; }
+.button:disabled { opacity: 0.5; cursor: progress; }
+.button.quiet { background: var(--surface-2); color: var(--text); }
+.cal-page-head { grid-template-columns: 1fr auto; align-items: end; gap: 12px; }
+.cal-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.cal-head h2 { margin: 0; text-align: center; }
+.cal-nav { font-size: var(--step--1); color: var(--text-muted); text-decoration: none; }
+.cal-nav[rel='next'] { justify-self: end; }
+.cal-nav:hover { color: var(--text); }
+.cal-sum { text-align: center; margin: 2px 0 14px; }
+.cal-dow, .cal-grid { list-style: none; margin: 0; padding: 0; }
+.cal-dow { display: none; }
+.cal-grid { display: grid; gap: 8px; }
+.cal-day { --kind: transparent; display: grid; gap: 4px; align-content: start; min-width: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); box-shadow: inset 3px 0 0 var(--kind); font-variant-numeric: tabular-nums; }
+.cal-day[data-kind='easy'] { --kind: color-mix(in srgb, var(--chart-ink) 35%, transparent); }
+.cal-day[data-kind='long'] { --kind: color-mix(in srgb, var(--chart-ink) 60%, transparent); }
+.cal-day[data-kind='workout'] { --kind: var(--chart-ink); }
+.cal-day[data-kind='race'] { --kind: var(--accent); }
+.cal-day.out, .cal-day.empty { display: none; }
+.cal-day.now { outline: 2px solid var(--brand); outline-offset: -2px; }
+.cal-date { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: var(--step--1); color: var(--text-muted); }
+.cal-n { display: none; }
+.cal-status { margin-left: auto; font-size: 0.75rem; font-weight: 500; }
+.cal-day[data-status='done'] .cal-status { color: var(--text); }
+.cal-day[data-status='done'] .cal-status::before { content: '✓ '; }
+.cal-day[data-status='missed'] .cal-title { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.cal-plan summary { display: grid; gap: 1px; list-style: none; cursor: pointer; }
+.cal-plan summary::-webkit-details-marker { display: none; }
+.cal-kind { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-muted); }
+.cal-title { font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.cal-plan summary:hover .cal-title { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.cal-steps { margin: 6px 0 0; padding-left: 16px; font-size: var(--step--1); line-height: 1.45; }
+.cal-orig { margin: 6px 0 0; font-size: 0.75rem; color: var(--text-muted); font-style: italic; overflow-wrap: anywhere; }
+.cal-run { font-size: var(--step--1); color: var(--text-muted); text-decoration: none; }
+.cal-run:hover { color: var(--text); text-decoration: underline; }
+@media (min-width: 720px) {
+  .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal-dow li { padding: 0 6px 4px; font-size: 0.75rem; color: var(--text-muted); }
+  .cal-day, .cal-day.empty { display: grid; min-height: 104px; padding: 8px; }
+  .cal-day.out { display: grid; opacity: 0.4; }
+  .cal-dn { display: none; }
+  .cal-n { display: inline; font-weight: 500; color: var(--text); }
+  .cal-day.out .cal-n { font-weight: 400; color: var(--text-muted); }
+  .cal-title { font-size: var(--step--1); }
+}
+
+/* /plan/ (2026-12-08): where he pastes the coach's plan. */
+.plan-form[hidden], .button[hidden] { display: none; } /* their display rules would otherwise beat [hidden] */
+.plan-form { display: grid; gap: 10px; }
+.plan-form textarea, .plan-form input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); font: inherit; font-size: 0.9375rem; }
+.plan-form textarea { min-height: 260px; resize: vertical; line-height: 1.5; }
+.plan-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.plan-status { margin: 0; min-height: 1.5em; font-size: var(--step--1); }
+.plan-status[data-state='error'] { color: var(--accent); }
+.plan-weeks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.plan-weeks li { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--step--1); }

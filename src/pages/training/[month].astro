@@ -1,0 +1,14 @@
+---
+// /training/YYYY-MM/: every other month with a plan or a run; the current month lives at /training/.
+import TrainingMonth from '../../components/TrainingMonth.astro';
+import { calendarMonths, planDays } from '../../../lib/plan.ts';
+import { site } from '../../site.ts';
+
+export function getStaticPaths() {
+  return calendarMonths(planDays(site.plans), site.runs, site.today)
+    .filter((m) => m !== site.today.slice(0, 7))
+    .map((month) => ({ params: { month }, props: { month } }));
+}
+const { month } = Astro.props;
+---
+<TrainingMonth month={month} />

@@ -1,0 +1,64 @@
+---
+// Training (2026-12-08): one month of the coach's plan (site.plans, read by Claude through /plan/) beside the runs he
+// did, as a Monday–Sunday grid; phones get the days as a list. Each planned day opens to its steps and the coach's line.
+import Base from '../layouts/Base.astro';
+import { BASE, site } from '../site.ts';
+import { km, pace } from '../format.ts';
+import { calendarMonth, calendarMonths, planDays, stepLabel } from '../../lib/plan.ts';
+
+interface Props { month: string }
+const { month } = Astro.props;
+
+const plans = planDays(site.plans);
+const months = calendarMonths(plans, site.runs, site.today);
+const i = months.indexOf(month);
+const href = (m: string) => (m === site.today.slice(0, 7) ? `${BASE}training/` : `${BASE}training/${m}/`);
+const name = (m: string, year = true) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+const prev = months[i - 1];
+const next = months[i + 1];
+const weeks = calendarMonth(month, plans, [...site.runs].reverse(), site.today);
+const days = weeks.flat().filter((d) => d.inMonth);
+const count = (s: string) => days.filter((d) => d.status === s).length;
+const planned = days.filter((d) => d.plan && d.plan.kind !== 'rest').length;
+const dayName = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+const STATUS: Record<string, string> = { done: 'Done', missed: 'Missed', today: 'Today', upcoming: '', rest: 'Rest', unplanned: '' };
+const KIND: Record<string, string> = { easy: 'Easy', long: 'Long', workout: 'Workout', race: 'Race', rest: 'Rest' };
+---
+<Base title={`Training · ${name(month)} · David Zhou`} description={`My training in ${name(month)}: my coach's plan for each day beside the run I did.`}>
+  <div class="page-head cal-page-head">
+    <div>
+      <h1 class="page-title">Training</h1>
+      <p class="intro">My coach's plan for each day, beside the run I actually did.</p>
+    </div>
+    <a class="button" href={`${BASE}plan/`}>Add plan</a>
+  </div>
+
+  <section class="card cal" aria-labelledby="cal-month" data-month={month}>
+    <header class="cal-head">
+      {prev ? <a class="cal-nav" rel="prev" href={href(prev)} aria-label={`Previous month, ${name(prev)}`}>‹ {name(prev, false)}</a> : <span class="cal-nav" aria-hidden="true"></span>}
+      <h2 id="cal-month">{name(month)}</h2>
+      {next ? <a class="cal-nav" rel="next" href={href(next)} aria-label={`Next month, ${name(next)}`}>{name(next, false)} ›</a> : <span class="cal-nav" aria-hidden="true"></span>}
+    </header>
+    <p class="cal-sum label">
+      {planned ? <>{planned} planned · {count('done')} done{count('missed') > 0 && <> · {count('missed')} missed</>}</> : 'No plan this month'}
+    </p>
+    <ol class="cal-dow" aria-hidden="true">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <li>{d}</li>)}</ol>
+    <ol class="cal-grid">
+      {weeks.flat().map((d) => (
+        <li class:list={['cal-day', { out: !d.inMonth, empty: !d.plan && !d.runs.length, now: d.date === site.today }]} data-date={d.date} data-status={d.status ?? undefined} data-kind={d.plan?.kind}>
+          <p class="cal-date"><span class="cal-dn">{dayName(d.date)}</span><span class="cal-n">{+d.date.slice(8)}</span>{d.status && STATUS[d.status] && <span class="cal-status">{STATUS[d.status]}</span>}</p>
+          {d.plan && (
+            <details class="cal-plan">
+              <summary><span class="cal-kind">{KIND[d.plan.kind]}</span><span class="cal-title">{d.plan.title_en}</span></summary>
+              {d.plan.steps.length > 0 && <ul class="cal-steps">{d.plan.steps.map((s) => <li>{stepLabel(s)}</li>)}</ul>}
+              <p class="cal-orig" lang="fr">{d.plan.original}</p>
+            </details>
+          )}
+          {d.runs.map((r) => (
+            <a class="cal-run" href={`${BASE}runs/${r.id}/`}>{km(r.distance_m, 1)} km · {pace(r.moving_s, r.distance_m)}/km</a>
+          ))}
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>

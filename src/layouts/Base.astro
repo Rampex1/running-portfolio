@@ -2,8 +2,8 @@
 import '../styles/global.css';
 import { BASE, BUILD_SHA, TZ, site } from '../site.ts';
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; noindex?: boolean }
+const { title, description, noindex = false } = Astro.props;
 // Built pages only (D19): each milestone adds its tab here, five at most (the phone tab bar).
 // Icons are drawn on a 24 px grid in one 1.75 px stroke; they show in the phone tab bar only.
 const NAV = [
@@ -23,6 +23,7 @@ const isCurrent = (href: string) => href === current || (href !== BASE && curren
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
     <link rel="preload" href={`${BASE}fonts/inter/inter-latin-opsz-wght.woff2`} as="font" type="font/woff2" crossorigin />
     <!-- theme-color mirrors the page ground (--bg); meta tags cannot read CSS tokens -->
