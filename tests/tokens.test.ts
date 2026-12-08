@@ -181,3 +181,37 @@ for (const [scheme, tokens] of Object.entries(SCHEMES)) {
     }
   });
 }
+
+// ---- Redesign (Night Track, 2026-12-07) ----
+// The brand field carries white text (the lane numbers); the three pace zones are graphics (WCAG 1.4.11: 3:1) and must
+// stay distinguishable from each other in both schemes.
+const BRAND = ['--brand', '--on-brand', '--on-brand-muted'];
+const ZONES = ['--zone-easy', '--zone-steady', '--zone-race'];
+for (const [scheme, tokens] of Object.entries(SCHEMES)) {
+  test(`${scheme}: declares ${[...BRAND, ...ZONES].join(', ')}`, () => {
+    const t = tokens();
+    for (const name of [...BRAND, ...ZONES]) assert.ok(name in t, `${scheme} lacks ${name}`);
+  });
+  test(`${scheme}: --on-brand and --on-brand-muted reach 4.5:1 on --brand`, () => {
+    const t = tokens();
+    for (const fg of ['--on-brand', '--on-brand-muted']) {
+      const ratio = contrast(resolve(t, fg), resolve(t, '--brand'));
+      assert.ok(ratio >= 4.5, `${scheme} ${fg} on --brand is ${ratio.toFixed(2)}`);
+    }
+  });
+  test(`${scheme}: each zone colour reaches 3:1 on --bg and --surface`, () => {
+    const t = tokens();
+    for (const z of ZONES) for (const bg of ['--bg', '--surface']) {
+      const ratio = contrast(resolve(t, z), resolve(t, bg));
+      assert.ok(ratio >= 3, `${scheme} ${z} on ${bg} is ${ratio.toFixed(2)}`);
+    }
+  });
+  test(`${scheme}: the zone colours are far apart (RGB distance ≥ 90)`, () => {
+    const t = tokens();
+    const c = ZONES.map((z) => resolve(t, z));
+    for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) {
+      const d = Math.hypot(...c[i]!.map((v, k) => v - c[j]![k]!));
+      assert.ok(d >= 90, `${scheme} ${ZONES[i]} vs ${ZONES[j]}: ${d.toFixed(0)}`);
+    }
+  });
+}

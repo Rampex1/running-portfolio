@@ -150,3 +150,26 @@ test('/prs keeps race results and best efforts apart (races and all mode blocks,
     assert.match(prs.slice(start, end), /\bclass="[^"]*\bpr-table\b/, `no pr-table in data-mode="${mode}"`);
   }
 });
+
+// ---- Redesign (Night Track): one nav, a bottom tab bar on phones (≤ 5 tabs), every tab labelled in text ----
+test('every built page has exactly one <nav> with 1–5 links, each with a text label', () => {
+  for (const f of files().filter((f) => f.endsWith('.html'))) {
+    const page = readFileSync(path.join(out, f), 'utf8');
+    const navs = [...page.matchAll(/<nav\b[\s\S]*?<\/nav>/gi)].map((m) => m[0]);
+    assert.equal(navs.length, 1, `${f}: ${navs.length} <nav> elements`);
+    const links = [...navs[0]!.matchAll(/<a\b[\s\S]*?<\/a>/gi)].map((m) => m[0]);
+    assert.ok(links.length >= 1 && links.length <= 5, `${f}: ${links.length} nav links`);
+    for (const a of links) assert.ok(text(a).trim().length > 0, `${f}: a nav link without text: ${a}`);
+  }
+});
+
+test('on Home the nav marks the Home tab with aria-current="page"', () => {
+  const a = tags(element('nav')!, 'a').find((t) => t.href === BASE);
+  assert.equal(a?.['aria-current'], 'page');
+});
+
+test('the Oswald font is self-hosted under the base path', () => {
+  const css = files().filter((f) => f.endsWith('.css')).map((f) => readFileSync(path.join(out, f), 'utf8')).join('\n') + html;
+  assert.match(css, /@font-face\s*{[^}]*font-family:\s*["']?Oswald/i);
+  assert.ok(files().some((f) => /oswald.*\.woff2$/i.test(f)), 'no Oswald woff2 in the build');
+});
