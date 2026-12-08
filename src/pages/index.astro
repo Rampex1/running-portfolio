@@ -10,7 +10,7 @@ import { LEVELS, heatmap, weeklyBars, ytdCurve } from '../charts.ts';
 import { calendar, routeShape, weekly, yearToDate } from '../../lib/home.ts';
 import { splitKm } from '../../lib/efforts.ts';
 import type { DistanceKey } from '../../lib/distances.ts';
-import { paceBands } from '../../lib/training.ts';
+import { KINDS } from '../../lib/workouts.ts';
 
 const now = new Date();
 const last = site.lastRun;
@@ -49,16 +49,9 @@ const yearKm = cal.weeks.flat().reduce((n, d) => n + (d && d.date >= since ? d.k
 const weeks = weekly(site.totals.byWeek, site.today);
 const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is partial
 
-// Time in each pace zone over the same 365 days, relative to the races-only HM pace (as on /training).
-const hm = site.prs.races.HM;
-const bands = hm ? paceBands(site.runs, hm.time_s / 21.0975, since) : null;
-const bandTotal = bands ? bands.race + bands.tempo + bands.easy : 0;
-const ZONES = [
-  { key: 'easy', label: 'Easy', what: 'his comfortable, slower running' },
-  { key: 'tempo', label: 'Steady', what: 'quicker, but slower than race pace' },
-  { key: 'race', label: 'Race pace', what: 'his half-marathon race speed or faster' },
-] as const;
-const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * bands[k]) / bandTotal : 0);
+// Time in each kind of run over the same 365 days (lib/workouts.ts, from his notes on each run).
+const kindTotal = site.kinds.easy + site.kinds.interval + site.kinds.threshold;
+const share = (k: keyof typeof site.kinds) => (kindTotal ? (100 * site.kinds[k]) / kindTotal : 0);
 ---
 <Base title="David Zhou · Running" description="David Zhou's running: how far, how fast and how often, updated from his COROS watch after every run.">
   <div class="page-head home-head">
@@ -146,22 +139,22 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
           </div>
         </section>
       )}
-      {bands && bandTotal > 0 && (
+      {kindTotal > 0 && (
         <section class="card" aria-labelledby="zones">
           <h2 id="zones">Easy or hard? <span class="label">last 12 months</span></h2>
           <div class="band-list">
-            {ZONES.map((z) => (
+            {KINDS.map((z) => (
               <div class="band" data-band={z.key}>
                 <div class="band-head"><span class="band-name">{z.label}</span><span class="label">{z.what}</span></div>
                 <div class="band-row">
                   <span class="band-bar" aria-hidden="true"><span style={`width:${share(z.key).toFixed(1)}%`}></span></span>
                   <span class="band-pct">{Math.round(share(z.key))} %</span>
-                  <span class="label">{(bands[z.key] / 3600).toFixed(0)} h</span>
+                  <span class="label">{(site.kinds[z.key] / 3600).toFixed(0)} h</span>
                 </div>
               </div>
             ))}
           </div>
-          <p class="note">Outdoor runs only: treadmill pace is an estimate. <a href={`${BASE}training/`}>More on training →</a></p>
+          <p class="note">Share of running time; a run is a workout from his own notes on it, and races are left out. <a href={`${BASE}training/`}>More on training →</a></p>
         </section>
       )}
   </div>

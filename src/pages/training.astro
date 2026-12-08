@@ -6,7 +6,8 @@ import { BASE, site } from '../site.ts';
 import { monthlyBars, paceTrend } from '../charts.ts';
 import { day } from '../format.ts';
 import { km, time } from '../format.ts';
-import { kmPerWeek, monthly, paceAtHr, paceBands } from '../../lib/training.ts';
+import { kmPerWeek, monthly, paceAtHr } from '../../lib/training.ts';
+import { KINDS } from '../../lib/workouts.ts';
 
 const DAY = 86_400_000;
 const utc = (d: string) => Date.parse(`${d}T00:00:00Z`);
@@ -22,19 +23,8 @@ const years = [...site.years].reverse().map((y) => {
   return { y, s, perWeek: kmPerWeek(y, s.distance_m, first, site.today) };
 });
 
-// Pace bands over the same 365 days as Home's calendar, relative to the races-only HM PR pace.
-const hm = site.prs.races.HM;
-const hmPace = hm ? Math.round(hm.time_s / 21.0975) : null; // whole seconds, like the 30 s pace buckets
-const since = iso(utc(site.today) - 364 * DAY);
-const b = hmPace ? paceBands(site.runs, hmPace, since) : null;
-const total = b ? b.race + b.tempo + b.easy : 0;
-const BANDS = hmPace
-  ? ([
-      { key: 'easy', label: 'Easy', rule: `${time(hmPace + 36)} /km or slower` },
-      { key: 'tempo', label: 'Steady', rule: `${time(hmPace + 6)}–${time(hmPace + 35)} /km` },
-      { key: 'race', label: 'Race pace', rule: `${time(hmPace + 5)} /km or faster` },
-    ] as const)
-  : [];
+// Time in each kind of run over the last 365 days (lib/workouts.ts, from his notes on each run), as on Home.
+const total = site.kinds.easy + site.kinds.interval + site.kinds.threshold;
 ---
 <Base title="Training · David Zhou" description="David Zhou's training: distance by month and year, whether he gets faster at the same effort, and how much running is easy or hard.">
   <div class="page-head">
@@ -62,22 +52,22 @@ const BANDS = hmPace
         <p class="note">Each dot is a month: his typical pace on outdoor runs of 3 km or more where his heart rate averaged 140–149 beats a minute (months with at least 3 such runs). Same effort, higher dot: fitter.</p>
       </section>
     )}
-    {b && total > 0 && (
+    {total > 0 && (
       <section class="card bands" aria-labelledby="bands">
         <h2 id="bands">Easy or hard? <span class="label">last 12 months · {(total / 3600).toFixed(0)} h</span></h2>
         <div class="band-list">
-          {BANDS.map((x) => (
+          {KINDS.map((x) => (
             <div class="band" data-band={x.key}>
-              <div class="band-head"><span class="band-name">{x.label}</span><span class="label">{x.rule}</span></div>
+              <div class="band-head"><span class="band-name">{x.label}</span><span class="label">{x.what}</span></div>
               <div class="band-row">
-                <span class="band-bar" aria-hidden="true"><span style={`width:${(100 * b[x.key]) / total}%`}></span></span>
-                <span class="band-pct">{Math.round((100 * b[x.key]) / total)} %</span>
-                <span class="label">{(b[x.key] / 3600).toFixed(0)} h</span>
+                <span class="band-bar" aria-hidden="true"><span style={`width:${(100 * site.kinds[x.key]) / total}%`}></span></span>
+                <span class="band-pct">{Math.round((100 * site.kinds[x.key]) / total)} %</span>
+                <span class="label">{(site.kinds[x.key] / 3600).toFixed(0)} h</span>
               </div>
             </div>
           ))}
         </div>
-        <p class="note">The zones follow his best half-marathon pace ({time(hmPace!)} per km): race pace is up to 5 seconds per km slower than that, steady up to 35 seconds slower, and easy is anything slower still. Counted every 30 seconds of outdoor running; treadmill runs are left out because their pace is only estimated.</p>
+        <p class="note">Each run counts whole, warm-up and cool-down included, as the kind his own notes on it describe: reps of 1 km or 4 minutes and longer, faster than 4:00 per km, are threshold; shorter, faster reps are intervals; every other run is easy. Races are left out. Runs synced from his watch since December 2026 carry no notes yet, so they count as easy.</p>
       </section>
     )}
   </div>

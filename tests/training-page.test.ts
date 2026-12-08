@@ -81,16 +81,9 @@ const element = (s: string, name: string) => s.match(new RegExp(`<${name}[\\s>][
 const titles = (s: string) => [...s.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)].map((m) => decode(m[1]!));
 
 // The page constants, computed the way the page does.
-const DAY = 86_400_000;
-const hmPace = () => {
-  const hm = site.prs.races.HM;
-  assert.ok(hm, 'no races-mode HM PR in data/');
-  return hm.time_s / 21.0975;
-};
-const since = new Date(Date.parse(`${site.today}T00:00:00Z`) - 364 * DAY).toISOString().slice(0, 10);
 const months = () => need('monthly')(site.totals.byMonth, site.today);
 const trend = () => need('paceAtHr')(site.runs);
-const bands = () => need('paceBands')(site.runs, hmPace(), since);
+const bands = () => site.kinds;
 
 const page = () => {
   assert.ok(trainingPage, 'no training/index.html in the build');
@@ -176,7 +169,7 @@ test("the pace-at-HR card's heading shows the first and the latest month's pace"
 
 // ---- pace bands ----
 
-const BANDS = ['race', 'tempo', 'easy'] as const;
+const BANDS = ['easy', 'threshold', 'interval'] as const; // kinds of run (lib/workouts.ts), 2026-12-08
 const bandsCard = () => {
   const card = block(page(), 'section', classes('card', 'bands'));
   assert.ok(card, 'no <section class="card bands">');
@@ -188,7 +181,7 @@ const band = (name: string) => {
   return div;
 };
 
-test('the bands card has exactly three <div class="band">: race, tempo and easy', () => {
+test('the bands card has exactly three <div class="band">: easy, threshold and interval', () => {
   const found = tags(bandsCard(), 'div')
     .filter((t) => (t.class ?? '').split(/\s+/).includes('band'))
     .map((t) => t['data-band']);
@@ -205,7 +198,7 @@ test('each band shows its hours since a year ago', () => {
 
 test('each band shows its share of the running time as a whole percent', () => {
   const b = bands();
-  const total = b.race + b.tempo + b.easy;
+  const total = b.easy + b.threshold + b.interval;
   assert.ok(total > 0, 'no running time in the last year in data/');
   for (const k of BANDS) {
     const want = String(Math.round((100 * b[k]) / total));
@@ -223,9 +216,9 @@ test('the three band percentages on the page sum to 100 ± 1', () => {
   assert.ok(Math.abs(total - 100) <= 1, `${pcts.join(' + ')} = ${total}`);
 });
 
-test('the bands card shows the race and tempo limits (HM pace + 5 s and + 35 s)', () => {
+test('the bands card states the threshold rule (1 km or 4 min reps under 4:00 /km)', () => {
   const s = text(bandsCard());
-  for (const p of [hmPace() + 5, hmPace() + 35]) assert.ok(hasTime(s, time(p)), `no ${time(p)} in "${s}"`);
+  assert.ok(hasTime(s, '4:00'), `no 4:00 in "${s}"`);
 });
 
 // ---- nav, Home, JS ----
