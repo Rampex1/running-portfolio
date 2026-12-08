@@ -61,7 +61,6 @@ const hmPace = site.prs.races.HM && run.sport !== 'treadmill' && run.splits.leng
           {raceKey && <span>{LABEL[raceKey]}</span>}
           <span class:list={['result', { pr: pr?.current }]}>{time(official?.time_s ?? run.elapsed_s)}</span>
           <span class="badge">Race</span>
-          {official && <span class="badge">Official</span>}
           {pr && <span class:list={['badge', 'pr', { current: pr.current }]}>PR</span>}
         </span>
       )}

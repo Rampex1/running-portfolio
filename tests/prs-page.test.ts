@@ -22,7 +22,7 @@ const MODES = ['races'] as const;
 // Approved by the user 2026-12-08: the page lists only the SHOWN distances (1500 m, 5K, 10K, half), was every distance.
 const DISTANCES = ALL.filter((d) => SHOWN.includes(d.key));
 const LABEL: Record<DistanceKey, string> = { '1500m': '1500 m', '1k': '1K', '1mi': 'Mile', '5k': '5K', '10k': '10K', HM: 'Half', M: 'Marathon' };
-const SOURCE = { race: 'Race', official: 'Official', effort: 'GPS effort' } as const;
+const SOURCE = { race: 'Race', official: 'Race', effort: 'GPS effort' } as const; // "Official" reads "Race" (user, 2026-12-08)
 let out = '';
 let prs = '';
 let home = '';
@@ -137,10 +137,10 @@ for (const mode of MODES) {
     }
   });
 
-  // 2026-12-08 (user): no "0:19 faster" on the cards; the photo credits are one link at the foot of the page.
-  test(`${mode}: no record card says how much faster it was, and the page links its photo credits`, () => {
+  // 2026-12-08 (user): no "0:19 faster" on the cards, and no photo credits on the page.
+  test(`${mode}: no record card says how much faster it was, and the page shows no photo credits`, () => {
     for (const d of DISTANCES) assert.ok(!/faster/.test(text(prRow(mode, d.key))), `${d.key}: says "faster"`);
-    assert.ok(tags(prs, 'a').some((t) => t.href === '/running-portfolio/images/records/CREDITS.txt'), 'no link to the photo credits');
+    assert.ok(!/Photo credits?/i.test(text(prs)), 'the page still shows photo credits');
   });
 
   test(`${mode}: a row with a PR shows its time, pace /km and date`, () => {

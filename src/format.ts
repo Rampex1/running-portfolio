@@ -21,5 +21,5 @@ function sign(x: number): string {
   return x < 0 ? '−' : x > 0 ? '+' : '';
 }
 
-export const SOURCE = { race: 'Race', official: 'Official', effort: 'GPS effort' } as const;
+export const SOURCE = { race: 'Race', official: 'Race', effort: 'GPS effort' } as const; // an official result reads "Race" (his choice, 2026-12-08)
 export const LABEL: Record<DistanceKey, string> = { '1500m': '1500 m', '1k': '1K', '1mi': 'Mile', '5k': '5K', '10k': '10K', HM: 'Half', M: 'Marathon' };

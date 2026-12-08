@@ -235,7 +235,6 @@ ul.years a[aria-current='page'] { background: var(--surface); color: var(--text)
 .record-pace { margin: 0; color: var(--text-muted); }
 .record-race { margin: 6px 0 0; font-weight: 500; }
 .record-when { margin: 0; }
-.photo-credits { margin: 0; }
 .pr-table .event { display: block; }
 .equivalence tbody th { white-space: nowrap; }
 .equivalence .tag { display: block; margin-left: 0; font-weight: 400; }

@@ -1,7 +1,7 @@
 ---
 // Records (R4): one card per record with a photo of its race's setting, then the predicted times (Riegel equivalence).
 // Race results only (his choice, 2026-12-08). Photos: src/assets/records/ (race photos used with permission he
-// confirmed, 2026-12-08); public/images/records/CREDITS.txt credits them, linked once at the foot of the page (no credit on the cards).
+// confirmed, 2026-12-08); public/images/records/CREDITS.txt records the credits; the page shows none (his choice, 2026-12-08).
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
 import { BASE, TZ, site } from '../site.ts';
@@ -80,6 +80,5 @@ const runName = (id: string | null | undefined) => site.runs.find((r) => r.id ==
         </tbody>
       </table>
     </section>
-    <p class="photo-credits label"><a href={`${BASE}images/records/CREDITS.txt`}>Photo credits</a></p>
   </div>
 </Base>

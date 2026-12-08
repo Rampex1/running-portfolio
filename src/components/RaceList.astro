@@ -34,7 +34,7 @@ const rows = Astro.props.runs.map((r) => {
       <div class="race-result">
         <span class:list={['result', { pr: x.pr?.current }]}>{time(x.t)}</span>
         <span class="label">{x.pace} /km</span>
-        <span class="badges">{x.official && <span class="badge">Official</span>}{x.pr && <span class:list={['badge', 'pr', { current: x.pr.current }]}>PR</span>}</span>
+        <span class="badges">{x.official && <span class="badge">Race</span>}{x.pr && <span class:list={['badge', 'pr', { current: x.pr.current }]}>PR</span>}</span>
       </div>
     </li>
   ))}

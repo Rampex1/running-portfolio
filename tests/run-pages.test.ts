@@ -209,12 +209,12 @@ const race = () => {
   return { r: race0418, html: read(race0418.id) };
 };
 
-test('2026-04-18 race: the run-head shows the official 37:14 and "Official" outside the name', () => {
+test('2026-04-18 race: the run-head shows the official 37:14 and a "Race" badge outside the name (was "Official", user 2026-12-08)', () => {
   const { html } = race();
   const h = head(html);
   const rest = text(h.replace(block(h, 'h1', /./) ?? '', ''));
   assert.ok(hasTime(rest, '37:14'), `no 37:14 outside the <h1>: ${rest}`);
-  assert.ok(rest.includes('Official'), `no "Official": ${rest}`);
+  assert.ok(rest.includes('Race'), `no "Race": ${rest}`);
 });
 
 test('2026-04-18 race: the efforts table has no 10k row', () => {
