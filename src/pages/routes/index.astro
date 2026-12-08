@@ -1,0 +1,37 @@
+---
+// /routes/ (R7, M12, D26): every place he runs, all routes drawn together, then this year's routes by month.
+// Past years live at /routes/<YYYY>/.
+import Base from '../../layouts/Base.astro';
+import RouteYear from '../../components/RouteYear.astro';
+import { site } from '../../site.ts';
+import { places, placeShape } from '../../../lib/routes.ts';
+
+const newest = site.runs[0]?.start.slice(0, 4) ?? site.today.slice(0, 4);
+const pl = places(site.runs);
+const W = 640;
+---
+<Base title="Routes · David Zhou" description="Every outdoor run David Zhou has recorded, drawn from his watch's GPS: all routes together for each place he runs, and each run's route by month.">
+  <div class="page-head">
+    <h1 class="page-title">Routes</h1>
+    <p class="intro">Every outdoor run, drawn from his watch's GPS. Treadmill runs have no route.</p>
+  </div>
+  <RouteYear year={newest} newest={newest}>
+    {pl.places.length > 0 && (
+      <section class="card places" aria-labelledby="places" slot="places">
+        <h2 id="places">Where he runs</h2>
+        <div class="place-list">
+          {pl.places.map((p) => {
+            const shape = placeShape(p.runs.map((r) => r.route), W);
+            return (
+              <figure class="place" role="img" aria-label={`${p.label}: every route there drawn together; brighter lines were run more often.`}>
+                <svg viewBox={`0 0 ${shape.w} ${shape.h}`}>{shape.paths.map((d) => <path d={d} />)}</svg>
+                <p class="label">{p.label}</p>
+              </figure>
+            );
+          })}
+        </div>
+        <p class="note">Brighter lines were run more often.{pl.elsewhere > 0 && ` ${pl.elsewhere} ${pl.elsewhere === 1 ? 'run' : 'runs'} elsewhere ${pl.elsewhere === 1 ? 'is' : 'are'} only in the monthly lists.`}</p>
+      </section>
+    )}
+  </RouteYear>
+</Base>

@@ -41,7 +41,53 @@ export function weekly(byWeek: Totals, today: string, n = 52): { week: string; m
   return out;
 }
 
-export function routeShape(route: string[] | null, w: number, h: number, pad = 8): string | null {
+// Ramer–Douglas–Peucker on projected points: drops every point within `tol` px of the line its neighbours keep.
+export function simplify(pts: [number, number][], tol: number): [number, number][] {
+  if (tol <= 0 || pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const stack: [number, number][] = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop()!;
+    const [ax, ay] = pts[a]!;
+    const dx = pts[b]![0] - ax;
+    const dy = pts[b]![1] - ay;
+    const len = Math.hypot(dx, dy);
+    let far = 0;
+    let at = -1;
+    for (let i = a + 1; i < b; i++) {
+      const [px, py] = pts[i]!;
+      const d = len ? Math.abs(dy * (px - ax) - dx * (py - ay)) / len : Math.hypot(px - ax, py - ay);
+      if (d > far) [far, at] = [d, i];
+    }
+    if (far > tol) {
+      keep[at] = 1;
+      stack.push([a, at], [at, b]);
+    }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+// Projected points as one SVG path: an M per segment, 0.1 px, consecutive duplicates skipped (a long run has thousands
+// of points per 0.1 px; keep the page small).
+export function pathOf(segs: [number, number][][]): string {
+  const f = (v: number) => Math.round(v * 10) / 10;
+  return segs
+    .map((seg) => {
+      let prev = '';
+      return seg
+        .map(([x, y], i) => {
+          const pt = `${f(x)} ${f(y)}`;
+          if (i && pt === prev) return '';
+          prev = pt;
+          return `${i ? 'L' : 'M'}${pt}`;
+        })
+        .join('');
+    })
+    .join('');
+}
+
+export function routeShape(route: string[] | null, w: number, h: number, pad = 8, tol = 0): string | null {
   const segs = (route ?? []).map((s) => decode(s)).filter((s) => s.length >= 2);
   if (!segs.length) return null;
   const pts = segs.flat();
@@ -52,18 +98,5 @@ export function routeShape(route: string[] | null, w: number, h: number, pad = 8
   const s = Math.min((w - 2 * pad) / (x1 - x0 || 1), (h - 2 * pad) / (y1 - y0 || 1));
   const ox = (w - (x1 - x0) * s) / 2;
   const oy = (h - (y1 - y0) * s) / 2;
-  const f = (v: number) => Math.round(v * 10) / 10;
-  return segs
-    .map((seg) => {
-      let prev = '';
-      return seg
-        .map(([lat, lon], i) => {
-          const pt = `${f(ox + (lon * k - x0) * s)} ${f(oy + (-lat - y0) * s)}`;
-          if (i && pt === prev) return ''; // a long run has thousands of points per 0.1 px; keep the page small
-          prev = pt;
-          return `${i ? 'L' : 'M'}${pt}`;
-        })
-        .join('');
-    })
-    .join('');
+  return pathOf(segs.map((seg) => simplify(seg.map(([lat, lon]) => [ox + (lon * k - x0) * s, oy + (-lat - y0) * s]), tol)));
 }
