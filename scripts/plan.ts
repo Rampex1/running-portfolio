@@ -2,7 +2,7 @@
 // into data/plans/<monday>.json; `plan remove` deletes one week (PLAN_WEEK). --dry-run prints and writes nothing.
 import Anthropic from '@anthropic-ai/sdk';
 import { todayIn } from '../lib/derive.ts';
-import { addPlan, PLAN_SCHEMA, removePlan, stepLabel } from '../lib/plan.ts';
+import { addPlan, fromClaude, PLAN_SCHEMA, removePlan, stepLabel } from '../lib/plan.ts';
 import { ROOT, main } from './paths.ts';
 
 const SYSTEM = `You turn a running coach's weekly training plan, written in French, into structured sessions.
@@ -20,7 +20,7 @@ For each day:
 - title_en: a short English summary, at most 60 characters, e.g. "10 km easy", "2 × 600 m, 8 × 400 m, 3 × 200 m",
   "6 × 1 km, 3:45 → 3:25/km", "1500 m time trial".
 - est_km: the day's total distance in km when it can be worked out (warm-up + reps + cool-down; leave out recovery
-  jogs), else null.
+  jogs), else 0.
 - original: the coach's text for the day, exactly as written, without the checkbox and day name.
 - steps: the session in order. Leave out people's names.
 
@@ -40,8 +40,8 @@ The coach's notation:
   5 × 120 s at pace_s_km 225 with note "within the 12 km"; est_km 12.
 - "10 km jog": a run step of 10000 m. "1500m TT": a reps step, count 1, distance_m 1500, note "time trial".
 
-Every number is in seconds or metres. Use null for anything the coach did not give. Notes are short and in English.
-Only a set step has steps; every other step has steps null.`;
+Every number is in seconds or metres. Use 0 for a number the coach did not give, and "" for no note. Notes are short
+and in English. Only a set step has steps; every other step has steps [].`;
 
 async function claudeParse(text: string, today: string): Promise<unknown> {
   const client = new Anthropic(); // ANTHROPIC_API_KEY, a repository secret in the workflow
@@ -58,7 +58,7 @@ async function claudeParse(text: string, today: string): Promise<unknown> {
   if (res.stop_reason === 'max_tokens') throw new Error('the answer was cut off; try fewer weeks at once');
   const out = res.content.find((b) => b.type === 'text');
   if (!out || out.type !== 'text') throw new Error('Claude returned no plan');
-  return JSON.parse(out.text);
+  return fromClaude(JSON.parse(out.text));
 }
 
 const dryRun = process.argv.includes('--dry-run');

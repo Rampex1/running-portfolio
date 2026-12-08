@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { PLAN_SCHEMA, addPlan, calendarMonth, calendarMonths, loadPlans, planDays, removePlan, stepLabel, validatePlan, type PlanDay, type Step } from '../lib/plan.ts';
+import { PLAN_SCHEMA, addPlan, fromClaude, calendarMonth, calendarMonths, loadPlans, planDays, removePlan, stepLabel, validatePlan, type PlanDay, type Step } from '../lib/plan.ts';
 
 const S = (over: Partial<Step>): Step => ({
   type: 'run', count: null, distance_m: null, duration_s: null, target_s: null, target_to_s: null, pace_s_km: null, pace_to_s_km: null,
@@ -76,6 +76,25 @@ test('PLAN_SCHEMA closes every object and requires every property', () => {
     Object.values(o).forEach(walk);
   };
   walk(PLAN_SCHEMA);
+});
+
+test('PLAN_SCHEMA has at most 16 nullable (union) fields, the API limit', () => {
+  const n = (JSON.stringify(PLAN_SCHEMA).match(/"anyOf"|"type":\[/g) ?? []).length;
+  assert.ok(n <= 16, `${n} union fields`);
+});
+
+test('fromClaude turns 0, "" and a non-set\'s [] into null, and keeps a set\'s steps', () => {
+  const z = { count: 0, distance_m: 0, duration_s: 0, target_s: 0, target_to_s: 0, pace_s_km: 0, pace_to_s_km: 0, rest_s: 0, rest_after_s: 0, note: '' };
+  const raw = { weeks: [{ start: '2030-03-04', days: [D('2030-03-04', 'Lundi', { kind: 'workout', est_km: 0 as never, steps: [
+    { ...z, type: 'warmup', distance_m: 2000, steps: [] },
+    { ...z, type: 'set', count: 2, rest_after_s: 360, steps: [{ ...z, type: 'reps', count: 1, distance_m: 1000, target_s: 175, note: 'fast' }] },
+  ] as never })] }] };
+  const [w] = validatePlan(fromClaude(raw));
+  const [day] = w!.days;
+  assert.equal(day!.est_km, null);
+  assert.deepEqual(day!.steps[0], S({ type: 'warmup', distance_m: 2000 }));
+  assert.deepEqual(day!.steps[1]!.steps, [S({ type: 'reps', count: 1, distance_m: 1000, target_s: 175, note: 'fast' })]);
+  assert.equal(day!.steps[1]!.rest_s, null);
 });
 
 // ---- addPlan / removePlan / loadPlans

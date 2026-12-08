@@ -25,8 +25,9 @@ export type Step = {
 export type PlanDay = { date: string; weekday_fr: string; kind: PlanKind; title_en: string; est_km: number | null; original: string; steps: Step[] };
 export type PlanWeek = { start: string; days: PlanDay[] };
 
-// ---- The JSON schema Claude must answer in (structured outputs: every field required, nulls for "not given").
-const num = { anyOf: [{ type: 'number' }, { type: 'null' }] };
+// ---- The JSON schema Claude must answer in. Structured outputs need every field required and allow at most 16
+// nullable fields in a schema, so Claude writes 0, "" or [] for "not given" and fromClaude() turns those into null.
+const num = { type: 'number', description: '0 when not given' };
 const stepProps = (inner: object | null) => ({
   type: { type: 'string', enum: inner ? [...STEP_TYPES] : STEP_TYPES.filter((t) => t !== 'set') },
   count: num,
@@ -38,8 +39,8 @@ const stepProps = (inner: object | null) => ({
   pace_to_s_km: num,
   rest_s: num,
   rest_after_s: num,
-  note: { anyOf: [{ type: 'string' }, { type: 'null' }] },
-  steps: inner ? { anyOf: [{ type: 'array', items: inner }, { type: 'null' }] } : { type: 'null' },
+  note: { type: 'string', description: '"" when none' },
+  ...(inner && { steps: { type: 'array', items: inner, description: 'a set step only; [] for any other step' } }),
 });
 const object = (properties: Record<string, unknown>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const innerStep = object(stepProps(null));
@@ -63,6 +64,23 @@ export const PLAN_SCHEMA = object({
     }),
   },
 });
+
+// Claude's answer in the stored shape: 0, "" and a non-set's [] become null, and an inner step gets steps null.
+export function fromClaude(x: unknown): unknown {
+  const step = (s: Record<string, unknown>): Step => {
+    const out = Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v === 0 || v === '' ? null : v])) as Step;
+    out.steps = s.type === 'set' && Array.isArray(s.steps) ? (s.steps as Record<string, unknown>[]).map(step) : null;
+    return out;
+  };
+  const weeks = (x as { weeks?: { days?: { est_km?: unknown; steps?: unknown }[] }[] })?.weeks;
+  if (!Array.isArray(weeks)) return x;
+  for (const w of weeks)
+    for (const d of w?.days ?? []) {
+      if (d.est_km === 0) d.est_km = null;
+      if (Array.isArray(d.steps)) d.steps = (d.steps as Record<string, unknown>[]).map(step);
+    }
+  return x;
+}
 
 // ---- Validation
 const DAY = 86_400_000;
