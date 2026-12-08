@@ -18,7 +18,7 @@ a:hover { text-decoration-color: currentColor; }
 h1, h2, p, dl, dd, ul, ol { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 /* Tabular figures where numbers sit in columns or update; prose keeps Inter's proportional figures and hyphens. */
-:is(table, .num, .chart, .tile, .delta, .stats, .pr-strip, .races, .band-row, .countdown, .route-grid, [data-ts], [data-countdown], [data-streak]) { font-variant-numeric: tabular-nums; }
+:is(table, .num, .chart, .tile, .stats, .pr-strip, .races, .band-row, .countdown, .route-grid, [data-ts], [data-countdown]) { font-variant-numeric: tabular-nums; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Shell: the name and freshness on top; one nav, a tab bar on phones and a top bar from 720 px. */
@@ -29,7 +29,6 @@ ul, ol { padding: 0; list-style: none; }
 .mark { width: 26px; height: 26px; flex: none; }
 .mark rect { fill: var(--brand); }
 .mark path { fill: none; stroke: var(--on-brand); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.updated { font-size: var(--step--1); color: var(--text-muted); padding-left: 36px; }
 .site-nav ul { display: flex; }
 .site-nav a { display: flex; align-items: center; text-decoration: none; color: var(--text-muted); font-weight: 500; font-size: 0.875rem; border-radius: var(--radius-sm); transition: background-color 150ms ease-out, color 150ms ease-out; }
 .site-nav svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
@@ -47,7 +46,6 @@ ul, ol { padding: 0; list-style: none; }
   .site-header { position: sticky; top: 0; z-index: 5; backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); }
   .site-header .wrap { min-height: 64px; }
   .site-id { flex-direction: row; align-items: baseline; gap: 14px; }
-  .updated { padding-left: 0; }
   .site-nav ul { gap: 2px; }
   .site-nav a { padding: 7px 12px; }
   .site-nav svg { display: none; }
@@ -132,7 +130,6 @@ tbody th { font-size: var(--step-0); color: var(--text); font-weight: 400; text-
 .ov-stats .tile .num { font-size: 1.5rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.3; margin-top: 2px; }
 .ov-stats .num .unit { margin-left: 5px; }
 .ov-stats .sub { font-size: var(--step--1); color: var(--text-muted); }
-.ov-stats .sub:has([data-streak='0']) { display: none; } /* a current streak of 0 says nothing to a stranger */
 .ov-stats .next:has([data-past]) { display: none; } /* the client clock marks the race day as passed */
 @media (min-width: 720px) {
   .overview { padding-bottom: 0; }

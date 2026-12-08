@@ -71,10 +71,10 @@ test("a tile shows this year's run count", () => {
   assert.ok(tiles().some((t) => (hasNumber(t, String(n)) || hasNumber(t, n.toLocaleString('en-US'))) && /run/i.test(t)), `no tile with ${n} runs`);
 });
 
-test('the streak element carries data-streak equal to the current streak', () => {
-  const el = tags(html, '\\w+').find((t) => 'data-streak' in t);
-  assert.ok(el, 'no data-streak');
-  assert.equal(el['data-streak'], String(site.streak.current));
+// The streak was dropped at the user's request (2026-12-08); the overview shows runs, hours and the next race.
+test("a tile shows this year's hours running", () => {
+  const n = Math.round(site.totals.ytd.moving_s / 3600).toLocaleString('en-US');
+  assert.ok(tiles().some((t) => hasNumber(t, n) && /hours/i.test(t)), `no tile with ${n} hours`);
 });
 
 test('the heatmap has one <title> per day in the calendar window, each with a year', () => {

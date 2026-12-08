@@ -88,9 +88,7 @@ test('the footer credits the COROS watch and shows the build commit', () => {
   assert.match(text(f), /build [0-9a-f]{7,}/);
 });
 
-test('an element carries data-streak and data-ends', () => {
-  assert.ok(tags(html, '\\w+').some((t) => 'data-streak' in t && 'data-ends' in t));
-});
+// The streak (data-streak, data-ends) left Home at the user's request (2026-12-08).
 
 test('an element carries data-ts', () => {
   assert.ok(tags(html, '\\w+').some((t) => 'data-ts' in t));

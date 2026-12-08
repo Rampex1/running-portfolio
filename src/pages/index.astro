@@ -1,5 +1,5 @@
 ---
-// Home (R3), ledger: the overview card (km this year with its curve against last year, runs, best streak, the next race),
+// Home (R3), ledger: the overview card (km this year with its curve against last year, runs, hours, the next race),
 // personal bests, the last run, time in each pace zone, the 12-month calendar, weekly distance and recent runs, in plain
 // words for non-runners.
 import Base from '../layouts/Base.astro';
@@ -9,7 +9,7 @@ import { BASE, TZ, site } from '../site.ts';
 import { LEVELS, heatmap, weeklyBars, ytdCurve } from '../charts.ts';
 import { calendar, routeShape, weekly, yearToDate } from '../../lib/home.ts';
 import { splitKm } from '../../lib/efforts.ts';
-import { DISTANCES, type DistanceKey } from '../../lib/distances.ts';
+import type { DistanceKey } from '../../lib/distances.ts';
 import { paceBands } from '../../lib/training.ts';
 
 const now = new Date();
@@ -24,18 +24,10 @@ const STRIP: { key: DistanceKey; label: string; plain?: string }[] = [
   { key: '10k', label: '10K' },
   { key: 'HM', label: 'Half marathon', plain: '21.1 km' },
 ];
-const metres = (k: DistanceKey) => DISTANCES.find((d) => d.key === k)!.m;
 // Race results only (his PBs): an official result links the race run on its date.
 const raceRun = (date: string) => site.races.find((r) => r.start.slice(0, 10) === date)?.id;
 // A record from the last 30 days is new and gets a badge.
 const fresh = (date: string) => Date.parse(`${site.today}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`) <= 30 * 86_400_000;
-// The goal, in words: "1 hour 16 minutes".
-const spoken = (s: number) => {
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = Math.round(s % 60);
-  return [h && `${h} hour${h === 1 ? '' : 's'}`, m && `${m} minute${m === 1 ? '' : 's'}`, sec && `${sec} second${sec === 1 ? '' : 's'}`].filter(Boolean).join(' ');
-};
 const up = site.upcoming;
 
 // The overview: this year so far against the same days last year; month labels sit where each month starts.
@@ -88,16 +80,12 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
     </ol>
     <dl class="ov-stats">
       <div class="tile"><dt>Runs in {year}</dt><dd class="num">{site.totals.ytd.runs.toLocaleString('en-US')}</dd></div>
-      <div class="tile">
-        <dt>Best streak</dt>
-        <dd class="num">{site.streak.longest}<span class="unit">days in a row</span></dd>
-        <dd class="sub">Now: <span data-streak={site.streak.current} data-ends={site.streak.currentEnds ?? ''}>{site.streak.current}</span></dd>
-      </div>
-      {up && up.goal_s && (
+      <div class="tile"><dt>Hours in {year}</dt><dd class="num">{Math.round(site.totals.ytd.moving_s / 3600).toLocaleString('en-US')}</dd></div>
+      {up && (
         <div class="tile next">
           <dt>Next race</dt>
           <dd class="num"><span data-countdown={up.date}>{daysUntil(up.date, site.today)}</span><span class="unit">days to go</span></dd>
-          <dd class="sub">{up.name}, {day(up.date)}: {up.distance ? `${km(metres(up.distance), 1)} km` : 'the race'} in under {spoken(up.goal_s)}</dd>
+          <dd class="sub">{up.name}</dd>
         </div>
       )}
     </dl>
