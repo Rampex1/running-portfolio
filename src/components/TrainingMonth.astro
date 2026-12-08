@@ -3,7 +3,6 @@
 // did, as a Monday–Sunday grid; phones get the days as a list. Each planned day opens to its steps and the coach's line.
 import Base from '../layouts/Base.astro';
 import { BASE, site } from '../site.ts';
-import { km, pace } from '../format.ts';
 import { calendarMonth, calendarMonths, planDays, stepLabel } from '../../lib/plan.ts';
 
 interface Props { month: string }
@@ -21,8 +20,10 @@ const days = weeks.flat().filter((d) => d.inMonth);
 const count = (s: string) => days.filter((d) => d.status === s).length;
 const planned = days.filter((d) => d.plan && d.plan.kind !== 'rest').length;
 const dayName = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
-const STATUS: Record<string, string> = { done: 'Done', missed: 'Missed', today: 'Today', upcoming: '', rest: 'Rest', unplanned: '' };
-const KIND: Record<string, string> = { easy: 'Easy', long: 'Long', workout: 'Workout', race: 'Race', rest: 'Rest' };
+const STATUS: Record<string, string> = { done: 'Done', missed: 'Missed', today: 'Today', upcoming: '', rest: '', unplanned: '' };
+const KIND: Record<string, string> = { easy: 'Easy run', threshold: 'Threshold', interval: 'Interval', race: 'Race', rest: 'Rest' };
+// A day shows only its label (user, 2026-12-08): the planned kind, or for a run without a plan the kind it was run at.
+const kindOf = (d: (typeof days)[number]) => d.plan?.kind ?? (d.runs.length ? site.effort[d.date] ?? 'easy' : undefined);
 ---
 <Base title={`Training · ${name(month)} · David Zhou`} description={`My training in ${name(month)}: my coach's plan for each day beside the run I did.`}>
   <div class="page-head cal-page-head">
@@ -45,20 +46,30 @@ const KIND: Record<string, string> = { easy: 'Easy', long: 'Long', workout: 'Wor
     <ol class="cal-dow" aria-hidden="true">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <li>{d}</li>)}</ol>
     <ol class="cal-grid">
       {weeks.flat().map((d) => (
-        <li class:list={['cal-day', { out: !d.inMonth, empty: !d.plan && !d.runs.length, now: d.date === site.today }]} data-date={d.date} data-status={d.status ?? undefined} data-kind={d.plan?.kind}>
+        <li class:list={['cal-day', { out: !d.inMonth, empty: !kindOf(d), now: d.date === site.today }]} data-date={d.date} data-status={d.status ?? undefined} data-kind={kindOf(d)}>
           <p class="cal-date"><span class="cal-dn">{dayName(d.date)}</span><span class="cal-n">{+d.date.slice(8)}</span>{d.status && STATUS[d.status] && <span class="cal-status">{STATUS[d.status]}</span>}</p>
-          {d.plan && (
+          {kindOf(d) && (
             <details class="cal-plan">
-              <summary><span class="cal-kind">{KIND[d.plan.kind]}</span><span class="cal-title">{d.plan.title_en}</span></summary>
-              {d.plan.steps.length > 0 && <ul class="cal-steps">{d.plan.steps.map((s) => <li>{stepLabel(s)}</li>)}</ul>}
-              <p class="cal-orig" lang="fr">{d.plan.original}</p>
+              <summary><span class="cal-kind">{KIND[kindOf(d)!]}</span></summary>
+              <div class="cal-pop">
+                {d.plan ? <p class="cal-title">{d.plan.title_en}</p> : <p class="cal-title">Not in the plan</p>}
+                {d.plan && d.plan.steps.length > 0 && <ul class="cal-steps">{d.plan.steps.map((s) => <li>{stepLabel(s)}</li>)}</ul>}
+                {d.plan && <p class="cal-orig" lang="fr">{d.plan.original}</p>}
+                {d.runs.map((r, i) => <a class="cal-run" href={`${BASE}runs/${r.id}/`}>View run{d.runs.length > 1 ? ` ${i + 1}` : ''} →</a>)}
+              </div>
             </details>
           )}
-          {d.runs.map((r) => (
-            <a class="cal-run" href={`${BASE}runs/${r.id}/`}>{km(r.distance_m, 1)} km · {pace(r.moving_s, r.distance_m)}/km</a>
-          ))}
         </li>
       ))}
     </ol>
   </section>
+  <script is:inline>
+    // Details open on hover with a mouse; touch and keyboard open them by tap or Enter, as <details> always does.
+    for (const d of document.querySelectorAll('.cal-plan')) {
+      const li = d.parentElement, mouse = (f) => (e) => e.pointerType === 'mouse' && f();
+      li.addEventListener('pointerenter', mouse(() => (d.open = true)));
+      li.addEventListener('pointerleave', mouse(() => (d.open = false)));
+      d.firstElementChild.addEventListener('click', (e) => e.detail && matchMedia('(hover: hover)').matches && e.preventDefault());
+    }
+  </script>
 </Base>

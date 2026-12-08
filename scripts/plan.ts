@@ -14,9 +14,11 @@ months ("Semaine du 30 au 6 décembre" starts on 30 November).
 
 For each day:
 - weekday_fr: the French day name as written (Lundi … Dimanche).
-- kind: easy (a jog or easy run), long (an easy run of 14 km or more, or one the coach calls long), workout (any
-  reps, intervals, tempo or pace work, including a run with reps inside it), race (a race, time trial "TT" or
-  competition), rest (rest day).
+- kind, from the session's main set: easy (a jog, easy or long run), threshold (a tempo run, or reps of 1 km or more
+  or 4 min or more at about 10 km to half-marathon pace, slower than about 3:20/km, including pace work inside a run:
+  "6x1km (3:45–> 3:25)", "12km, inclure 5x2min en 3.45/km"), interval (shorter or faster reps: track repeats of
+  200–800 m, 1–3 min, or anything at 3:20/km or faster: "8x400m en 70", "2(1000m en 2:55 …)"), race (a race, time
+  trial "TT" or competition), rest (rest day).
 - title_en: a short English summary, at most 60 characters, e.g. "10 km easy", "2 × 600 m, 8 × 400 m, 3 × 200 m",
   "6 × 1 km, 3:45 → 3:25/km", "1500 m time trial".
 - est_km: the day's total distance in km when it can be worked out (warm-up + reps + cool-down; leave out recovery

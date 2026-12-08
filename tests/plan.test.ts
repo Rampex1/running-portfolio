@@ -49,7 +49,7 @@ test('validatePlan rejects an unknown kind, a bad date, an empty title and an ab
 });
 
 test('validatePlan rejects bad steps: a set in a set, a set without steps, steps on a rep, a negative or fractional count', () => {
-  const day = (steps: Step[]) => ({ weeks: [week('2030-03-04', [D('2030-03-04', 'Lundi', { kind: 'workout', steps })])] });
+  const day = (steps: Step[]) => ({ weeks: [week('2030-03-04', [D('2030-03-04', 'Lundi', { kind: 'interval', steps })])] });
   assert.throws(() => validatePlan(day([S({ type: 'set', count: 2, steps: [S({ type: 'set', steps: [S({})] })] })])), /bad step type/);
   assert.throws(() => validatePlan(day([S({ type: 'set', count: 2, steps: [] })])), /no steps/);
   assert.throws(() => validatePlan(day([S({ type: 'reps', count: 2, steps: [S({})] })])), /steps of its own/);
@@ -85,7 +85,7 @@ test('PLAN_SCHEMA has at most 16 nullable (union) fields, the API limit', () => 
 
 test('fromClaude turns 0, "" and a non-set\'s [] into null, and keeps a set\'s steps', () => {
   const z = { count: 0, distance_m: 0, duration_s: 0, target_s: 0, target_to_s: 0, pace_s_km: 0, pace_to_s_km: 0, rest_s: 0, rest_after_s: 0, note: '' };
-  const raw = { weeks: [{ start: '2030-03-04', days: [D('2030-03-04', 'Lundi', { kind: 'workout', est_km: 0 as never, steps: [
+  const raw = { weeks: [{ start: '2030-03-04', days: [D('2030-03-04', 'Lundi', { kind: 'interval', est_km: 0 as never, steps: [
     { ...z, type: 'warmup', distance_m: 2000, steps: [] },
     { ...z, type: 'set', count: 2, rest_after_s: 360, steps: [{ ...z, type: 'reps', count: 1, distance_m: 1000, target_s: 175, note: 'fast' }] },
   ] as never })] }] };

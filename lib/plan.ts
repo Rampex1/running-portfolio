@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const PLAN_KINDS = ['easy', 'workout', 'long', 'race', 'rest'] as const;
+export const PLAN_KINDS = ['easy', 'threshold', 'interval', 'race', 'rest'] as const; // Home's labels (lib/workouts.ts)
 export type PlanKind = (typeof PLAN_KINDS)[number];
 const STEP_TYPES = ['warmup', 'cooldown', 'run', 'reps', 'set'] as const;
 type StepType = (typeof STEP_TYPES)[number];

@@ -346,10 +346,10 @@ ul.years a[aria-current='page'] { background: var(--surface); color: var(--text)
 .cal-dow, .cal-grid { list-style: none; margin: 0; padding: 0; }
 .cal-dow { display: none; }
 .cal-grid { display: grid; gap: 8px; }
-.cal-day { --kind: transparent; display: grid; gap: 4px; align-content: start; min-width: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); box-shadow: inset 3px 0 0 var(--kind); font-variant-numeric: tabular-nums; }
-.cal-day[data-kind='easy'] { --kind: color-mix(in srgb, var(--chart-ink) 35%, transparent); }
-.cal-day[data-kind='long'] { --kind: color-mix(in srgb, var(--chart-ink) 60%, transparent); }
-.cal-day[data-kind='workout'] { --kind: var(--chart-ink); }
+.cal-day { --kind: transparent; position: relative; display: grid; gap: 4px; align-content: start; min-width: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); box-shadow: inset 3px 0 0 var(--kind); font-variant-numeric: tabular-nums; }
+.cal-day[data-kind='easy'] { --kind: var(--zone-easy); }
+.cal-day[data-kind='threshold'] { --kind: var(--zone-steady); }
+.cal-day[data-kind='interval'] { --kind: var(--zone-race); }
 .cal-day[data-kind='race'] { --kind: var(--accent); }
 .cal-day.out, .cal-day.empty { display: none; }
 .cal-day.now { outline: 2px solid var(--brand); outline-offset: -2px; }
@@ -358,25 +358,29 @@ ul.years a[aria-current='page'] { background: var(--surface); color: var(--text)
 .cal-status { margin-left: auto; font-size: 0.75rem; font-weight: 500; }
 .cal-day[data-status='done'] .cal-status { color: var(--text); }
 .cal-day[data-status='done'] .cal-status::before { content: '✓ '; }
-.cal-day[data-status='missed'] .cal-title { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--line); }
-.cal-plan summary { display: grid; gap: 1px; list-style: none; cursor: pointer; }
+.cal-day[data-status='missed'] .cal-kind { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.cal-day[data-status='unplanned'] .cal-kind, .cal-day[data-kind='rest'] .cal-kind { color: var(--text-muted); font-weight: 400; }
+.cal-plan summary { list-style: none; cursor: pointer; }
 .cal-plan summary::-webkit-details-marker { display: none; }
-.cal-kind { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-muted); }
-.cal-title { font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
-.cal-plan summary:hover .cal-title { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-.cal-steps { margin: 6px 0 0; padding-left: 16px; font-size: var(--step--1); line-height: 1.45; }
-.cal-orig { margin: 6px 0 0; font-size: 0.75rem; color: var(--text-muted); font-style: italic; overflow-wrap: anywhere; }
-.cal-run { font-size: var(--step--1); color: var(--text-muted); text-decoration: none; }
-.cal-run:hover { color: var(--text); text-decoration: underline; }
+.cal-kind { font-weight: 500; }
+.cal-pop { display: grid; gap: 6px; margin-top: 6px; }
+.cal-title { margin: 0; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.cal-steps { margin: 0; padding-left: 16px; font-size: var(--step--1); line-height: 1.45; }
+.cal-orig { margin: 0; font-size: 0.75rem; color: var(--text-muted); font-style: italic; overflow-wrap: anywhere; }
+.cal-run { font-size: var(--step--1); font-weight: 500; text-decoration: none; }
+.cal-run:hover { text-decoration: underline; }
 @media (min-width: 720px) {
   .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   .cal-dow li { padding: 0 6px 4px; font-size: 0.75rem; color: var(--text-muted); }
-  .cal-day, .cal-day.empty { display: grid; min-height: 104px; padding: 8px; }
+  .cal-day, .cal-day.empty { display: grid; min-height: 72px; padding: 8px; }
   .cal-day.out { display: grid; opacity: 0.4; }
   .cal-dn { display: none; }
   .cal-n { display: inline; font-weight: 500; color: var(--text); }
   .cal-day.out .cal-n { font-weight: 400; color: var(--text-muted); }
-  .cal-title { font-size: var(--step--1); }
+  .cal-day.out .cal-kind { color: var(--text-muted); }
+  /* From 720 px the details float over the grid as a card, opening on hover (the script in TrainingMonth.astro). */
+  .cal-pop { position: absolute; z-index: 5; top: calc(100% - 6px); left: 0; width: max(100%, 260px); box-sizing: border-box; margin: 0; padding: 12px 14px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); }
+  .cal-day:nth-child(7n) .cal-pop, .cal-day:nth-child(7n + 6) .cal-pop { left: auto; right: 0; }
 }
 
 /* /plan/ (2026-12-08): where he pastes the coach's plan. */

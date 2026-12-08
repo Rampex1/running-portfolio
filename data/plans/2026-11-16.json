@@ -52,7 +52,7 @@
     {
       "date": "2026-11-18",
       "weekday_fr": "Mercredi",
-      "kind": "workout",
+      "kind": "interval",
       "title_en": "2 × 600 m, 8 × 400 m, 3 × 200 m",
       "est_km": 9,
       "original": "2km WU + 2x600m en 1:48 (3:00/km) r:2:30-5 + 8x400m en 70 (2:55/km) r:1:15-5 + 3x200m en 33 r:45 + 2CD.",
@@ -156,7 +156,7 @@
     {
       "date": "2026-11-21",
       "weekday_fr": "Samedi",
-      "kind": "workout",
+      "kind": "threshold",
       "title_en": "6 × 1 km, 3:45 → 3:25/km, 5 × 1 min",
       "est_km": 11.6,
       "original": "2km WU + 6x1km (3:45–> 3:25) r:2:30-5 + 5x1min en 3:10/km r:1 +2Cd.",

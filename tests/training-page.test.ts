@@ -33,7 +33,7 @@ const PLANS = [
     start: '2025-03-03',
     days: [
       D('2025-03-03', 'Lundi'),
-      D('2025-03-04', 'Mardi', { kind: 'workout', title_en: '6 × 400 m', est_km: 7, original: '2km WU + 6x400m en 70 r:1:15 + 2CD.', steps: [S({ type: 'warmup', distance_m: 2000 }), S({ type: 'reps', count: 6, distance_m: 400, target_s: 70, rest_s: 75 }), S({ type: 'cooldown', distance_m: 2000 })] }),
+      D('2025-03-04', 'Mardi', { kind: 'interval', title_en: '6 × 400 m', est_km: 7, original: '2km WU + 6x400m en 70 r:1:15 + 2CD.', steps: [S({ type: 'warmup', distance_m: 2000 }), S({ type: 'reps', count: 6, distance_m: 400, target_s: 70, rest_s: 75 }), S({ type: 'cooldown', distance_m: 2000 })] }),
       D('2025-03-06', 'Jeudi', { kind: 'rest', title_en: 'Rest', est_km: null, original: 'Repos.', steps: [] }),
     ],
   },
@@ -79,12 +79,14 @@ test('a month page lays out Monday to Sunday: 7 cells a week, every day of the m
   assert.equal(dates.filter((d) => d.startsWith('2025-03')).length, 31);
 });
 
-test('a planned day with a run is done, shows its title and kind, and links the run', () => {
+test('a planned day with a run is done and shows only its label; the details give the title and link the run', () => {
   const li = day(page('training/2025-03'), '2025-03-03');
   assert.equal(attr(li, 'data-status'), 'done');
   assert.equal(attr(li, 'data-kind'), 'easy');
   assert.match(text(li), /Done/);
-  assert.match(text(li), /10 km easy/);
+  assert.equal(text(li.match(/<summary[\s\S]*?<\/summary>/)![0]), 'Easy run');
+  assert.match(text(li.match(/<div class="cal-pop"[\s\S]*<\/div>/)![0]), /10 km easy/);
+  assert.doesNotMatch(text(li), /5:00\/km|10\.0 km/, "the run's own distance and pace are not shown (user, 2026-12-08)");
   const href = attr(li.match(/<a class="cal-run"[^>]*>/)![0], 'href')!;
   assert.equal(href, `${BASE}runs/done-run/`);
   assert.ok(resolves(href), `${href} was not built`);
@@ -94,6 +96,7 @@ test("a past planned day with no run is missed, and its details give the steps a
   const li = day(page('training/2025-03'), '2025-03-04');
   assert.equal(attr(li, 'data-status'), 'missed');
   assert.match(text(li), /Missed/);
+  assert.equal(text(li.match(/<summary[\s\S]*?<\/summary>/)![0]), 'Interval');
   const details = li.match(/<details[\s\S]*?<\/details>/)![0];
   assert.match(text(details), /6 × 400 m in 1:10 · 1:15 rest/);
   assert.match(text(details), /2 km warm-up/);
@@ -104,8 +107,11 @@ test("a past planned day with no run is missed, and its details give the steps a
 test('a rest day is marked rest; a run on an unplanned day still shows', () => {
   const html = page('training/2025-03');
   assert.equal(attr(day(html, '2025-03-06'), 'data-status'), 'rest');
+  assert.equal(text(day(html, '2025-03-06').match(/<summary[\s\S]*?<\/summary>/)![0]), 'Rest');
   const extra = day(html, '2025-03-08');
   assert.equal(attr(extra, 'data-status'), 'unplanned');
+  assert.equal(attr(extra, 'data-kind'), 'easy'); // the kind it was run at (site.effort)
+  assert.equal(text(extra.match(/<summary[\s\S]*?<\/summary>/)![0]), 'Easy run');
   assert.ok(extra.includes(`href="${BASE}runs/extra-run/"`));
 });
 

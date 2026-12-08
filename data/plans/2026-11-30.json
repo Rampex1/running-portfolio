@@ -4,7 +4,7 @@
     {
       "date": "2026-12-01",
       "weekday_fr": "Mardi",
-      "kind": "workout",
+      "kind": "interval",
       "title_en": "6 × 400 m (72 → 68), 3 × 200 m",
       "est_km": 7,
       "original": "2km WU + 6x400m (72 à 68) r:1:30 + 3x200m en 33 r:45 + 2km CD.",
@@ -94,7 +94,7 @@
     {
       "date": "2026-12-04",
       "weekday_fr": "Vendredi",
-      "kind": "workout",
+      "kind": "interval",
       "title_en": "5 × 200 m at 2:55/km",
       "est_km": 5,
       "original": "2km WU + 5x200m ou 30 sec en 2:55/km r:1 + 2CD.",
