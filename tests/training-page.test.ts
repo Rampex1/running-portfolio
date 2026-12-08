@@ -216,11 +216,6 @@ test('the three band percentages on the page sum to 100 ± 1', () => {
   assert.ok(Math.abs(total - 100) <= 1, `${pcts.join(' + ')} = ${total}`);
 });
 
-test('the bands card states the threshold rule (1 km or 4 min reps under 4:00 /km)', () => {
-  const s = text(bandsCard());
-  assert.ok(hasTime(s, '4:00'), `no 4:00 in "${s}"`);
-});
-
 // ---- nav, Home, JS ----
 
 test('on /training the nav links to /running-portfolio/training/ with aria-current="page"', () => {

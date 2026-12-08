@@ -3,6 +3,7 @@
 import * as Plot from '@observablehq/plot';
 import { JSDOM } from 'jsdom';
 import type { Day } from '../lib/home.ts';
+import type { Effort } from '../lib/workouts.ts';
 import { splitKm, type Split } from '../lib/efforts.ts';
 import { isRunning, monthsBetween, zoneOf } from '../lib/training.ts';
 import { SOURCE, delta, time } from './format.ts';
@@ -16,20 +17,21 @@ const km1 = (km: number) => km.toLocaleString('en-US', { minimumFractionDigits: 
 
 // Opacity steps for a day's distance; a rest day still shows as a faint cell.
 // Every running step is at least 3:1 against the card in both themes (WCAG 1.4.11); a rest day is only a faint slot.
+// The calendar is shaded by how hard each day was (its hardest run), not by distance.
 export const LEVELS = [
-  { min: 0, opacity: 0.07 },
-  { min: 0.01, opacity: 0.5 },
-  { min: 6, opacity: 0.65 },
-  { min: 10, opacity: 0.82 },
-  { min: 16, opacity: 1 },
-];
+  { key: 'rest', label: 'Rest', opacity: 0.07 },
+  { key: 'easy', label: 'Easy', opacity: 0.32 },
+  { key: 'threshold', label: 'Threshold', opacity: 0.58 },
+  { key: 'interval', label: 'Interval', opacity: 0.8 },
+  { key: 'race', label: 'Race', opacity: 1 },
+] as const;
 const dayKm = (km: number) => (km >= 0.05 ? `${km1(km)} km` : km > 0 ? '<0.1 km' : 'rest');
-const opacityOf = (km: number) => LEVELS.filter((l) => km >= l.min).at(-1)!.opacity;
 
 const CELL = 16; // 53 weeks fill the desktop card (896 px); narrower screens scroll
 
-export function heatmap(cal: { weeks: Day[][]; months: { col: number; label: string }[] }): string {
-  const cells = cal.weeks.flatMap((col, c) => col.flatMap((d, r) => (d ? [{ c, r, ...d }] : [])));
+export function heatmap(cal: { weeks: Day[][]; months: { col: number; label: string }[] }, effort: Record<string, Effort>): string {
+  const level = (date: string) => LEVELS.find((l) => l.key === (effort[date] ?? 'rest'))!;
+  const cells = cal.weeks.flatMap((col, c) => col.flatMap((d, r) => (d ? [{ c, r, ...d, level: level(d.date) }] : [])));
   const months = new Map(cal.months.map((m) => [m.col, m.label]));
   return Plot.plot({
     document,
@@ -47,10 +49,10 @@ export function heatmap(cal: { weeks: Day[][]; months: { col: number; label: str
         x: 'c',
         y: 'r',
         fill: 'currentColor',
-        fillOpacity: (d: { km: number }) => opacityOf(d.km),
+        fillOpacity: (d: { level: { opacity: number } }) => d.level.opacity,
         inset: 1,
         rx: 2,
-        title: (d: { date: string; km: number }) => `${dateLabel(d.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '')} · ${dayKm(d.km)}`,
+        title: (d: { date: string; km: number; level: { key: string; label: string } }) => `${dateLabel(d.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '')} · ${d.level.key === 'rest' ? 'rest' : `${d.level.label.toLowerCase()} · ${dayKm(d.km)}`}`,
       }),
     ],
   }).outerHTML;

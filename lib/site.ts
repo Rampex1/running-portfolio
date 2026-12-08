@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { currentPRs, equivalence, isRace, prProgression, streak, todayIn, totals, yearsWithRuns } from './derive.ts';
 import { editedRuns, parseOverrides, visibleRuns } from './overrides.ts';
 import type { RunRecord } from './run.ts';
-import { kindTime, predict, type Model, type Workout } from './workouts.ts';
+import { dayEffort, kindTime, predict, type Model, type Workout } from './workouts.ts';
 
 export type Site = ReturnType<typeof loadSite>;
 
@@ -46,5 +46,6 @@ export function loadSite(root: string, opts: { tz: string; now?: Date }) {
     upcoming,
     workouts,
     kinds: kindTime(runs, workouts, since, (id) => raceIds.has(id)), // running time per kind, last 12 months, races left out
+    effort: dayEffort(runs, (id) => (raceIds.has(id) ? 'race' : workouts[id] ?? 'easy')), // hardest run of each day
   };
 }

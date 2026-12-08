@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { classify, features, kindTime, predict, segments, train, type Kind, type Model } from '../lib/workouts.ts';
+import { classify, dayEffort, features, kindTime, predict, segments, train, type Kind, type Model } from '../lib/workouts.ts';
 
 test('long reps under 4:00 /km are threshold', () => {
   assert.equal(classify('3x 10min @3:35 r: 2min'), 'threshold');
@@ -85,4 +85,14 @@ test('the committed model has one weight per feature and one row per kind', () =
   assert.equal(m.sd.length, f);
   assert.equal(m.W.length, 3);
   for (const w of m.W) assert.equal(w.length, f + 1);
+});
+
+test('dayEffort keeps the hardest run of each day: race > interval > threshold > easy', () => {
+  const runs = [
+    { id: 'a', start: '2026-05-01T07:00:00-04:00' }, { id: 'b', start: '2026-05-01T18:00:00-04:00' },
+    { id: 'c', start: '2026-05-02T07:00:00-04:00' }, { id: 'd', start: '2026-05-02T18:00:00-04:00' },
+    { id: 'e', start: '2026-05-03T07:00:00-04:00' },
+  ];
+  const kind = { a: 'interval', b: 'easy', c: 'threshold', d: 'race', e: 'easy' } as const;
+  assert.deepEqual(dayEffort(runs, (id) => kind[id as keyof typeof kind]), { '2026-05-01': 'interval', '2026-05-02': 'race', '2026-05-03': 'easy' });
 });

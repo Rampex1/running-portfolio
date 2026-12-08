@@ -139,3 +139,16 @@ export function train(X: number[][], y: Kind[], { l2 = 1e-3, iters = 3000, rate 
   }
   return { mu, sd, W };
 }
+
+// How hard each day was, for Home's calendar: the hardest run that day (a race beats an interval session beats a threshold
+// session beats an easy run). Days with no run are absent.
+export const EFFORTS = ['easy', 'threshold', 'interval', 'race'] as const;
+export type Effort = (typeof EFFORTS)[number];
+export function dayEffort(runs: { id: string; start: string }[], kind: (id: string) => Effort): Record<string, Effort> {
+  const out: Record<string, Effort> = {};
+  for (const r of runs) {
+    const d = r.start.slice(0, 10), k = kind(r.id), was = out[d];
+    if (!was || EFFORTS.indexOf(k) > EFFORTS.indexOf(was)) out[d] = k;
+  }
+  return out;
+}

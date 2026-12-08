@@ -154,18 +154,17 @@ const share = (k: keyof typeof site.kinds) => (kindTotal ? (100 * site.kinds[k])
               </div>
             ))}
           </div>
-          <p class="note">Share of running time; a run is a workout from his own notes on it, and races are left out. <a href={`${BASE}training/`}>More on training →</a></p>
         </section>
       )}
   </div>
 
   <section class="card" aria-labelledby="calendar">
     <h2 id="calendar">Every run, last 12 months <span class="label">{Math.round(yearKm).toLocaleString('en-US')} km</span></h2>
-    <div class="scroll" tabindex="0" aria-label="Daily distance chart, scrollable">
-      <figure class="chart heatmap" aria-label="Daily distance, last 12 months"><Fragment set:html={heatmap(cal)} /></figure>
+    <div class="scroll" tabindex="0" aria-label="Daily effort chart, scrollable">
+      <figure class="chart heatmap" aria-label="How hard each day was, last 12 months"><Fragment set:html={heatmap(cal, site.effort)} /></figure>
     </div>
     <p class="legend label" aria-hidden="true">
-      Rest day {LEVELS.map((l) => <span class="swatch" style={`opacity:${l.opacity}`}></span>)} Long run
+      {LEVELS.map((l) => <span class="key"><span class="swatch" style={`opacity:${l.opacity}`}></span>{l.label}</span>)}
     </p>
   </section>
 
