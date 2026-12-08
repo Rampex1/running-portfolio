@@ -1,6 +1,6 @@
 ---
 // Home (R3), ledger: the overview card (km this year with its curve against last year, runs, hours, the next race),
-// personal bests, the last run, time in each pace zone, the 12-month calendar, weekly distance and recent runs, in plain
+// personal bests, the last run, time in each pace zone, the 12-month calendar, weekly distance, in plain
 // words for non-runners.
 import Base from '../layouts/Base.astro';
 import { daysUntil, relative } from '../scripts/clock.ts';
@@ -173,18 +173,5 @@ const share = (k: keyof typeof site.kinds) => (kindTotal ? (100 * site.kinds[k])
     <div class="scroll" tabindex="0" aria-label="Weekly distance chart, scrollable">
       <figure class="chart weekly" aria-label="Kilometres per week, last 52 weeks, with the 4-week average"><Fragment set:html={weeklyBars(weeks)} /></figure>
     </div>
-    <p class="note">Bars are weeks; the line is the average of the last four. <a href={`${BASE}training/`}>Monthly and yearly totals →</a></p>
-  </section>
-
-  <section class="card" aria-labelledby="recent">
-    <h2 id="recent">Recent runs</h2>
-    <table class="ledger">
-      <thead><tr><th scope="col">Date</th><th scope="col" class="what">Run</th><th scope="col">km</th><th scope="col" class="t">Time</th><th scope="col">Pace /km</th></tr></thead>
-      <tbody>
-        {site.runs.slice(0, 10).map((r) => (
-          <tr><td><a href={`${BASE}runs/${r.id}/`}>{day(r.start)}</a></td><td class="what">{r.name ?? 'Run'}</td><td>{km(r.distance_m, 2)}</td><td class="t">{time(r.moving_s)}</td><td>{pace(r.moving_s, r.distance_m)}</td></tr>
-        ))}
-      </tbody>
-    </table>
   </section>
 </Base>
