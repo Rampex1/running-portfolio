@@ -168,8 +168,9 @@ test('on Home the nav marks the Home tab with aria-current="page"', () => {
   assert.equal(a?.['aria-current'], 'page');
 });
 
-test('the Archivo font is self-hosted under the base path', () => {
+// Ledger redesign (2026-12-08, approved by the user): the face is Inter, was Archivo.
+test('the Inter font is self-hosted under the base path', () => {
   const css = files().filter((f) => f.endsWith('.css')).map((f) => readFileSync(path.join(out, f), 'utf8')).join('\n') + html;
-  assert.match(css, /@font-face\s*{[^}]*font-family:\s*["']?Archivo/i);
-  assert.ok(files().some((f) => /archivo.*\.woff2$/i.test(f)), 'no Archivo woff2 in the build');
+  assert.match(css, /@font-face\s*{[^}]*font-family:\s*["']?Inter/i);
+  assert.ok(files().some((f) => /inter.*\.woff2$/i.test(f)), 'no Inter woff2 in the build');
 });

@@ -102,3 +102,17 @@ export function routeShape(route: string[] | null, w: number, h: number, pad = 8
   const oy = (h - (y1 - y0) * s) / 2;
   return pathOf(segs.map((seg) => simplify(seg.map(([lat, lon]) => [ox + (lon * k - x0) * s, oy + (-lat - y0) * s]), tol)));
 }
+
+// Cumulative km by day of year: this year up to today, and the whole year before (Home's overview curve). Day n of one
+// year lines up with day n of the other, so a leap day shifts the comparison by one day at most.
+export function yearToDate(byDay: Totals, today: string) {
+  const year = +today.slice(0, 4);
+  const running = (y: number, until: number) => {
+    const out: number[] = [];
+    for (let t = utc(`${y}-01-01`), sum = 0; t <= until; t += DAY) out.push((sum += km(byDay, iso(t))));
+    return out;
+  };
+  const now = running(year, utc(today));
+  const prev = running(year - 1, utc(`${year - 1}-12-31`));
+  return { year: String(year), now, prev, ytd: now.at(-1) ?? 0, prevYtd: prev[now.length - 1] ?? prev.at(-1) ?? 0 };
+}

@@ -255,3 +255,31 @@ export function paceTrend(points: TrendPoint[]): string {
     ],
   }).outerHTML;
 }
+
+// Home's overview curve: cumulative km this year (a line over a soft wash) against last year's (dashed), on a 365 × 100
+// box that stretches to its card (preserveAspectRatio none, strokes that don't scale). Month labels are HTML, outside it.
+// Weekly transparent columns carry the titles, so hover and tap read both years at that week.
+export function ytdCurve(y: { year: string; now: number[]; prev: number[] }): string {
+  const W = 365;
+  const H = 100;
+  const top = Math.max(y.now.at(-1) ?? 0, y.prev.at(-1) ?? 0, 1) * 1.08;
+  const pt = (v: number, i: number) => `${i} ${(H - (v / top) * H).toFixed(2)}`;
+  const line = (vs: number[]) => (vs.length ? `M${vs.map(pt).join('L')}` : '');
+  const prevYear = String(+y.year - 1);
+  const dayOf = (i: number, yr: string) => dateLabel(new Date(Date.UTC(+yr, 0, 1 + i)).toISOString().slice(0, 10), { day: 'numeric', month: 'short' });
+  const kmOf = (v: number | undefined) => `${Math.round(v ?? 0).toLocaleString('en-US')} km`;
+  const hits: string[] = [];
+  for (let i = 0; i < W; i += 7) {
+    const j = Math.min(i + 6, W - 1, y.now.length > i ? y.now.length - 1 : W - 1);
+    const t = y.now.length > i ? `To ${dayOf(j, y.year)} · ${y.year}: ${kmOf(y.now[j])} · ${prevYear}: ${kmOf(y.prev[j])}` : `To ${dayOf(j, prevYear)} ${prevYear}: ${kmOf(y.prev[j])}`;
+    hits.push(`<rect x="${i}" y="0" width="7" height="${H}" fill="currentColor" fill-opacity="0"><title>${t}</title></rect>`);
+  }
+  const now = line(y.now);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="false" role="img" aria-label="Kilometres so far this year against last year">
+<defs><linearGradient id="ytd-wash" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0.18"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+<path class="grid" d="M0 25H${W}M0 50H${W}M0 75H${W}"/>
+<path class="prev" d="${line(y.prev)}"/>
+${now && `<path class="wash" d="${now}L${y.now.length - 1} ${H}L0 ${H}Z" fill="url(#ytd-wash)"/><path class="now" pathLength="1" d="${now}"/>`}
+${hits.join('')}
+</svg>`;
+}

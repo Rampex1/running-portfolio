@@ -1,71 +1,75 @@
-/* Race Bib tokens. Light follows :root; dark overrides under prefers-color-scheme. The bib itself is Tyvek white in both
-   schemes, like the real thing. tests/tokens.test.ts checks AA contrast for text, brand band, bib and zone tokens. */
+/* Ledger tokens (2026-12-08): a fintech-grade dashboard. Light follows :root; dark overrides under prefers-color-scheme.
+   tests/tokens.test.ts checks AA contrast for text, the accent, the brand fill and the zone colours. */
 @font-face {
-  font-family: 'Archivo';
+  font-family: 'Inter';
   font-style: normal;
   font-weight: 100 900;
-  font-stretch: 62% 125%;
   font-display: swap;
-  src: url('/running-portfolio/fonts/archivo/archivo-latin-wdth-wght.woff2') format('woff2');
+  src: url('/running-portfolio/fonts/inter/inter-latin-opsz-wght.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
   color-scheme: light;
-  --bg: #e4e5e8; /* asphalt in daylight */
-  --surface: #f7f7f5;
-  --surface-2: #e2e3e6; /* empty bars */
-  --text: #0b0b0c;
-  --text-muted: #4f5259;
-  --line: #d3d5d9;
-  --accent: #1f4ef0; /* links, focus, fitness charts */
-  --brand: #1f4ef0; /* the bib's top band */
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --surface-2: #f0f3f8; /* inset wells, bar tracks */
+  --line: #e4e9f0;
+  --text: #0e1726; /* slate navy */
+  --text-muted: #5a6478;
+  --accent: #5046e4; /* indigo: links, the active tab, distance charts */
+  --brand: #5046e4;
   --on-brand: #ffffff;
-  --on-brand-muted: #dbe5ff;
-  --bib: #fbfbf9; /* Tyvek */
-  --bib-ink: #0b0b0c;
-  --bib-muted: #55575d;
-  --ink: #0b0b0c; /* the tab bar */
-  --on-ink: #fbfbf9;
-  --on-ink-muted: #a3a6ad;
-  --chart-ink: #1f4ef0; /* distance marks: heatmap, weekly and monthly bars */
-  --zone-easy: #138a5e;
-  --zone-steady: #b06e0a;
-  --zone-race: #c8243f;
-  --record: #c8243f; /* a new record's band, white text, the same in both schemes */
-  --shadow: 0 1px 0 rgb(11 11 12 / 0.06), 0 2px 6px rgb(11 11 12 / 0.05);
-  --shadow-bib: 0 1px 1px rgb(11 11 12 / 0.12), 0 12px 28px -10px rgb(11 11 12 / 0.3);
-  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-num: 'Archivo', 'Arial Narrow', var(--font);
+  --on-brand-muted: #e3e2ff;
+  --positive: #0b7a55; /* gains against last year */
+  --chart-ink: #5046e4;
+  --zone-easy: #0d9488;
+  --zone-steady: #b26a00;
+  --zone-race: #e11d48;
+  --record: #5046e4; /* a current record's badge, white text */
+  /* Aliases kept for pages not yet moved to the ledger (tests/tokens.test.ts checks them). */
+  --bib: var(--surface);
+  --bib-ink: var(--text);
+  --bib-muted: var(--text-muted);
+  --ink: #0e1726;
+  --on-ink: #ffffff;
+  --on-ink-muted: #b8c1cf;
+  --shadow: 0 1px 1px rgb(14 23 38 / 0.04), 0 2px 8px -2px rgb(14 23 38 / 0.07);
+  --shadow-lg: 0 1px 2px rgb(14 23 38 / 0.05), 0 16px 40px -16px rgb(14 23 38 / 0.2);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-num: var(--font);
   --step--1: 0.8125rem; /* labels */
   --step-0: 0.9375rem; /* body */
-  --step-1: 1.125rem; /* card values */
-  --step-2: 1.75rem;
-  --step-3: 2.75rem;
-  --radius: 6px; /* the bibs' die-cut corners */
-  --radius-sheet: 2px; /* panels: square-cut sheets */
+  --step-1: 1.125rem;
+  --step-2: 1.5rem;
+  --step-3: 2.5rem;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-sheet: var(--radius);
   --gap: 12px;
   --pad: 16px;
-  --tabbar: 66px;
+  --tabbar: 64px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #121316; /* asphalt at night */
-    --surface: #1c1d21;
-    --surface-2: #2b2d32;
-    --text: #f2f2f0;
-    --text-muted: #a3a6ad;
-    --line: #2e3035;
-    --accent: #8ca6ff;
-    --brand: #1f4ef0;
-    --ink: #000000;
-    --chart-ink: #7f9dff;
-    --zone-easy: #34c38f;
-    --zone-steady: #f5b83d;
-    --zone-race: #f0554a;
-    --shadow: 0 1px 0 rgb(0 0 0 / 0.4);
-    --shadow-bib: 0 1px 1px rgb(0 0 0 / 0.5), 0 14px 30px -10px rgb(0 0 0 / 0.7);
+    --bg: #0b1120;
+    --surface: #121a2b;
+    --surface-2: #1a2337;
+    --line: #243049;
+    --text: #e7ecf4;
+    --text-muted: #9aa6ba;
+    --accent: #a5a9ff;
+    --brand: #5046e4;
+    --positive: #4fd1a1;
+    --chart-ink: #8f96ff;
+    --zone-easy: #2dd4bf;
+    --zone-steady: #f0b44c;
+    --zone-race: #f43f5e;
+    --record: #5046e4;
+    --ink: #070c18;
+    --shadow: 0 1px 1px rgb(0 0 0 / 0.3), 0 2px 8px -2px rgb(0 0 0 / 0.35);
+    --shadow-lg: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.6);
   }
 }

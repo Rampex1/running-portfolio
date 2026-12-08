@@ -43,7 +43,7 @@ A personal running site that updates itself from a COROS watch, with no manual i
 
 ## Brand Commitments
 - **Name:** the header shows "David Zhou".
-- **Visual standard (redesign, 2026-12-08, replacing Night Track):** the craft level of athlete apps such as Smashrun and intervals.icu, in the site's own world, Race Bib: headline numbers printed on Tyvek-white race bibs with a blue top band and pin holes, condensed black bib numerals, an asphalt ground, light and dark following the OS. Colour always means something: green easy, amber steady, red race pace, and red marks a new record. None of any app's branding is used (no Strava orange, no logos).
+- **Visual standard (third redesign, 2026-12-08, replacing Race Bib):** the craft level of Stripe and Mercury dashboards, as the user asked ("an actual professional UI similar to billion dollar businesses like stripe, vercel, mercury, linear"; then "Stripe / Mercury"). A ledger: cool off-white ground, white cards with a hairline and a soft shadow, slate-navy ink, one indigo accent (links, the active tab, distance charts, records), Inter self-hosted with tabular figures, light and dark following the OS. Zone colours mean pace only: teal easy, amber steady, rose race pace. No themed costume (bibs, tracks) and none of any company's branding.
 - **Voice:** plain language for non-runners. Say "half marathon", "fastest stretch of a longer run", "personal record"; when a runner's term is needed (PR, pace /km), explain it once in a short sentence. Third person in page copy. Records and milestones may be celebrated ("New record"), always with the true number beside the words (loosened 2026-12-08).
 
 ## Evidence on Hand

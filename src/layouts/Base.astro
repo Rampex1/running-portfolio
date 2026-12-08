@@ -6,7 +6,7 @@ import { relative } from '../scripts/clock.ts';
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 // Built pages only (D19): each milestone adds its tab here, five at most (the phone tab bar).
-// Icons are drawn on a 24 px grid in one 1.75 px stroke.
+// Icons are drawn on a 24 px grid in one 1.75 px stroke; they show in the phone tab bar only.
 const NAV = [
   { href: BASE, label: 'Home', icon: 'M4 11 12 4.5l8 6.5v8.5a1 1 0 0 1-1 1h-4.25v-6h-5.5v6H5a1 1 0 0 1-1-1z' },
   { href: `${BASE}prs/`, label: 'Records', icon: 'M12 21a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 14v-3.5M9.5 3h5M18.25 7.25 19.75 5.75' },
@@ -27,16 +27,16 @@ const isCurrent = (href: string) => href === current || (href !== BASE && curren
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
-    <link rel="preload" href={`${BASE}fonts/archivo/archivo-latin-wdth-wght.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${BASE}fonts/inter/inter-latin-opsz-wght.woff2`} as="font" type="font/woff2" crossorigin />
     <!-- theme-color mirrors the page ground (--bg); meta tags cannot read CSS tokens -->
-    <meta name="theme-color" content="#e4e5e8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
   </head>
   <body>
     <header class="site-header">
       <div class="wrap">
         <div class="site-id">
-          <a class="site-name" href={BASE}>David Zhou</a>
+          <a class="site-name" href={BASE}><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" /><path d="M8 21.5 13.5 14l4 4L24 10" /></svg>David Zhou</a>
           {lastTs && <span class="updated">Last run <span data-ts={lastTs}>{relative(lastTs, new Date(), TZ)}</span></span>}
         </div>
         <nav class="site-nav" aria-label="Main">
