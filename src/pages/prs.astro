@@ -1,118 +1,79 @@
 ---
-// PRs (R4): current PR per distance, its progression, each step's improvement and the Riegel equivalence panel.
-// Race results only (his choice, 2026-12-08): GPS stretches inside longer runs are not records, so there is no mode toggle.
+// Records (R4): one card per record with a photo of its race's setting, then the predicted times (Riegel equivalence).
+// Race results only (his choice, 2026-12-08). Photos: public/images/records/, credits and licences in CREDITS.txt there.
 import Base from '../layouts/Base.astro';
-import Bib from '../components/Bib.astro';
 import { relative } from '../scripts/clock.ts';
 import { BASE, TZ, site } from '../site.ts';
-import { progression } from '../charts.ts';
 import { DISTANCES as ALL, SHOWN, shown, type DistanceKey } from '../../lib/distances.ts';
-import { equivalence, type Step } from '../../lib/derive.ts';
+import { equivalence } from '../../lib/derive.ts';
 import { LABEL, SOURCE, day, delta, pace, pct, time } from '../format.ts';
 
-// Only the distances he wants shown (lib/distances.ts SHOWN); the rest are still derived, just not listed.
+// Only the distances he wants shown (lib/distances.ts SHOWN).
 const DISTANCES = ALL.filter((d) => SHOWN.includes(d.key));
-
-const MODES = [{ key: 'races', label: 'Races' }] as const;
+const PHOTOS: Partial<Record<DistanceKey, { file: string; alt: string; credit: string }>> = {
+  '1500m': { file: '1500m.webp', alt: 'A row of treadmills in a gym', credit: 'GhoziSeptiandri, CC BY-SA 4.0' },
+  '5k': { file: '5k.webp', alt: 'Runners at the start arch of the Montreal marathon', credit: 'Jeangagnon, CC BY-SA 3.0' },
+  '10k': { file: '10k.webp', alt: 'The Circuit Gilles-Villeneuve beside the Olympic Basin, Parc Jean-Drapeau', credit: 'abdallahh, CC BY 2.0' },
+  HM: { file: 'hm.webp', alt: 'The Montreal skyline at sunset from Parc Jean-Drapeau', credit: 'Andre Carrotflower, CC BY-SA 4.0' },
+};
 
 const now = new Date();
-const names = new Map(site.runs.map((r) => [r.id, r.name ?? 'Run']));
-// The x axis starts at the earliest of the first run and any (older) official result, so no step falls off the chart.
-const from = [site.runs.at(-1)?.start.slice(0, 10) ?? site.today, ...Object.values(site.progression.all).map((st) => st![0]!.date)].sort()[0]!;
-const eventOf = (key: DistanceKey, s: Step) => site.overrides.prs?.find((p) => p.distance === key && p.date === s.date && p.time_s === s.time_s)?.event;
-// What a step was: the race or run it came from, or the official result's event.
-const what = (key: DistanceKey, s: Step) =>
-  s.run_id ? names.get(s.run_id) ?? 'Run' : eventOf(key, s) ?? 'Official result';
-
-// The lanes: the two headline race records and how many records fell this year.
-const year = site.today.slice(0, 4);
-const thisYear = Object.values(shown(site.progression.races)).reduce((n, st) => n + st!.slice(1).filter((x) => x.date.startsWith(year)).length, 0); // a first record breaks none
-const lanes = [
-  site.prs.races.HM && { num: time(site.prs.races.HM.time_s), label: 'half marathon (21.1 km)', sub: day(site.prs.races.HM.date) },
-  site.prs.races['5k'] && { num: time(site.prs.races['5k'].time_s), label: '5 km', sub: day(site.prs.races['5k'].date) },
-  { num: String(thisYear), label: `records broken in ${year}` },
-].filter((l) => !!l) as { num: string; label: string; sub?: string }[];
+const prs = site.prs.races;
+const eq = equivalence(shown(prs));
+const eventOf = (key: DistanceKey, date: string, t: number) => site.overrides.prs?.find((p) => p.distance === key && p.date === date && p.time_s === t)?.event;
+const raceRun = (date: string) => site.races.find((r) => r.start.slice(0, 10) === date);
+// The race's name: an official result's event, else the race run's name without a time tacked on ("Beneva 5km - 16:34").
+const runName = (id: string | null | undefined) => site.runs.find((r) => r.id === id)?.name?.replace(/\s*-\s*\d+(:\d\d)+\s*$/, '') ?? null;
 ---
-<Base title="Records · David Zhou" description="David Zhou's personal records: his fastest time at each distance, how each record fell over time, and which distance is his strongest.">
+<Base title="Records · David Zhou" description="David Zhou's personal records: his fastest race at 1500 m, 5K, 10K and the half marathon, and what each record predicts for the others.">
   <div class="page-head">
     <h1 class="page-title">Personal records</h1>
-    <p class="intro">A personal record (PR) is the fastest he has ever raced a distance: the official result where there is one, otherwise his watch's time for the race.</p>
+    <p class="intro">His fastest race at each distance: the official result where there is one, otherwise his watch's time.</p>
   </div>
-  <Bib label="Best races" lanes={lanes} />
 
-  {MODES.map((m) => {
-    const prs = site.prs[m.key];
-    const prog = site.progression[m.key];
-    const eq = equivalence(shown(prs));
-    const withSteps = DISTANCES.filter((d) => prog[d.key]?.length);
-    return (
-      <div data-mode={m.key} class="mode">
-        <section class="card" aria-label="Current PRs">
-          <h2>Fastest times <span class="label">races and official results</span></h2>
-          <table class="pr-table">
-              <thead><tr><th scope="col">Distance</th><th scope="col">Time</th><th scope="col" class="pace">Pace</th><th scope="col">Date</th></tr></thead>
-              <tbody>
-                {DISTANCES.map((d) => {
-                  const pr = prs[d.key];
-                  return pr ? (
-                    <tr data-distance={d.key}>
-                      <th scope="row">{LABEL[d.key]}</th>
-                      <td><span class="pr-time">{time(pr.time_s)}</span><span class="badge">{SOURCE[pr.source]}</span>{pr.source === 'official' && eventOf(d.key, pr) && <span class="event label">{eventOf(d.key, pr)}</span>}</td>
-                      <td class="pace">{pace(pr.time_s, d.m)}<span class="unit">/km</span></td>
-                      <td>{pr.run_id ? <a href={`${BASE}runs/${pr.run_id}/`}>{day(pr.date)}</a> : day(pr.date)}<span class="since label"><span data-ts={`${pr.date}T12:00:00Z`}>{relative(`${pr.date}T12:00:00Z`, now, TZ)}</span>{pr.delta_s !== null && <> · <span class="improved">{time(Math.abs(pr.delta_s))} faster</span></>}</span></td>
-                    </tr>
-                  ) : (
-                    <tr data-distance={d.key}><th scope="row">{LABEL[d.key]}</th><td class="muted">—</td><td class="pace"></td><td></td></tr>
-                  );
-                })}
-              </tbody>
-          </table>
-        </section>
+  <div data-mode="races" class="mode">
+    <div class="record-cards">
+      {DISTANCES.map((d, i) => {
+        const pr = prs[d.key];
+        const photo = PHOTOS[d.key];
+        if (!pr) return <article class="card record" data-distance={d.key}><div class="record-body"><h2 class="record-distance">{LABEL[d.key]}</h2><p class="pr-time muted">—</p></div></article>;
+        const event = pr.source === 'official' ? eventOf(d.key, pr.date, pr.time_s) : undefined;
+        const runId = pr.run_id ?? raceRun(pr.date)?.id;
+        const name = event ?? runName(pr.run_id);
+        return (
+          <article class="card record" data-distance={d.key}>
+            {photo && <img class="record-photo" src={`${BASE}images/records/${photo.file}`} alt={photo.alt} width="1200" height="675" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />}
+            <div class="record-body">
+              <h2 class="record-distance">{LABEL[d.key]}</h2>
+              <p class="record-time"><span class="pr-time">{time(pr.time_s)}</span><span class="badge">{SOURCE[pr.source]}</span></p>
+              <p class="record-pace">{pace(pr.time_s, d.m)}<span class="unit">/km</span></p>
+              {name && <p class:list={['record-race', { event: !!event }]}>{name}</p>}
+              <p class="record-when label">{runId ? <a href={`${BASE}runs/${runId}/`}>{day(pr.date)}</a> : day(pr.date)} · <span data-ts={`${pr.date}T12:00:00Z`}>{relative(`${pr.date}T12:00:00Z`, now, TZ)}</span>{pr.delta_s !== null && <> · <span class="improved">{time(Math.abs(pr.delta_s))} faster</span></>}</p>
+              {photo && <p class="credit">Photo: {photo.credit}, Wikimedia Commons</p>}
+            </div>
+          </article>
+        );
+      })}
+    </div>
 
-        <div class="progressions">
-          {withSteps.map((d) => {
-            const steps = prog[d.key]!;
+    <section class="card" aria-label="Predicted times">
+      <h2>Predicted times <span class="label">from his other records</span></h2>
+      <table class="equivalence">
+        <thead><tr><th scope="col">Distance</th><th scope="col">Record</th><th scope="col">Predicted</th><th scope="col">Gap</th></tr></thead>
+        <tbody>
+          {DISTANCES.filter((d) => eq.byDistance[d.key]).map((d) => {
+            const e = eq.byDistance[d.key]!;
             return (
-              <section class="card" aria-labelledby={`p-${m.key}-${d.key}`}>
-                <h2 id={`p-${m.key}-${d.key}`}>{LABEL[d.key]} <span class="label">{time(steps[0]!.time_s)} → {time(steps.at(-1)!.time_s)} · {steps.length} {steps.length === 1 ? 'record' : 'records'}</span></h2>
-                <figure class="chart progression" data-distance={d.key} aria-label={`${LABEL[d.key]} PR progression`}><Fragment set:html={progression(steps, { from, today: site.today })} /></figure>
-                <details class="steps" data-distance={d.key}>
-                  <summary>Every record, in order</summary>
-                  <table>
-                    <thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Change</th><th scope="col">From</th></tr></thead>
-                    <tbody>
-                      {steps.map((s) => (
-                        <tr><td>{day(s.date)}</td><td>{time(s.time_s)}</td><td class="delta">{delta(s.delta_s) || 'first'}</td><td class="from">{s.run_id ? <a href={`${BASE}runs/${s.run_id}/`}>{what(d.key, s)}</a> : what(d.key, s)}</td></tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </details>
-              </section>
+              <tr data-distance={d.key}>
+                <th scope="row">{LABEL[d.key]}{eq.strongest === d.key && <span class="tag">Strongest</span>}{eq.weakest === d.key && <span class="tag">Weakest</span>}</th>
+                <td>{time(e.actual_s)}</td>
+                <td class="predicted">{e.predicted_s === null ? '—' : time(e.predicted_s)}</td>
+                <td class="gap">{e.gap_s === null ? '—' : <>{delta(-e.gap_s)}<span class="gap-pct">{pct(-e.gap_pct!)}</span></>}</td>
+              </tr>
             );
           })}
-        </div>
-
-        <section class="card" aria-label="Race equivalence">
-          <h2>Which distance is strongest? <span class="label">compared with his other records</span></h2>
-          <table class="equivalence">
-              <thead><tr><th scope="col">Distance</th><th scope="col">Actual</th><th scope="col">Predicted</th><th scope="col">Gap</th></tr></thead>
-              <tbody>
-                {DISTANCES.filter((d) => eq.byDistance[d.key]).map((d) => {
-                  const e = eq.byDistance[d.key]!;
-                  return (
-                    <tr data-distance={d.key}>
-                      <th scope="row">{LABEL[d.key]}{eq.strongest === d.key && <span class="tag">Strongest</span>}{eq.weakest === d.key && <span class="tag">Weakest</span>}</th>
-                      <td>{time(e.actual_s)}</td>
-                      <td class="predicted">{e.predicted_s === null ? '—' : time(e.predicted_s)}</td>
-                      <td class="gap">{e.gap_s === null ? '—' : <>{delta(-e.gap_s)}<span class="gap-pct">{pct(-e.gap_pct!)}</span></>}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-          </table>
-          <p class="note">“Predicted” is what his other records suggest he could run at each distance (the Riegel formula, middle value). A minus gap means he ran faster than predicted: a strength.</p>
-        </section>
-      </div>
-    );
-  })}
+        </tbody>
+      </table>
+    </section>
+  </div>
 </Base>

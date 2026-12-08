@@ -1,6 +1,7 @@
-// M9 /prs page: build the real site once into a temp dir and check the /prs markup contract (mode toggle, PR tables,
-// progression charts, step lists, equivalence) for both modes against loadSite's numbers, plus the nav link and the
-// Home page losing its "All records" stopgap. The build runs with TZ_HOME unset, so both sides use America/Toronto.
+// M9 /prs page: build the real site once into a temp dir and check the /prs markup contract (one card per record,
+// the predicted-times table) against loadSite's numbers, plus the nav link and the Home page losing its "All records"
+// stopgap. Rewritten at the user's request (2026-12-08): record cards with photos replace the PR table, and the
+// progression charts and step lists are gone. The build runs with TZ_HOME unset, so both sides use America/Toronto.
 import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -74,9 +75,7 @@ function blocks(s: string, tag: string, attrs: RegExp): string[] {
 const block = (s: string, tag: string, attrs: RegExp) => blocks(s, tag, attrs)[0];
 const classes = (...names: string[]) => new RegExp(`\\bclass="${names.map((n) => `(?=[^"]*\\b${n}\\b)`).join('')}[^"]*"`);
 const dist = (k: string) => new RegExp(`\\bdata-distance="${esc(k)}"`);
-const titles = (s: string) => [...s.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)].map((m) => m[1]!);
 const element = (s: string, name: string) => s.match(new RegExp(`<${name}[\\s>][\\s\\S]*?</${name}>`, 'i'))?.[0];
-const stepKeys = (mode: (typeof MODES)[number]) => DISTANCES.map((d) => d.key).filter((k) => (site.progression[mode][k]?.length ?? 0) > 0);
 
 const modeBlock = (mode: string) => {
   const b = blocks(prs, 'div', new RegExp(`\\bdata-mode="${mode}"`));
@@ -84,13 +83,13 @@ const modeBlock = (mode: string) => {
   return b[0]!;
 };
 const prTable = (mode: string) => {
-  const t = block(modeBlock(mode), 'table', classes('pr-table'));
-  assert.ok(t, `no <table class="pr-table"> in ${mode}`);
+  const t = block(modeBlock(mode), 'div', classes('record-cards'));
+  assert.ok(t, `no <div class="record-cards"> in ${mode}`);
   return t;
 };
 const prRow = (mode: string, k: string) => {
-  const r = block(prTable(mode), 'tr', dist(k));
-  assert.ok(r, `no pr-table row ${k} in ${mode}`);
+  const r = block(prTable(mode), 'article', dist(k));
+  assert.ok(r, `no record card ${k} in ${mode}`);
   return r;
 };
 const eqTable = (mode: string) => {
@@ -107,19 +106,33 @@ test('the page has no mode toggle and exactly one data-mode="races" block', () =
   modeBlock('races');
 });
 
-// ---- PR table ----
+// ---- record cards (2026-12-08: one card per record replaces the PR table) ----
 
 for (const mode of MODES) {
-  test(`${mode}: the pr-table has one row per distance, in DISTANCES order`, () => {
-    const keys = tags(prTable(mode), 'tr').filter((t) => 'data-distance' in t).map((t) => t['data-distance']);
+  test(`${mode}: there is one record card per distance, in DISTANCES order`, () => {
+    const keys = tags(prTable(mode), 'article').filter((t) => 'data-distance' in t).map((t) => t['data-distance']);
     assert.deepEqual(keys, DISTANCES.map((d) => d.key));
   });
 
-  test(`${mode}: each pr-table row's <th> is the distance label`, () => {
+  test(`${mode}: each record card's <h2> is the distance label`, () => {
     for (const d of DISTANCES) {
-      const th = prRow(mode, d.key).match(/<th\b[^>]*>([\s\S]*?)<\/th>/i);
-      assert.ok(th, `no <th> in ${d.key}`);
-      assert.equal(text(th[1]!), LABEL[d.key]);
+      const h = prRow(mode, d.key).match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
+      assert.ok(h, `no <h2> in ${d.key}`);
+      assert.equal(text(h[1]!), LABEL[d.key]);
+    }
+  });
+
+  test(`${mode}: each record card has its race photo (alt text, size) and a photo credit`, () => {
+    for (const d of DISTANCES) {
+      if (!site.prs[mode][d.key]) continue;
+      const card = prRow(mode, d.key);
+      const img = tags(card, 'img')[0];
+      assert.ok(img, `${d.key}: no <img>`);
+      assert.match(img.src ?? '', /^\/running-portfolio\/images\/records\/[\w-]+\.webp$/, d.key);
+      assert.ok((img.alt ?? '').length > 10, `${d.key}: no alt text`);
+      assert.equal(img.width, '1200');
+      assert.equal(img.height, '675');
+      assert.match(text(card), /Photo: .+, CC BY(-SA)? \d\.\d, Wikimedia Commons/, `${d.key}: no photo credit`);
     }
   });
 
@@ -164,69 +177,18 @@ for (const mode of MODES) {
   });
 }
 
-test('distances outside SHOWN (1K, Mile, Marathon) have no row, chart or equivalence line', () => {
+test('distances outside SHOWN (1K, Mile, Marathon) have no card or equivalence line', () => {
   for (const d of ALL.filter((x) => !SHOWN.includes(x.key))) assert.ok(!dist(d.key).test(prs), `${d.key} is on the page`);
 });
 
-// ---- progression charts ----
+// ---- no progression charts or step lists (user, 2026-12-08) ----
 
-for (const mode of MODES) {
-  test(`${mode}: one progression chart per distance with steps, none for the others`, () => {
-    const figs = tags(modeBlock(mode), 'figure').filter((t) => /\bprogression\b/.test(t.class ?? '') && /\bchart\b/.test(t.class ?? ''));
-    assert.deepEqual(figs.map((f) => f['data-distance']).sort(), stepKeys(mode).sort());
-  });
+test('the page has no progression chart and no step list', () => {
+  assert.ok(!/class="[^"]*\bprogression\b/.test(prs), 'a progression chart is still on the page');
+  assert.ok(!/<details\b[^>]*class="[^"]*\bsteps\b/.test(prs), 'a step list is still on the page');
+});
 
-  test(`${mode}: each progression chart has one <title> per step, showing its time`, () => {
-    for (const k of stepKeys(mode)) {
-      const fig = block(modeBlock(mode), 'figure', dist(k));
-      assert.ok(fig, `no progression chart for ${k}`);
-      const steps = site.progression[mode][k]!;
-      const t = titles(fig);
-      assert.equal(t.length, steps.length, k);
-      steps.forEach((s, i) => assert.ok(hasTime(t[i]!, time(s.time_s)), `${k} step ${i}: no ${time(s.time_s)} in ${t[i]}`));
-    }
-  });
-
-  test(`${mode}: each progression <title> after the first shows the step's delta`, () => {
-    for (const k of stepKeys(mode)) {
-      const fig = block(modeBlock(mode), 'figure', dist(k));
-      assert.ok(fig, `no progression chart for ${k}`);
-      const t = titles(fig);
-      site.progression[mode][k]!.forEach((s, i) => {
-        if (i > 0) assert.ok(t[i]?.includes(delta(s.delta_s)), `${k} step ${i}: no ${delta(s.delta_s)} in ${t[i]}`);
-      });
-    }
-  });
-}
-
-// ---- step lists ----
-
-for (const mode of MODES) {
-  test(`${mode}: one <details class="steps"> per distance with steps`, () => {
-    const d = tags(modeBlock(mode), 'details').filter((t) => /\bsteps\b/.test(t.class ?? ''));
-    assert.deepEqual(d.map((x) => x['data-distance']).sort(), stepKeys(mode).sort());
-  });
-
-  test(`${mode}: each step list row's delta cell shows the step's delta, in step order`, () => {
-    for (const k of stepKeys(mode)) {
-      const det = block(modeBlock(mode), 'details', dist(k));
-      assert.ok(det, `no step list for ${k}`);
-      const tbody = block(det, 'tbody', /./);
-      assert.ok(tbody, `${k}: no <tbody>`);
-      const rows = blocks(tbody, 'tr', /./);
-      const steps = site.progression[mode][k]!;
-      assert.equal(rows.length, steps.length, k);
-      rows.forEach((r, i) => {
-        const cell = block(r, 'td', classes('delta'));
-        assert.ok(cell, `${k} row ${i}: no <td class="delta">`);
-        if (i === 0) assert.ok(['', 'first'].includes(text(cell)), `${k} first: ${text(cell)}`);
-        else assert.equal(text(cell), delta(steps[i]!.delta_s), `${k} row ${i}`);
-      });
-    }
-  });
-}
-
-// ---- equivalence ----
+// ---- predicted times (equivalence) ----
 
 for (const mode of MODES) {
   const eq = () => equivalence(shown(site.prs[mode]));
@@ -321,30 +283,6 @@ for (const mode of MODES) {
       const row = prRow(mode, d.key);
       if (event) assert.ok(text(row).includes(event), `${d.key} row lacks "${event}"`);
       else assert.ok(!/class="event\b/.test(row), `${d.key} row shows an event it doesn't have`);
-    }
-  });
-}
-
-test('an older official result names its event in the 1500 m step list', () => {
-  const list = block(modeBlock('races'), 'details', dist('1500m'));
-  assert.ok(list && text(list).includes('Interfaculty meet'));
-});
-
-// ---- M10 ----
-
-for (const mode of MODES) {
-  test(`${mode}: each step list row from a run links to that run's page`, () => {
-    for (const k of stepKeys(mode)) {
-      const det = block(modeBlock(mode), 'details', dist(k));
-      assert.ok(det, `no step list for ${k}`);
-      const rows = blocks(block(det, 'tbody', /./) ?? '', 'tr', /./);
-      const steps = site.progression[mode][k]!;
-      assert.equal(rows.length, steps.length, k);
-      steps.forEach((s, i) => {
-        if (s.run_id === null) return;
-        const url = `/running-portfolio/runs/${s.run_id}/`;
-        assert.ok(tags(rows[i]!, 'a').some((t) => t.href === url), `${mode} ${k} row ${i}: no <a href="${url}">`);
-      });
     }
   });
 }

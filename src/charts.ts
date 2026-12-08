@@ -98,33 +98,8 @@ function clockTicks(lo: number, hi: number, units = [10, 15, 30, 60, 120, 300, 6
   return { y0, y1, ticks: Array.from({ length: Math.round((y1 - y0) / step) + 1 }, (_, i) => y0 + i * step) };
 }
 
-type ProgStep = { date: string; time_s: number; source: 'effort' | 'race' | 'official'; delta_s: number | null };
 const date = (d: string) => new Date(`${d}T12:00:00Z`);
 
-// One distance's PR history as a step line, faster at the top, held level from the last PR to today.
-export function progression(steps: ProgStep[], opts: { from: string; today: string }): string {
-  const line = [...steps.map((s) => ({ d: date(s.date), t: s.time_s })), { d: date(opts.today), t: steps.at(-1)!.time_s }];
-  const title = (s: ProgStep) => [time(s.time_s), dateLabel(s.date, { day: 'numeric', month: 'short', year: 'numeric' }), SOURCE[s.source], delta(s.delta_s)].filter(Boolean).join(' · ');
-  const ts = steps.map((s) => s.time_s);
-  const { y0, y1, ticks } = clockTicks(Math.min(...ts), Math.max(...ts));
-  return Plot.plot({
-    document,
-    width: 296, // the phone card's inner width: drawn 1:1 there and never scaled up (CSS max-width), so text stays at --step--1
-    height: 160,
-    marginLeft: y1 >= 3600 ? 56 : 44,
-    marginRight: 10,
-    marginTop: 26,
-    marginBottom: 22,
-    style: { ...STYLE, maxWidth: '100%' }, // shrinks in a narrow card, never grows
-    x: { type: 'utc', domain: [date(opts.from), date(opts.today)], ticks: 4, tickSize: 0, label: null },
-    y: { reverse: true, domain: [y0, y1], grid: true, ticks, tickSize: 0, tickFormat: time, label: 'faster ↑', labelAnchor: 'top' },
-    marks: [
-      Plot.line(line, { x: 'd', y: 't', curve: 'step-after', stroke: 'currentColor', strokeWidth: 2, ariaHidden: true }),
-      Plot.dot(steps, { x: (s: ProgStep) => date(s.date), y: 'time_s', r: 3.5, fill: 'currentColor', stroke: 'var(--surface)', strokeWidth: 1.5, ariaHidden: true }),
-      Plot.dot(steps, { x: (s: ProgStep) => date(s.date), y: 'time_s', r: 12, fill: 'currentColor', fillOpacity: 0, title }),
-    ],
-  }).outerHTML;
-}
 
 // ---- Run page (M10): pace and heart rate over the run's elapsed time, drawn at the phone card's width like progression().
 const RUN_W = 296;

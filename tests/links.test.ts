@@ -34,9 +34,10 @@ function problem(url: string): string | null {
   return existsSync(f) && statSync(f).isFile() ? null : `no built file ${rel}`;
 }
 
-test('the build has run pages and /races to check', () => {
+// The Races page is gone at the user's request (2026-12-08).
+test('the build has run pages to check, and no races page', () => {
   const html = files().filter((f) => f.endsWith('.html'));
-  assert.ok(html.includes(path.join('races', 'index.html')), 'no races/index.html');
+  assert.ok(!html.includes(path.join('races', 'index.html')), 'races/index.html is still built');
   assert.ok(html.some((f) => f.startsWith(`runs${path.sep}`)), 'no runs/*/index.html');
 });
 

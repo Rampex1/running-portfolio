@@ -237,12 +237,6 @@ test('a run page: inline and external JavaScript together total at most 20 KiB',
   assert.ok(n <= 20480, `${n} bytes of JS`);
 });
 
-test('/races: inline and external JavaScript together total at most 20 KiB', () => {
-  const f = path.join(out, 'races/index.html');
-  assert.ok(existsSync(f), 'races/index.html was not built');
-  const n = jsBytes(readFileSync(f, 'utf8'));
-  assert.ok(n <= 20480, `${n} bytes of JS`);
-});
 
 // ---- M10 implementation: split paces (a full split's km is its index, not its length) ----
 test('2026-04-18 race: every splits row shows that kilometre\'s own pace', () => {

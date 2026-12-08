@@ -216,20 +216,26 @@ ul.years a { display: block; text-decoration: none; padding: 6px 14px; border-ra
 ul.years a:hover { color: var(--text); }
 ul.years a[aria-current='page'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
 .mode { display: grid; gap: var(--gap); }
-.mode > *, .progressions > * { min-width: 0; }
+.mode > * { min-width: 0; }
 .since { display: block; white-space: normal; }
 @media (max-width: 719px) { .pr-table .pace { display: none; } }
 .pr-table .pr-time { display: block; font-size: 1.125rem; font-weight: 500; letter-spacing: -0.02em; }
 .pr-table .badge { margin-top: 2px; }
-.progressions { display: grid; gap: var(--gap); }
 .chart.progression, .chart.pace-hr, .chart.hr { color: var(--accent); }
 .chart.progression svg { display: block; max-width: 100%; height: auto; margin-inline: auto; } /* drawn at phone width, never scaled up */
-.steps { margin-top: 8px; }
-.steps summary { cursor: pointer; font-size: var(--step--1); color: var(--text-muted); padding: 4px 0; }
-.steps td { padding: 6px 0; }
-.steps td.from { white-space: normal; color: var(--text-muted); }
-@media (min-width: 720px) { .progressions { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 960px) { .progressions { grid-template-columns: repeat(3, 1fr); } }
+/* Records: one card per record, its race's photo on top (2026-12-08). */
+.record-cards { display: grid; gap: var(--gap); }
+@media (min-width: 720px) { .record-cards { grid-template-columns: 1fr 1fr; } }
+.record { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.record-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface-2); }
+.record-body { padding: 18px 20px 16px; display: grid; gap: 4px; flex: 1; align-content: start; font-variant-numeric: tabular-nums; }
+.record-distance { font-size: var(--step--1); font-weight: 500; color: var(--text-muted); margin: 0; }
+.record-time { display: flex; align-items: center; gap: 10px; margin: 0; }
+.record .pr-time { font-size: 2.25rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1.1; }
+.record-pace { margin: 0; color: var(--text-muted); }
+.record-race { margin: 6px 0 0; font-weight: 500; }
+.record-when { margin: 0; }
+.record .credit { margin: 10px 0 0; font-size: 0.75rem; color: var(--text-muted); }
 .pr-table .event { display: block; }
 .equivalence tbody th { white-space: nowrap; }
 .equivalence .tag { display: block; margin-left: 0; font-weight: 400; }

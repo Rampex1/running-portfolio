@@ -132,8 +132,9 @@ test('inline and external JavaScript together total at most 10 KiB', () => {
   assert.ok(external + inline <= 10240, `${external + inline} bytes of JS`);
 });
 
-// M9: the records card moved to /prs. Race results only since 2026-12-08 (user): one races block with its pr-table.
-test('/prs has a races mode block with a pr-table', () => {
+// M9: the records card moved to /prs. Race results only since 2026-12-08 (user): one races block; its records are
+// cards since the same day (user), not a pr-table.
+test('/prs has a races mode block with the record cards', () => {
   const prs = readFileSync(path.join(out, 'prs/index.html'), 'utf8');
   for (const mode of ['races']) {
     const start = prs.search(new RegExp(`<div\\b[^>]*\\bdata-mode="${mode}"`));
@@ -144,7 +145,7 @@ test('/prs has a races mode block with a pr-table', () => {
     let end = -1;
     for (let m = re.exec(prs); m && end < 0; m = re.exec(prs)) if ((depth += m[1] ? -1 : 1) === 0) end = re.lastIndex;
     assert.ok(end > 0, `unclosed <div data-mode="${mode}">`);
-    assert.match(prs.slice(start, end), /\bclass="[^"]*\bpr-table\b/, `no pr-table in data-mode="${mode}"`);
+    assert.match(prs.slice(start, end), /\bclass="[^"]*\brecord-cards\b/, `no record cards in data-mode="${mode}"`);
   }
 });
 
