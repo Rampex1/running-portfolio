@@ -142,3 +142,15 @@ test('inline and external JavaScript together total at most 20 KiB', () => {
   const inline = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].reduce((n, m) => n + Buffer.byteLength(m[1]!), 0);
   assert.ok(external + inline <= 20480, `${external + inline} bytes of JS`);
 });
+
+// ---- M10 ----
+
+test('Home no longer has the races stopgap (no id="races")', () => {
+  assert.ok(!tags(html, '\\w+').some((t) => t.id === 'races'));
+});
+
+test("the last-run card links to the last run's page", () => {
+  assert.ok(site.lastRun, 'no runs in data/');
+  const url = `/running-portfolio/runs/${site.lastRun.id}/`;
+  assert.ok(tags(lastRun(), 'a').some((t) => t.href === url), `no <a href="${url}"> in the last-run section`);
+});

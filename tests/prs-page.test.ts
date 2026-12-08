@@ -357,3 +357,22 @@ test('an older official result names its event in the 1500 m step list', () => {
   const list = block(modeBlock('all'), 'details', dist('1500m'));
   assert.ok(list && text(list).includes('Interfaculty meet'));
 });
+
+// ---- M10 ----
+
+for (const mode of MODES) {
+  test(`${mode}: each step list row from a run links to that run's page`, () => {
+    for (const k of stepKeys(mode)) {
+      const det = block(modeBlock(mode), 'details', dist(k));
+      assert.ok(det, `no step list for ${k}`);
+      const rows = blocks(block(det, 'tbody', /./) ?? '', 'tr', /./);
+      const steps = site.progression[mode][k]!;
+      assert.equal(rows.length, steps.length, k);
+      steps.forEach((s, i) => {
+        if (s.run_id === null) return;
+        const url = `/running-portfolio/runs/${s.run_id}/`;
+        assert.ok(tags(rows[i]!, 'a').some((t) => t.href === url), `${mode} ${k} row ${i}: no <a href="${url}">`);
+      });
+    }
+  });
+}

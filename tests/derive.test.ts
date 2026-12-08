@@ -336,10 +336,11 @@ test("'all': distances without candidates are absent", () => {
   assert.deepEqual(prProgression([], {}, 'all'), {});
 });
 
-test("'all': a race's best effort can beat its elapsed time", () => {
+// M10 (D22, approved 2026-12-07): a race's own result replaces its GPS effort at the race distance.
+test("'all': a race's own-distance GPS effort gives way to its elapsed time", () => {
   const r = on('2026-04-12', { id: 'spring', name: 'Spring 5K', distance_m: 5050, elapsed_s: 1320, best_efforts: { '5k': 1290 } });
   const steps = prProgression([r], {}, 'all')['5k']!;
-  assert.deepEqual(steps.at(-1), { date: '2026-04-12', time_s: 1290, run_id: 'spring', source: 'effort', delta_s: steps.length === 1 ? null : -30 });
+  assert.deepEqual(steps.at(-1), { date: '2026-04-12', time_s: 1320, run_id: 'spring', source: 'race', delta_s: null });
 });
 
 // ---------- prProgression 'races' ----------
@@ -612,10 +613,11 @@ test('runs on the same date: only the fastest makes a step, whatever the input o
   }
 });
 
-test('a race and its own faster GPS effort on the same day give one step (the faster)', () => {
+// M10 (D22): the race's own-distance effort no longer counts, so the race time is the one step.
+test('a race and its own faster GPS effort on the same day give one step (the race)', () => {
   const r = run({ name: 'Brossard 5K', distance_m: 5050, elapsed_s: 1320, best_efforts: { '5k': 1290 } });
   const steps = prProgression([r], {}, 'all')['5k']!;
-  assert.deepEqual(steps.map((s) => [s.time_s, s.source, s.delta_s]), [[1290, 'effort', null]]);
+  assert.deepEqual(steps.map((s) => [s.time_s, s.source, s.delta_s]), [[1320, 'race', null]]);
 });
 
 test('an official PR on the same day as an equal effort is the step', () => {
@@ -682,8 +684,8 @@ test('ignore_efforts leaves the same run’s other distances alone', () => {
   const { runs, races } = ignoreA();
   const pr = currentPRs(prProgression(runs, { races, ignore_efforts: [{ run: 'A', distance: '1k' }] }, 'all'))['5k']!;
   assert.equal(pr.run_id, 'A');
-  assert.equal(pr.time_s, 1100);
-  assert.equal(pr.source, 'effort');
+  assert.equal(pr.time_s, 1150); // M10 (D22): A is a 5 km race, so its 5k is the race time, not the 1100 effort
+  assert.equal(pr.source, 'race');
 });
 
 test('ignore_efforts leaves another run’s effort at the same distance alone', () => {
@@ -759,4 +761,79 @@ test('strongest is the largest gap_pct, not the largest gap_s (10k, not HM)', ()
   assert.equal(argBy(o, 'gap_pct', 1), '10k');
   const e = equivalence({ '5k': { time_s: t['5k'] }, '10k': { time_s: t['10k'] }, HM: { time_s: t.HM } });
   assert.equal(e.strongest, '10k');
+});
+
+// ---- M10 ----
+// countedEfforts: the efforts a run page lists and prProgression('all') counts. A namespace import, so the tests above
+// still run while the export is missing.
+import * as derive from '../lib/derive.ts';
+
+const counted = (r: RunRecord, o: Parameters<typeof isRace>[1]) => derive.countedEfforts(r, o);
+
+test('countedEfforts: an ignore_efforts entry drops that effort', () => {
+  const r = on('2026-03-01', { id: 'g', best_efforts: { '1k': 150, '5k': 1300 } });
+  assert.deepEqual(counted(r, { ignore_efforts: [{ run: 'g', distance: '1k' }] }), { '5k': 1300 });
+});
+
+test("countedEfforts: an ignore_efforts entry for another run leaves this run's effort", () => {
+  const r = on('2026-03-01', { id: 'g', best_efforts: { '1k': 150, '5k': 1300 } });
+  assert.deepEqual(counted(r, { ignore_efforts: [{ run: 'other', distance: '1k' }] }), { '1k': 150, '5k': 1300 });
+});
+
+test('countedEfforts: a 10K race drops its 10k effort but keeps 5k and 1k', () => {
+  const r = on('2026-04-18', { id: 'q', distance_m: 10050, elapsed_s: 2300, best_efforts: { '1k': 200, '5k': 1100, '10k': 2250 } });
+  assert.equal(raceTarget(r), '10k');
+  assert.deepEqual(counted(r, { races: { add: ['q'] } }), { '1k': 200, '5k': 1100 });
+});
+
+test('countedEfforts: a non-race keeps every effort', () => {
+  const r = on('2026-04-18', { id: 'q', distance_m: 10050, best_efforts: { '1k': 200, '5k': 1100, '10k': 2250 } });
+  assert.equal(isRace(r, {}), false);
+  assert.deepEqual(counted(r, {}), { '1k': 200, '5k': 1100, '10k': 2250 });
+});
+
+test('countedEfforts: a race with no race target (races.add at 7000 m) keeps every effort', () => {
+  const r = on('2026-04-18', { id: 'x7', distance_m: 7000, best_efforts: { '1k': 200, '5k': 1100 } });
+  assert.deepEqual(counted(r, { races: { add: ['x7'] } }), { '1k': 200, '5k': 1100 });
+});
+
+test('countedEfforts: a named race excluded with races.remove keeps its own-distance effort', () => {
+  const r = on('2026-04-18', { id: 'cr', name: 'City 10K', distance_m: 10000, best_efforts: { '5k': 1100, '10k': 2250 } });
+  assert.equal(isRace(r, {}), true, 'precondition: the name alone makes it a race');
+  assert.deepEqual(counted(r, { races: { remove: ['cr'] } }), { '5k': 1100, '10k': 2250 });
+});
+
+test('countedEfforts: an official PR on the race date still drops the own-distance effort', () => {
+  const r = on('2026-04-18', { id: 'q', distance_m: 10050, best_efforts: { '5k': 1100, '10k': 2218 } });
+  const o = { races: { add: ['q'] }, prs: [{ distance: '10k' as const, time_s: 2234, date: '2026-04-18' }] };
+  assert.deepEqual(counted(r, o), { '5k': 1100 });
+});
+
+test("countedEfforts: does not change the run's best_efforts", () => {
+  const r = on('2026-04-18', { id: 'q', distance_m: 10050, best_efforts: { '1k': 200, '10k': 2250 } });
+  counted(r, { races: { add: ['q'] }, ignore_efforts: [{ run: 'q', distance: '1k' }] });
+  assert.deepEqual(r.best_efforts, { '1k': 200, '10k': 2250 });
+});
+
+test("'all': a race's own-distance GPS effort (2200) faster than its elapsed (2240) gives the race time, not the effort", () => {
+  const r = on('2026-04-18', { id: 'q', distance_m: 10050, elapsed_s: 2240, best_efforts: { '5k': 1090, '10k': 2200 } });
+  const p = prProgression([r], { races: { add: ['q'] } }, 'all');
+  assert.deepEqual(p['10k'], [{ date: '2026-04-18', time_s: 2240, run_id: 'q', source: 'race', delta_s: null }]);
+  assert.deepEqual(currentPRs(p)['10k'], { date: '2026-04-18', time_s: 2240, run_id: 'q', source: 'race', delta_s: null });
+});
+
+test("'all': a race's shorter efforts still count (5k effort inside a 10K race)", () => {
+  const r = on('2026-04-18', { id: 'q', distance_m: 10050, elapsed_s: 2240, best_efforts: { '5k': 1090, '10k': 2200 } });
+  assert.deepEqual(prProgression([r], { races: { add: ['q'] } }, 'all')['5k'], [{ date: '2026-04-18', time_s: 1090, run_id: 'q', source: 'effort', delta_s: null }]);
+});
+
+test("'all': with an official result on the race date, the 10k step is the official time, not the faster GPS effort", () => {
+  const r = on('2026-04-18', { id: 'q', distance_m: 10081, elapsed_s: 2237, best_efforts: { '10k': 2218 } });
+  const o = { races: { add: ['q'] }, prs: [{ distance: '10k' as const, time_s: 2234, date: '2026-04-18' }] };
+  assert.deepEqual(prProgression([r], o, 'all')['10k'], [{ date: '2026-04-18', time_s: 2234, run_id: null, source: 'official', delta_s: null }]);
+});
+
+test("'all': a races.remove run's own-distance effort still counts", () => {
+  const r = on('2026-04-18', { id: 'cr', name: 'City 10K', distance_m: 10000, elapsed_s: 2300, best_efforts: { '10k': 2250 } });
+  assert.deepEqual(prProgression([r], { races: { remove: ['cr'] } }, 'all')['10k'], [{ date: '2026-04-18', time_s: 2250, run_id: 'cr', source: 'effort', delta_s: null }]);
 });
