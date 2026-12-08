@@ -67,7 +67,7 @@ const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.ra
           </tbody>
         </table>
       ) : <p class="note">No new records in {year}.</p>}
-      {records.some((x) => x.current) && <p class="note">A red PR is still his fastest time on any run.</p>}
+      {records.some((x) => x.current) && <p class="note">A filled PR is still his fastest time on any run; a grey one was his record when he ran it.</p>}
     </section>
 
     <section class="card highlights" aria-labelledby="highlights">
@@ -82,6 +82,6 @@ const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.ra
   <section class="card" aria-labelledby="races">
     <h2 id="races">Races <span class="label">{races.length} in {year}</span></h2>
     {races.length ? <RaceList runs={races} /> : <p class="note">No races in {year}.</p>}
-    {racePR && <p class="note">A red PR is still his fastest race.</p>}
+    {racePR && <p class="note">A filled PR is still his fastest race; a grey one was his record when he ran it.</p>}
   </section>
 </Base>

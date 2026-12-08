@@ -69,7 +69,7 @@ const hmPace = site.prs.races.HM && run.sport !== 'treadmill' && run.splits.leng
     </p>
   </div>
 
-  <Bib label="This run" band={`${day(run.start)}${SPORT[run.sport] ? ` · ${SPORT[run.sport]}` : ''}`} lanes={lanes} />
+  <Bib label="This run" lanes={lanes} />
   {stats.length > 0 && (
     <section class="card" aria-label="More about this run">
       <dl class="stats run-stats">

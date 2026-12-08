@@ -206,25 +206,23 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
     </p>
   </section>
 
-  <div class="columns">
-    <section class="card" aria-labelledby="weekly">
-      <h2 id="weekly">Distance per week <span class="label">average {km(avgNow * 1000)} km</span></h2>
-      <div class="scroll" tabindex="0" aria-label="Weekly distance chart, scrollable">
-        <figure class="chart weekly" aria-label="Kilometres per week, last 52 weeks, with the 4-week average"><Fragment set:html={weeklyBars(weeks)} /></figure>
-      </div>
-      <p class="note">Bars are weeks; the line is the average of the last four. <a href={`${BASE}training/`}>Monthly and yearly totals →</a></p>
-    </section>
+  <section class="card" aria-labelledby="weekly">
+    <h2 id="weekly">Distance per week <span class="label">average {km(avgNow * 1000)} km</span></h2>
+    <div class="scroll" tabindex="0" aria-label="Weekly distance chart, scrollable">
+      <figure class="chart weekly" aria-label="Kilometres per week, last 52 weeks, with the 4-week average"><Fragment set:html={weeklyBars(weeks)} /></figure>
+    </div>
+    <p class="note">Bars are weeks; the line is the average of the last four. <a href={`${BASE}training/`}>Monthly and yearly totals →</a></p>
+  </section>
 
-    <section class="card" aria-labelledby="recent">
-      <h2 id="recent">Recent runs</h2>
-      <table>
-        <thead><tr><th scope="col">Date</th><th scope="col">km</th><th scope="col">Pace /km</th></tr></thead>
-        <tbody>
-          {site.runs.slice(0, 10).map((r) => (
-            <tr><td><a href={`${BASE}runs/${r.id}/`}>{day(r.start)}</a></td><td>{km(r.distance_m, 2)}</td><td>{pace(r.moving_s, r.distance_m)}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  </div>
+  <section class="card" aria-labelledby="recent">
+    <h2 id="recent">Recent runs</h2>
+    <table class="ledger">
+      <thead><tr><th scope="col">Date</th><th scope="col" class="what">Run</th><th scope="col">km</th><th scope="col" class="t">Time</th><th scope="col">Pace /km</th></tr></thead>
+      <tbody>
+        {site.runs.slice(0, 10).map((r) => (
+          <tr><td><a href={`${BASE}runs/${r.id}/`}>{day(r.start)}</a></td><td class="what">{r.name ?? 'Run'}</td><td>{km(r.distance_m, 2)}</td><td class="t">{time(r.moving_s)}</td><td>{pace(r.moving_s, r.distance_m)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
 </Base>
