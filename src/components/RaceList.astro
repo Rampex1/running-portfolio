@@ -29,7 +29,7 @@ const rows = Astro.props.runs.map((r) => {
     <li data-run={x.r.id}>
       <div class="race-what">
         <a href={`${BASE}runs/${x.r.id}/`}>{x.r.name ?? 'Race'}</a>
-        <span class="label">{x.official?.event && <>{x.official.event} · </>}{day(x.date)} · {x.distance}</span>
+        <span class="label">{x.official?.event && x.official.event !== x.r.name && <>{x.official.event} · </>}{day(x.date)} · {x.distance}</span>
       </div>
       <div class="race-result">
         <span class:list={['result', { pr: x.pr?.current }]}>{time(x.t)}</span>

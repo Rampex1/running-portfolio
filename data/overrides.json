@@ -50,5 +50,26 @@
       "run": "import-16809179233",
       "distance": "M"
     }
+  ],
+  "edits": [
+    {
+      "run": "coros-482241190696092148",
+      "name": "1500m Time Trial",
+      "distance_m": 1500,
+      "moving_s": 262,
+      "elapsed_s": 262,
+      "splits": [
+        {
+          "km": 1,
+          "s": 175,
+          "hr": 156
+        },
+        {
+          "km": 0.5,
+          "s": 87,
+          "hr": 176
+        }
+      ]
+    }
   ]
 }

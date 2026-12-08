@@ -8,7 +8,9 @@ export type Overrides = {
   hidden?: string[];
   upcoming?: { name: string; date: string; distance?: DistanceKey; goal_s?: number };
   ignore_efforts?: { run: string; distance: DistanceKey }[]; // GPS best efforts that are glitches, not performances
+  edits?: RunEdit[]; // rare hand corrections to a run the watch got wrong; the sync never touches this file
 };
+export type RunEdit = { run: string; name?: string; distance_m?: number; moving_s?: number; elapsed_s?: number; splits?: { km: number; s: number; hr?: number }[] };
 
 const KEYS = new Set(DISTANCES.map((d) => d.key));
 const EFFORT_KEYS = new Set(DISTANCES.filter((d) => d.bestEffort).map((d) => d.key));
@@ -37,7 +39,7 @@ export function parseOverrides(text: string | null): Overrides {
     return fail('not valid JSON');
   }
   if (!o || typeof o !== 'object' || Array.isArray(o)) fail('must be an object');
-  for (const k of Object.keys(o)) if (!['prs', 'races', 'hidden', 'upcoming', 'ignore_efforts'].includes(k)) fail(`unknown key "${k}"`);
+  for (const k of Object.keys(o)) if (!['prs', 'races', 'hidden', 'upcoming', 'ignore_efforts', 'edits'].includes(k)) fail(`unknown key "${k}"`);
   if (o.prs !== undefined) {
     if (!Array.isArray(o.prs)) fail('prs must be a list');
     for (const p of o.prs as Record<string, unknown>[]) {
@@ -74,7 +76,31 @@ export function parseOverrides(text: string | null): Overrides {
       if (!EFFORT_KEYS.has(e.distance as DistanceKey)) fail(`ignore_efforts distance "${String(e.distance)}" is not a GPS best-effort distance`);
     }
   }
+  if (o.edits !== undefined) {
+    if (!Array.isArray(o.edits)) fail('edits must be a list');
+    for (const e of o.edits as Record<string, unknown>[]) {
+      if (!e || typeof e !== 'object' || Array.isArray(e)) fail('each edit must be an object');
+      only(e, ['run', 'name', 'distance_m', 'moving_s', 'elapsed_s', 'splits'], 'edit');
+      if (typeof e.run !== 'string' || !e.run.trim()) fail('edit run must be a run id');
+      if (e.name !== undefined && !(typeof e.name === 'string' && e.name.trim())) fail('edit name must be text');
+      for (const k of ['distance_m', 'moving_s', 'elapsed_s']) if (e[k] !== undefined && !positive(e[k])) fail(`edit ${k} must be > 0`);
+      if (e.splits !== undefined) {
+        if (!Array.isArray(e.splits) || !e.splits.length) fail('edit splits must be a non-empty list');
+        for (const s of e.splits as Record<string, unknown>[]) {
+          if (!s || typeof s !== 'object') fail('each split must be an object');
+          only(s, ['km', 's', 'hr'], 'split');
+          if (!positive(s.km) || !positive(s.s) || (s.hr !== undefined && !positive(s.hr))) fail('a split needs km > 0, s > 0 and an optional hr > 0');
+        }
+      }
+    }
+  }
   return o as Overrides;
+}
+
+// A hand correction replaces only the fields it names (data/overrides.json "edits").
+export function editedRuns<T extends { id: string }>(runs: T[], o: Overrides): T[] {
+  const edits = new Map((o.edits ?? []).map(({ run, ...fields }) => [run, fields]));
+  return runs.map((r) => (edits.has(r.id) ? { ...r, ...edits.get(r.id) } : r));
 }
 
 // The build ignores hidden runs even when their file exists (design §5.2).

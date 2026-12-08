@@ -166,3 +166,18 @@ test('ignore_efforts must be a list of objects', () => {
   failsWith({ ignore_efforts: [null] });
   failsWith({ ignore_efforts: ['coros-1'] });
 });
+
+// Run edits (2026-12-08): a rare hand correction replaces only the fields it names.
+test('an edit replaces only the named fields of its run', async () => {
+  const { editedRuns } = await import('../lib/overrides.ts');
+  const o = parseOverrides(JSON.stringify({ edits: [{ run: 'a', name: 'Time Trial', moving_s: 262, splits: [{ km: 1, s: 175 }, { km: 0.5, s: 87 }] }] }));
+  const [a, b] = editedRuns([{ id: 'a', name: 'Indoor Run', moving_s: 264, distance_m: 1500 }, { id: 'b', name: 'x', moving_s: 1 }], o);
+  assert.deepEqual(a, { id: 'a', name: 'Time Trial', moving_s: 262, distance_m: 1500, splits: [{ km: 1, s: 175 }, { km: 0.5, s: 87 }] });
+  assert.deepEqual(b, { id: 'b', name: 'x', moving_s: 1 });
+});
+
+test('an edit with an unknown field or a bad number fails the build', () => {
+  assert.throws(() => parseOverrides(JSON.stringify({ edits: [{ run: 'a', pace: 1 }] })), /unknown edit key "pace"/);
+  assert.throws(() => parseOverrides(JSON.stringify({ edits: [{ run: 'a', moving_s: -1 }] })), /moving_s must be > 0/);
+  assert.throws(() => parseOverrides(JSON.stringify({ edits: [{ run: 'a', splits: [{ km: 1 }] }] })), /a split needs/);
+});

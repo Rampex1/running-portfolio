@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { currentPRs, equivalence, isRace, prProgression, streak, todayIn, totals, yearsWithRuns } from './derive.ts';
-import { parseOverrides, visibleRuns } from './overrides.ts';
+import { editedRuns, parseOverrides, visibleRuns } from './overrides.ts';
 import type { RunRecord } from './run.ts';
 
 export type Site = ReturnType<typeof loadSite>;
@@ -17,7 +17,7 @@ export function loadSite(root: string, opts: { tz: string; now?: Date }) {
         .filter((f) => f.endsWith('.json'))
         .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as RunRecord)
     : [];
-  const runs = visibleRuns(all, overrides).sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
+  const runs = editedRuns(visibleRuns(all, overrides), overrides).sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
   const progression = { all: prProgression(runs, overrides, 'all'), races: prProgression(runs, overrides, 'races') };
   const prs = { all: currentPRs(progression.all), races: currentPRs(progression.races) };
   const upcoming = overrides.upcoming && overrides.upcoming.date >= today ? overrides.upcoming : null;
