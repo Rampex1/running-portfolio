@@ -215,3 +215,14 @@ for (const [scheme, tokens] of Object.entries(SCHEMES)) {
     }
   });
 }
+
+// ---- Redesign (Race Bib, 2026-12-08) ----
+// The bib is Tyvek white in both schemes, with its own ink; a new record's band carries white text in both schemes.
+for (const [scheme, tokens] of Object.entries(SCHEMES)) {
+  test(`${scheme}: --bib-ink and --bib-muted reach 4.5:1 on --bib; white reaches 4.5:1 on --record`, () => {
+    const t = tokens();
+    for (const fg of ['--bib-ink', '--bib-muted']) assert.ok(contrast(resolve(t, fg), resolve(t, '--bib')) >= 4.5, `${scheme} ${fg} on --bib`);
+    assert.ok(contrast([255, 255, 255], resolve(t, '--record')) >= 4.5, `${scheme} white on --record`);
+    for (const fg of ['--on-ink', '--on-ink-muted']) assert.ok(contrast(resolve(t, fg), resolve(t, '--ink')) >= 4.5, `${scheme} ${fg} on --ink`);
+  });
+}

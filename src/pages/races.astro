@@ -2,7 +2,7 @@
 // Races (R5, R9): the next race with a live countdown, then every detected race, newest first.
 // An official result replaces the watch time on its date (overrides win, as in prProgression).
 import Base from '../layouts/Base.astro';
-import Track from '../components/Track.astro';
+import Bib from '../components/Bib.astro';
 import { daysUntil } from '../scripts/clock.ts';
 import { BASE, site } from '../site.ts';
 import { LABEL, day, km, pace, time } from '../format.ts';
@@ -39,7 +39,7 @@ const lanes = [
     <h1 class="page-title">Races</h1>
     <p class="intro">Every race he has run, newest first. Where an official result exists it replaces the watch's time.</p>
   </div>
-  <Track label="Race numbers" lanes={lanes} />
+  <Bib label="All races" lanes={lanes} />
 
   {u && (
     <section class="card upcoming" aria-labelledby="next">
@@ -55,7 +55,7 @@ const lanes = [
   )}
 
   <section class="card" aria-labelledby="results">
-    <h2 id="results">Results <span class="label">a blue PR is still his record</span></h2>
+    <h2 id="results">Results <span class="label">a red PR is still his record</span></h2>
     <ol class="races">
       {rows.map((x) => (
         <li data-run={x.r.id}>
