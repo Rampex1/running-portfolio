@@ -14,6 +14,12 @@
     },
     {
       "distance": "1500m",
+      "time_s": 273,
+      "date": "2025-12-19",
+      "event": "1500m Time Trial"
+    },
+    {
+      "distance": "1500m",
       "time_s": 262,
       "date": "2026-12-05",
       "event": "1500m Time Trial"
@@ -34,7 +40,8 @@
   "races": {
     "add": [
       "import-16257802113",
-      "coros-482241190696092148"
+      "coros-482241190696092148",
+      "import-16783410756"
     ]
   },
   "ignore_efforts": [
@@ -52,6 +59,23 @@
     }
   ],
   "edits": [
+    {
+      "run": "import-16783410756",
+      "name": "1500m Time Trial",
+      "distance_m": 1500,
+      "splits": [
+        {
+          "km": 1,
+          "s": 186,
+          "hr": 156
+        },
+        {
+          "km": 0.5,
+          "s": 87,
+          "hr": 159
+        }
+      ]
+    },
     {
       "run": "coros-482241190696092148",
       "name": "1500m Time Trial",
