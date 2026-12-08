@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { yearInReview } from '../lib/derive.ts';
-import { DISTANCES } from '../lib/distances.ts';
+import { DISTANCES, SHOWN } from '../lib/distances.ts';
 import { loadSite } from '../lib/site.ts';
 import { km, time } from '../src/format.ts';
 
@@ -144,7 +144,8 @@ for (const year of site.years) {
   test(`${label}: records has one <tr data-distance data-steps> per distance with a new PR, in DISTANCES order, showing the best time`, () => {
     const s = section(read(year), 'card', 'records');
     const rows = blocks(s, 'tr', /\bdata-distance=/);
-    const expected = DISTANCES.map((d) => d.key).filter((k) => y.prsSet.some((p) => p.distance === k));
+    // Approved by the user 2026-12-08: only the SHOWN distances (1500 m, 5K, 10K, half) are listed.
+    const expected = DISTANCES.map((d) => d.key).filter((k) => SHOWN.includes(k) && y.prsSet.some((p) => p.distance === k));
     assert.deepEqual(rows.map((r) => tags(r, 'tr')[0]!['data-distance']), expected);
     for (const [i, k] of expected.entries()) {
       const steps = y.prsSet.filter((p) => p.distance === k);
@@ -156,7 +157,7 @@ for (const year of site.years) {
   });
 
   // Untested when every year in data/ set a PR.
-  test(`${label}: records says "No new records in ${year}" and has no rows`, { skip: y.prsSet.length > 0 && 'this year set PRs' }, () => {
+  test(`${label}: records says "No new records in ${year}" and has no rows`, { skip: y.prsSet.some((p) => SHOWN.includes(p.distance)) && 'this year set PRs' }, () => {
     const s = section(read(year), 'card', 'records');
     assert.ok(text(s).includes(`No new records in ${year}`), `no "No new records in ${year}"`);
     assert.equal(blocks(s, 'tr', /\bdata-distance=/).length, 0);

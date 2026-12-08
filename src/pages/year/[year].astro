@@ -7,7 +7,7 @@ import RaceList from '../../components/RaceList.astro';
 import { BASE, site } from '../../site.ts';
 import { LABEL, SOURCE, day, km, time } from '../../format.ts';
 import { officialFor, raceStep, yearInReview } from '../../../lib/derive.ts';
-import { DISTANCES } from '../../../lib/distances.ts';
+import { DISTANCES, SHOWN } from '../../../lib/distances.ts';
 
 export function getStaticPaths() {
   return site.years.map((year) => ({ params: { year } }));
@@ -19,7 +19,7 @@ const title = now ? `${year} so far` : `${year} in review`;
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const longest = y.longestRun && site.runs.find((r) => r.id === y.longestRun!.id)!;
 // One row per distance that got faster this year: the year's best is its last step (a progression only gets faster).
-const records = DISTANCES.flatMap((d) => {
+const records = DISTANCES.filter((d) => SHOWN.includes(d.key)).flatMap((d) => { // only the distances he wants shown
   const steps = y.prsSet.filter((p) => p.distance === d.key).sort((a, b) => a.date.localeCompare(b.date));
   const best = steps.at(-1);
   if (!best) return [];
