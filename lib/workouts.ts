@@ -60,9 +60,9 @@ export function kindTime(runs: { id: string; start: string; moving_s: number }[]
 
 // The three kinds as the cards show them, in display order.
 export const KINDS = [
-  { key: 'easy', label: 'Easy', what: 'every other run: easy, long and recovery' },
-  { key: 'threshold', label: 'Threshold', what: 'reps of 1 km or 4 min and up, under 4:00 /km' },
-  { key: 'interval', label: 'Interval', what: 'shorter, faster reps' },
+  { key: 'easy', label: 'Easy' },
+  { key: 'threshold', label: 'Threshold' },
+  { key: 'interval', label: 'Interval' },
 ] as const;
 
 // ---- Classifier for runs with no notes (new COROS runs), trained on the note labels (scripts/label-workouts.ts) ----

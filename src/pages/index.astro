@@ -145,7 +145,7 @@ const share = (k: keyof typeof site.kinds) => (kindTotal ? (100 * site.kinds[k])
           <div class="band-list">
             {KINDS.map((z) => (
               <div class="band" data-band={z.key}>
-                <div class="band-head"><span class="band-name">{z.label}</span><span class="label">{z.what}</span></div>
+                <div class="band-head"><span class="band-name">{z.label}</span></div>
                 <div class="band-row">
                   <span class="band-bar" aria-hidden="true"><span style={`width:${share(z.key).toFixed(1)}%`}></span></span>
                   <span class="band-pct">{Math.round(share(z.key))} %</span>

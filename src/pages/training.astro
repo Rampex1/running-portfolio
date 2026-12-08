@@ -58,7 +58,7 @@ const total = site.kinds.easy + site.kinds.interval + site.kinds.threshold;
         <div class="band-list">
           {KINDS.map((x) => (
             <div class="band" data-band={x.key}>
-              <div class="band-head"><span class="band-name">{x.label}</span><span class="label">{x.what}</span></div>
+              <div class="band-head"><span class="band-name">{x.label}</span></div>
               <div class="band-row">
                 <span class="band-bar" aria-hidden="true"><span style={`width:${(100 * site.kinds[x.key]) / total}%`}></span></span>
                 <span class="band-pct">{Math.round((100 * site.kinds[x.key]) / total)} %</span>
