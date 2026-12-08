@@ -1,325 +1,276 @@
 ---
 name: David Zhou · Running
-description: A personal running site set on a floodlit 400 m track, with headline numbers in lanes and every colour carrying a meaning.
+description: A personal running site where every headline number is printed on a race bib pinned to asphalt.
 colors:
-  bg: "#edf1f7"
-  surface: "#ffffff"
-  surface-2: "#e3e9f2"
-  text: "#0d1726"
-  text-muted: "#4d5b72"
-  line: "#d9e0ea"
-  accent: "#1d4fc4"
-  brand: "#2458d3"
+  bg: "#e4e5e8"
+  surface: "#f7f7f5"
+  surface-2: "#e2e3e6"
+  text: "#0b0b0c"
+  text-muted: "#4f5259"
+  line: "#d3d5d9"
+  accent: "#1f4ef0"
+  brand: "#1f4ef0"
   on-brand: "#ffffff"
-  on-brand-muted: "#dbe5ff"
-  lane-line: "rgb(255 255 255 / 0.85)"
-  chart-ink: "#2458d3"
+  bib: "#fbfbf9"
+  bib-ink: "#0b0b0c"
+  bib-muted: "#55575d"
+  ink: "#0b0b0c"
+  on-ink: "#fbfbf9"
+  on-ink-muted: "#a3a6ad"
+  chart-ink: "#1f4ef0"
   zone-easy: "#138a5e"
   zone-steady: "#b06e0a"
   zone-race: "#c8243f"
-  bg-dark: "#0a1220"
-  surface-dark: "#132036"
-  surface-2-dark: "#1b2b47"
-  text-dark: "#eaf0fa"
-  text-muted-dark: "#9aa8bf"
-  line-dark: "#22324d"
-  accent-dark: "#8db0ff"
-  brand-dark: "#2558d9"
-  chart-ink-dark: "#6f9bff"
+  record: "#c8243f"
+  bg-dark: "#121316"
+  surface-dark: "#1c1d21"
+  surface-2-dark: "#2b2d32"
+  text-dark: "#f2f2f0"
+  text-muted-dark: "#a3a6ad"
+  line-dark: "#2e3035"
+  accent-dark: "#8ca6ff"
+  ink-dark: "#000000"
+  chart-ink-dark: "#7f9dff"
   zone-easy-dark: "#34c38f"
   zone-steady-dark: "#f5b83d"
   zone-race-dark: "#f0554a"
 typography:
   display:
-    fontFamily: "Oswald, Arial Narrow, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
-    fontSize: "2.75rem"
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "0"
-  display-phone:
-    fontFamily: "Oswald, Arial Narrow, sans-serif"
-    fontSize: "clamp(2rem, 10.5vw, 2.5rem)"
-    fontWeight: 700
-    lineHeight: 1
-  numeral:
-    fontFamily: "Oswald, Arial Narrow, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 700
-    lineHeight: 1
-  lane-number:
-    fontFamily: "Oswald, Arial Narrow, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 600
-    lineHeight: 1
-  headline:
-    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 800
-    lineHeight: 1.15
+    fontFamily: "Archivo, 'Arial Narrow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "clamp(6rem, 34vw, 9.5rem)"
+    fontWeight: 900
+    lineHeight: 0.85
     letterSpacing: "-0.01em"
+    fontVariation: "'wdth' 62"
+  headline:
+    fontFamily: "Archivo, 'Arial Narrow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "clamp(2.5rem, 12vw, 3.5rem)"
+    fontWeight: 900
+    lineHeight: 0.9
+    letterSpacing: "0em"
+    fontVariation: "'wdth' 62"
+  number:
+    fontFamily: "Archivo, 'Arial Narrow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "clamp(2rem, 9.5vw, 3.5rem)"
+    fontWeight: 900
+    lineHeight: 0.85
+    letterSpacing: "-0.005em"
+    fontVariation: "'wdth' 62"
   title:
-    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 700
-    lineHeight: 1.2
+    fontFamily: "Archivo, 'Arial Narrow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 900
+    lineHeight: 1.1
+    letterSpacing: "0.03em"
+    fontVariation: "'wdth' 75"
+  label-band:
+    fontFamily: "Archivo, 'Arial Narrow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 800
+    lineHeight: 1.1
+    letterSpacing: "0.14em"
+    fontVariation: "'wdth' 90"
   body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.45
-    fontFeature: "tnum"
+    fontFeature: "'tnum'"
   label:
-    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.3
-  tab-label:
-    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
-    fontSize: "0.6875rem"
-    fontWeight: 600
-    letterSpacing: "0.01em"
 rounded:
-  swatch: "2px"
-  bar: "4px"
-  band: "6px"
-  tooltip: "8px"
-  inset: "10px"
-  card: "14px"
-  pill: "999px"
+  sheet: "2px"
+  bib: "6px"
 spacing:
   gap: "12px"
   pad: "16px"
-  gap-wide: "16px"
-  pad-wide: "20px"
-  tabbar: "64px"
-  container: "1040px"
+  pad-wide: "22px"
+  section: "20px"
+  section-wide: "24px"
+  tabbar: "66px"
 components:
-  track:
+  bib:
+    backgroundColor: "{colors.bib}"
+    textColor: "{colors.bib-ink}"
+    rounded: "{rounded.bib}"
+    padding: "18px 28px 22px"
+  bib-band:
     backgroundColor: "{colors.brand}"
     textColor: "{colors.on-brand}"
-    rounded: "{rounded.card}"
-  track-tile:
+    typography: "{typography.label-band}"
+    padding: "10px 28px"
+  bib-band-record:
+    backgroundColor: "{colors.record}"
     textColor: "{colors.on-brand}"
-    typography: "{typography.display}"
-    padding: "16px 20px 24px"
-  track-tile-phone:
-    typography: "{typography.display-phone}"
-    padding: "12px 10px 18px"
-  card:
+    typography: "{typography.label-band}"
+    padding: "7px 14px"
+  sheet:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
-    rounded: "{rounded.card}"
-    padding: "20px"
-  card-phone:
+    rounded: "{rounded.sheet}"
     padding: "{spacing.pad}"
-  nav-tab:
-    textColor: "{colors.text-muted}"
-    typography: "{typography.tab-label}"
+  tab-bar:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.on-ink-muted}"
     height: "{spacing.tabbar}"
-  nav-tab-active:
-    backgroundColor: "{colors.brand}"
-    textColor: "{colors.on-brand}"
-    rounded: "{rounded.pill}"
-  nav-pill:
-    textColor: "{colors.text-muted}"
-    rounded: "{rounded.pill}"
-    padding: "8px 14px"
-  nav-pill-active:
-    backgroundColor: "{colors.brand}"
-    textColor: "{colors.on-brand}"
-    rounded: "{rounded.pill}"
-    padding: "8px 14px"
-  toggle:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.pill}"
-    padding: "4px"
-  toggle-option:
-    textColor: "{colors.text-muted}"
-    rounded: "{rounded.pill}"
-    padding: "7px 16px"
-  toggle-option-checked:
-    backgroundColor: "{colors.brand}"
-    textColor: "{colors.on-brand}"
-    rounded: "{rounded.pill}"
-    padding: "7px 16px"
+  tab-active:
+    backgroundColor: "{colors.bib}"
+    textColor: "{colors.bib-ink}"
+    rounded: "{rounded.bib}"
+  nav-link-active:
+    backgroundColor: "{colors.text}"
+    textColor: "{colors.bg}"
+    rounded: "{rounded.bib}"
+    padding: "10px 14px"
+  toggle-active:
+    backgroundColor: "{colors.text}"
+    textColor: "{colors.bg}"
+    padding: "9px 16px"
   badge:
     backgroundColor: "{colors.surface-2}"
     textColor: "{colors.text-muted}"
     typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    padding: "2px 9px"
-  badge-pr:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.pill}"
-    padding: "2px 9px"
-  speed-bar:
-    backgroundColor: "{colors.surface-2}"
-    rounded: "{rounded.bar}"
-    height: "8px"
-  speed-bar-fill:
-    backgroundColor: "{colors.zone-race}"
-    rounded: "{rounded.bar}"
-  zone-band:
-    backgroundColor: "{colors.surface-2}"
-    rounded: "{rounded.band}"
-    height: "12px"
-  tooltip:
-    backgroundColor: "{colors.text}"
-    textColor: "{colors.surface}"
+    padding: "2px 8px"
+  badge-record:
+    backgroundColor: "{colors.record}"
+    textColor: "{colors.on-brand}"
     typography: "{typography.label}"
-    rounded: "{rounded.tooltip}"
-    padding: "5px 9px"
+    padding: "2px 8px"
 ---
 
 # Design System: David Zhou · Running
 
 ## Overview
 
-**Creative North Star: "Night Track"**
+**Creative North Star: "The Race Bib"**
 
-The site is a floodlit 400 m track. The headline numbers of every page sit in lanes on a track-blue field, split by white lane lines, each lane topped by a small Oswald lane number and closed by a dashed start line. Everything else is calm cards on a dark night ground (or a pale infield in light mode), so the track panel is the one loud object on any screen.
+Every headline number on the site is printed on a race bib pinned to the page: a Tyvek-white sheet with a coloured top band, a huge condensed black number, four pin holes and, on the home bib, a perforated tear-off. The bib is a real object, so it behaves like one: it stays white in both colour schemes, it casts a soft shadow, and on the home page it settles onto its pins once on load and rests a fraction of a degree off true.
 
-Dark is the scheme designed first; light is its daytime twin with identical roles. Density is moderate: a single column on phones, two columns from 720 px, three for small multiples from 960 px. Colour is never decoration. Each hue answers one question (how far, how hard, how fast compared with before), and a reader who learns the key once can read every page.
+Around the bibs, the page is asphalt: a cool grey ground in daylight, near-black at night. Everything that is not a bib is a square-cut flat sheet with a hairline edge, so the bibs are the only lifted, rounded, shadowed things on screen. Density is moderate; the numbers are huge and the supporting prose is short and plain.
 
-The site speaks to non-runners, so every chart has a plain-language heading and a one-sentence note under it. Visual weight follows that: numbers are big and condensed, words are plain system sans.
+Colour carries meaning. Electric blue is the bib band, the distance charts and links. Green, amber and red are the pace zones (easy, steady, race pace), and red also marks a record. Nothing else is coloured.
 
 **Key Characteristics:**
-- One track panel per page, at the top, with up to three lanes of headline numbers.
-- Oswald (self-hosted) for numerals only; system sans for all words.
-- Colour by meaning: distance blue, zone green / amber / red, accent for records, trends and links.
-- Flat cards with a soft two-layer shadow and a 14 px radius; pills for every control.
-- Dark-first, with an AA-tested light scheme.
+- Numbers in Archivo at 62% width and 900 weight, black on Tyvek white.
+- Uppercase tracked Archivo for bands, nav and sheet headings; the system sans for prose.
+- Bibs lifted (6px corners, soft shadow, pin holes); sheets flat (2px corners, 1px hairline, no shadow).
+- Asphalt ground that darkens at night; the bibs do not.
+- Ink-black phone tab bar with a white bib chip on the active tab.
 
 ## Colors
 
-A night-blue palette with one saturated field (the track) and four meaning-bearing signal hues. Light values are in the frontmatter as the bare names; dark values carry the `-dark` suffix and override the same CSS custom property under `prefers-color-scheme: dark`.
+A neutral asphalt-and-Tyvek field with one electric blue and three pace-zone signals.
 
 ### Primary
-- **Track Blue** (`brand` / `brand-dark`): the field of the track panel, the filled pill behind the active nav tab, and the checked option of a toggle (the Records mode toggle, the Routes year switcher). Text on it is always `on-brand` or `on-brand-muted`.
-- **Record Blue** (`accent` / `accent-dark`): links in card headings, PR results and badges, the Races countdown, focus rings, and the line colour of PR-history, pace-at-same-effort and heart-rate charts.
+- **Electric Bib Blue** (brand / accent / chart-ink): the top band of every bib, distance marks in the calendar, weekly and monthly charts, the run route, links in sheet headings, the focus ring and caret. In dark mode the accent and chart ink lift to a lighter periwinkle (accent-dark, chart-ink-dark) for contrast on night asphalt; the band itself stays the same blue.
 
-### Secondary
-- **Chart Ink** (`chart-ink` / `chart-ink-dark`): distance, and only distance. The daily heatmap, weekly bars, monthly bars, legend swatches and the route outline.
-
-### Tertiary
-- **Easy Green** (`zone-easy`): easy pace.
-- **Steady Amber** (`zone-steady`): steady pace (in code the zone key is `tempo`).
-- **Race Red** (`zone-race`): race pace, and the speed bars in Home's Fastest times.
+### Tertiary (signals)
+- **Easy Green** (zone-easy): easy running in the zone stripe, zone bars and run-page km levels.
+- **Steady Amber** (zone-steady): steady running; on line keys it is drawn dashed.
+- **Race Red** (zone-race): race pace, drawn thicker on line keys; also the text colour of a record time.
+- **Record Red** (record): the band of a new-record bib and the fill of a current-record badge, always with white text, identical in both schemes.
 
 ### Neutral
-- **Night Ground / Pale Infield** (`bg-dark` / `bg`): the page ground. `Base.astro` mirrors both values into the two `theme-color` metas by hand.
-- **Card Surface** (`surface`): cards, the phone tab bar, the toggle track.
-- **Empty Lane** (`surface-2`): the unfilled track under every bar, badges, the route backdrop.
-- **Ink** (`text`) and **Muted Ink** (`text-muted`): body copy and labels, notes, axis text.
-- **Lane Rule** (`line`): table row dividers, chart gridlines, the tab bar's top border.
-- **Lane Line** (`lane-line`): the white rule between track lanes; the start line is `on-brand` mixed to 45%.
+- **Asphalt** (bg / bg-dark): the page ground.
+- **Sheet** (surface / surface-dark): sheet backgrounds, the toggle track.
+- **Empty Bar** (surface-2): unfilled bars, the route plate, neutral badges.
+- **Ink** (text, ink): body text and the phone tab bar; pure black for the tab bar at night.
+- **Muted Ink** (text-muted): labels, notes, intros, axis text.
+- **Hairline** (line): sheet borders, table rules, gridlines.
+- **Tyvek** (bib): the bib face and the active phone tab chip.
+- **Bib Ink / Bib Muted** (bib-ink, bib-muted): text printed on a bib.
 
 ### Named Rules
-**The One Meaning Rule.** A hue means one thing across the whole site: chart ink is distance, the three zone colours are easy / steady / race pace, the accent is records, fitness trends and links. A new chart picks its colour by what it measures, never for variety.
+**The Tyvek Rule.** A bib is white in both schemes. Inside a bib, the zone colours and accent are re-declared to their light values, because the bib is always a light object.
 
-**The Red Speed Bar Rule.** The Fastest times bars on Home are race red on purpose (the user asked to keep them): a fastest time is race speed. This is the one place red marks something other than a zone row or zone level.
+**The Signal Rule.** Green, amber and red mean pace zones; red additionally marks a record. Do not use them for decoration, status or emphasis of anything else.
 
-**The Tested Pair Rule.** `tests/tokens.test.ts` is the contrast contract in both schemes: `text` and `text-muted` reach 4.5:1 on `bg` and `surface`; `accent` reaches 4.5:1 on both; `on-brand` and `on-brand-muted` reach 4.5:1 on `brand`; each zone colour reaches 3:1 on `bg` and `surface`, and the three zones stay at least 90 apart in RGB distance. A new token pair used for text joins this test.
+**The Blue Is Distance Rule.** Distance charts are always the brand blue; progression, fitness and heart-rate charts use the accent.
 
 ## Typography
 
-**Display Font:** Oswald 500–700, self-hosted woff2 under `public/fonts/oswald` with `OFL.txt` beside it (fallback Arial Narrow, then the system stack)
-**Body Font:** the system sans stack (-apple-system, Segoe UI, Roboto, Helvetica Neue, Arial)
+**Display Font:** Archivo variable (wdth 62–125, wght 100–900, self-hosted), falling back to Arial Narrow then the system sans.
+**Body Font:** the system sans stack (-apple-system, Segoe UI, Roboto, Helvetica Neue, Arial).
 
-**Character:** Condensed athletic numerals, like the painted lane numbers and a stadium scoreboard, against plain, unbranded words. The body sets `tabular-nums` globally so columns of times line up.
+**Character:** Archivo, crushed to 62% width at 900 weight, is the bib printer's numeral: dense, black, legible from across a start corral. The system sans does the quiet explaining around it. All figures are tabular.
 
 ### Hierarchy
-- **Display** (700, `clamp(2rem, 10.5vw, 2.5rem)` on phones, 2.75rem from 720 px, line-height 1): the lane numbers in the track panel and the Races countdown. A lane value longer than five characters drops to 1.75rem on phones.
-- **Numeral** (Oswald 700, 1.375rem): fastest times, race results, run stats, zone percentages (at 1.125rem).
-- **Lane number** (Oswald 600, 0.75rem, `on-brand-muted`): the 1 / 2 / 3 counter at the head of each lane.
-- **Headline** (system 800, 1.75rem, -0.01em): page titles and the run page title.
-- **Title** (system 700, 1.125rem): card headings, with a right-aligned label or link on the same baseline; the site name.
-- **Body** (system 400, 0.9375rem / 1.45): prose. Notes and intros cap at 62–70ch.
-- **Label** (system 400, 0.8125rem, `text-muted`): definitions, axis text, notes, units, badges, tooltips.
+- **Display** (900, clamp(6rem, 34vw, 9.5rem), 11rem from 720px, 62% width): the one hero number on the home bib.
+- **Bib lead** (900, clamp(4.5rem, 24vw, 7rem), 8rem from 720px): the lead number on page bibs.
+- **Headline** (900, clamp(2.5rem, 12vw, 3.5rem), 0.9, 62% width, uppercase): page titles and run titles.
+- **Number** (900, clamp(2rem, 9.5vw, 3.5rem), 3.25rem from 720px, 62% width): secondary bib numbers; values longer than five characters step down to clamp(1.5rem, 7vw, 3.5rem). Record times on mini bibs at clamp(2.5rem, 13vw, 3.25rem).
+- **Title** (900, 1.25rem, 75% width, uppercase, 0.03em): sheet headings and section heads, with a muted label or blue link aligned to the baseline at the right.
+- **Band label** (800, 0.75rem, 85–90% width, uppercase, 0.1–0.16em): bib bands, nav links, toggle labels, the caption under a lead number.
+- **Body** (400, 0.9375rem, 1.45): prose; intros cap at 62ch, notes at 70ch.
+- **Label** (400, 0.8125rem): captions, table heads, units, notes.
 
 ### Named Rules
-**The Numbers Wear Oswald Rule.** Oswald is for numerals: lane numbers, times, distances, counts. Words, headings and labels stay in the system sans.
-
-**The Self-Hosted Rule.** Fonts load only from the site's own base path, each with its licence file beside it; `tests/shell.test.ts` fails the build on any third-party URL or a font without a licence.
+**The Printed Number Rule.** Any number a stranger should read first is set in Archivo 900 at 62–75% width. Prose and table cells stay in the system sans.
 
 ## Layout
 
-A single centred column (max 1040 px, side padding 16 px or the safe-area inset) holding a vertical stack of blocks: page head, track panel, cards. The block gap is 12 px on phones and 16 px from 720 px. From 720 px, card pairs sit in a two-column grid; small multiples (PR progressions, run charts) go to three columns from 960 px. A lone child in a column row spans the full width.
-
-The site must work at 360 px. Wide charts (heatmap, weekly and monthly bars) never widen their card: they scroll horizontally inside it, open at the right-hand (newest) end, and fade in from the left over 28 px. Narrow charts (progression, pace, heart rate, pace trend) are drawn at the phone card's inner width (296 px) and never scale up.
-
-The breakpoint is 720 px for everything structural: nav, columns, tile padding, card padding.
+A single column inside a 1040px wrap with 16px side padding (respecting safe-area insets), 20px between sections on phones and 24px from 720px. The one breakpoint that changes structure is 720px: sheets pair into two columns, the home hero bib and the fastest-times wall sit side by side (1.1fr / 1fr), stat rows go from two to four, and the nav moves from the bottom tab bar to the header. At 960px chart grids go to three columns. Fastest times are a two-column grid of mini bibs at every width. Wide charts scroll inside their sheet, open at the newest (right) end, and fade in at the left edge.
 
 ## Elevation & Depth
 
-Flat cards lifted slightly by one soft, two-layer ambient shadow, stronger in dark mode so cards read against the night ground. The track panel, cards, the toggle and the tooltip share it; nothing else casts one. Depth otherwise comes from tone: `surface` on `bg`, `surface-2` lanes inside cards.
+A two-material hybrid. Bibs are lifted paper: a soft contact shadow and a longer falling shadow, deeper at night. Everything else is flat and separates by tone and a 1px hairline. Mini bibs in the fastest-times wall carry only the light sheet shadow, so the hero stays the most lifted thing on the page.
 
 ### Shadow Vocabulary
-- **Ambient lift, light** (`box-shadow: 0 1px 2px rgb(13 23 38 / 0.06), 0 4px 12px rgb(13 23 38 / 0.06)`)
-- **Ambient lift, dark** (`box-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 16px rgb(0 0 0 / 0.25)`)
+- **Bib** (`0 1px 1px rgb(11 11 12 / 0.12), 0 12px 28px -10px rgb(11 11 12 / 0.3)`; dark `0 1px 1px rgb(0 0 0 / 0.5), 0 14px 30px -10px rgb(0 0 0 / 0.7)`): full-size bibs.
+- **Light** (`0 1px 0 rgb(11 11 12 / 0.06), 0 2px 6px rgb(11 11 12 / 0.05)`; dark `0 1px 0 rgb(0 0 0 / 0.4)`): mini bibs and the chart tooltip.
 
 ### Named Rules
-**The One Shadow Rule.** There is one shadow token, `--shadow`, and it doesn't change on hover. No hard offsets, no glows.
+**The Only Bibs Lift Rule.** Sheets never take a shadow. If it is lifted, it is a bib.
 
 ## Shapes
 
-Softly rounded containers (14 px) and fully rounded controls (999 px pills). Bars are rounded tracks with a rounded fill (8 px speed bars at 4 px radius, 12 px zone bands at 6 px). Lane geometry is drawn with straight rules only: 2 px solid white between lanes and a 2 px dashed start line near the bottom of each lane. Nav icons are line drawings on a 24 px grid in one 1.75 px round-capped stroke.
+Bibs have die-cut 6px corners, four pin holes drawn as radial gradients (14px, 10px on mini bibs) at the corners below the band, and on the home bib a 2px dashed perforation above the tear-off. Sheets, the toggle and its track are square-cut at 2px with a 1px hairline. Bars and swatches round to 2px. A missing record is a ghost bib: transparent, a 2px dashed hairline outline, muted text. The nav chips and the focus ring take soft corners (6px and 4px).
 
 ## Components
 
-### Track panel (signature)
-The track-blue field split into up to three equal lanes (`Track.astro`; Home writes the same markup inline). Each lane stacks: the lane number, the big numeral, a muted definition, and an optional sub-line, closed by the dashed start line. Lane padding is 12/10/18 px on phones and 16/20/24 px from 720 px. Every page but Home opens with a page head (title and one plain sentence) above it.
+### Bib (signature)
+Tyvek face, blue band across the top with two items spread to its ends (what and who, or distance and plain-language length), then a grid of number tiles separated by faint 1px rules. With more than one value, the first is the lead and spans the full width, centred, with an uppercase band-label caption. The home hero adds the pace-zone stripe (14px, green/amber/red by share) and a tear-off with the goal and a countdown. The hero rests at -0.4deg and settles onto its pins once on load (900ms, cubic-bezier(0.16, 1, 0.3, 1), from 16px higher and -2.5deg); reduced motion skips it.
 
-### Cards
-- **Corner Style:** 14 px.
-- **Background:** `surface`, with the ambient shadow.
-- **Internal Padding:** 16 px on phones, 20 px from 720 px.
-- **Heading:** title on the left, a muted label or an accent "→" link on the right, on one baseline.
-- **Footer:** an optional `.note` in label size and muted ink, explaining the chart in plain words.
+### Mini bib (fastest times)
+A two-up wall of small bibs: band with event and plain distance, a centred record time, a short "how" line. A record from the last 30 days swaps the band to record red reading "New record".
+
+### Sheets
+2px corners, surface background, 1px hairline, 16px padding (22px from 720px), no shadow. Heading in the title style with a muted label or a blue "→" link at the right.
 
 ### Navigation
-One `<nav>`, at most five tabs, each an icon and a text label; the five are full (Home, Records, Races, Training, Routes). A tab is also current on the pages under it (`/routes/2025/` marks Routes); Home only on itself. Under 720 px it's a fixed bottom tab bar (64 px plus the safe-area inset) on `surface` with a top rule, labels at 0.6875rem 600; the active tab's icon sits in a filled `brand` pill with `on-brand` stroke. From 720 px it moves into the header as pills (8 px 14 px, 20 px icons); the active pill is filled `brand`. Inactive tabs are `text-muted`, `text` on hover. The current page carries `aria-current="page"`.
+- **Phones:** a fixed ink tab bar (66px plus the safe area) with five icon-over-label tabs (Home, Records, Races, Training, Routes; that is the most it holds) in muted on-ink; the active tab becomes a Tyvek chip with bib ink. Icons are 22px line drawings on a 24px grid, 1.75px stroke.
+- **720px and up:** header links in muted text with 18px icons; hover goes to full text; the active link inverts to text-on-background.
+- A tab is also current on the pages under it (`/routes/2025/` marks Routes); Home only on itself. The current tab carries `aria-current="page"`.
 
-### Toggle (Records page) and year switcher (Routes)
-A segmented pill on `surface` with the ambient shadow; options are visually hidden radios with pill labels, the checked one filled `brand`. It works without JavaScript: the checked radio shows the matching pre-rendered block via `:has()`. The Routes year switcher is the same track holding links: the current year is filled `brand` with `aria-current="page"`; the options themselves cast no shadow.
+### Toggle
+A segmented control on a sheet-cornered track; labels in band-label style; the checked option inverts to text-on-background like the active nav link. The Routes year switcher is the same control holding links, the current year inverted and `aria-current="page"`.
 
 ### Route pictures (Routes)
-- **Place picture:** every route of one place drawn together on `surface-2` (10 px radius), each route its own `chart-ink` path at 0.35 opacity and 1.5 px non-scaling stroke, so often-run streets stack brighter. Framed on where most runs go (the 10th–90th percentile of each run's extent) and clipped there; labelled by dates ("Main area · 360 runs since Aug 2024"), never by city. The figure is `role="img"` with the label in its `aria-label`; the visible label is a plain paragraph (a figcaption would forbid the role). Up to three sit side by side from 720 px; on phones they stack.
-- **Route tile:** a link card on `surface-2` (10 px radius, 6 px padding) holding a 96 px route outline in `chart-ink` (2 px stroke), the short date in label type and the km in the numeral style; three to a row on a 360 px phone. Hover rings it in `accent`. Tiles sit in one card per month, headed by the month name with its run count as the muted label.
+- **Place picture:** every route of one place drawn together on surface-2 (2px corners), each route its own chart-ink path at 0.35 opacity and 1.5px non-scaling stroke, so often-run streets stack brighter. Framed on where most runs go (the 10th–90th percentile of each run's extent) and clipped there; labelled by dates ("Main area · 360 runs since Aug 2024"), never by city. The figure is `role="img"` with the label in its `aria-label`; the visible label is a plain paragraph (a figcaption would forbid the role). Up to three side by side from 720px; stacked on phones.
+- **Route tile:** a link on surface-2 (2px corners) holding a 96px route outline in chart-ink (2px stroke), the short date in label type and the km in the condensed numeral style; three to a row on a 360px phone; hover rings it in accent. Tiles sit in one sheet per month, headed by the month with its run count as the muted label.
 
-### Bars and zone rows
-- **Speed bar** (Home, Fastest times): 8 px rounded track in `surface-2`, race-red fill scaled to the fastest record's speed.
-- **Zone row** (Home and Training, "Easy or hard?"): three lanes in the order easy, steady, race pace. Each has a name and plain rule above a 12 px bar in its zone colour, then the percentage in Oswald and the hours.
-- In forced-colours mode, fills become `CanvasText`.
+### Badges and record marks
+Neutral badges sit on surface-2 in muted text with 4px corners. A current record badge is record red with white bold text. Record times in tables and race lists are set in race red.
 
-### Charts
-Observable Plot SVG coloured through `currentColor`, so a chart takes its hue from its class (distance → chart ink; progression, pace trend, heart rate → accent; run pace → text with zone-coloured km levels). Completed bars at 0.55 opacity, the in-progress period at 0.25. Averages are a 2 px line in `text` over a 5 px `surface` halo. Dots are 3–3.5 px with a 1.5 px `surface` ring. Gridlines use `line`. On the run pace chart each km's average is a level line: easy solid 3 px, steady dashed (5 3) 3 px, race solid 4 px; the zone key below repeats those strokes. The heatmap steps chart ink through five opacities (0.07 to 1) for rest day to long run.
-
-### Tooltips
-Every data mark carries a title; a transparent full-height or Voronoi hit area makes short and empty marks reachable. The shared script turns titles into a fixed tooltip on hover and on tap: `text` background, `surface` ink, 8 px radius, label size, clamped to the viewport.
-
-### Tables
-Full width, no outer border; muted label-size headers, 1 px `line` rule above each row, numbers right-aligned and nowrap. PR rows show the time in the numeral style with a badge underneath.
-
-### Badges
-Label-size pills on `surface-2` in muted ink. A current PR badge is filled `accent` with `surface` text at 700.
+### Zone bars
+Each pace zone is a lane: name and plain explanation, a 12px bar on surface-2 filled in its zone colour, the share in Archivo, the hours as a label. In forced-colors mode fills become CanvasText.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** open every page with one track panel of at most three lanes, on `brand`, with lane numbers and lane lines.
-- **Do** pick a chart's colour by what it measures: chart ink for distance, zone colours for pace zones, accent for records and trends.
-- **Do** set numbers in Oswald and words in the system sans, with tabular figures.
-- **Do** give every chart a plain-language heading, a one-sentence note, and tooltips that also work on tap.
-- **Do** keep wide charts scrolling inside their card, opening at the newest end with the left fade.
-- **Do** add any new text-colour pair to `tests/tokens.test.ts` and keep it at AA in both schemes.
-- **Do** check every layout at 360 px and at the 720 px switch.
+- **Do** put the number a stranger should read first on a bib, in Archivo 900 at 62% width.
+- **Do** keep bibs Tyvek white in dark mode and re-declare light zone colours inside them.
+- **Do** keep sheets flat and square-cut (2px, 1px hairline) so the bibs are the only lifted objects.
+- **Do** colour distance in the brand blue and pace in the zone colours, with steady dashed and race thicker on line keys.
+- **Do** mark a record in red only: race-red text, or a record-red band or badge with white text.
+- **Do** let motion be the one settle of the hero bib, skipped under reduced motion.
 
 ### Don't:
-- **Don't** load anything from a third party: no web-font CDN, no analytics, no remote images.
-- **Don't** add a sixth nav tab or a second `<nav>`.
-- **Don't** use a zone colour, chart ink or the accent for decoration or variety. Red outside zones belongs only to Home's speed bars.
-- **Don't** put `brand` behind anything except the track panel, the active nav tab and the checked toggle option.
-- **Don't** add shadow variants, hover lifts or hard offsets; there is one shadow.
-- **Don't** scale narrow charts up past their drawn width.
+- **Don't** use green, amber or red for anything but pace zones and records.
+- **Don't** give a sheet a shadow or the 6px bib corner.
+- **Don't** tint a bib for dark mode or print a bib band in any colour but brand blue or record red.
+- **Don't** set prose or table cells in condensed Archivo.
+- **Don't** mark a record with the blue accent.

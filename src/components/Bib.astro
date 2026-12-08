@@ -1,0 +1,18 @@
+---
+// A race bib: Tyvek white in both schemes, the band printed in blue, the first number at bib scale and the rest smaller.
+interface Lane { num: string; label: string; unit?: string; sub?: string }
+interface Props { lanes: Lane[]; label: string; band?: string }
+const { lanes, label, band = label } = Astro.props;
+---
+<section class="bib" aria-label={label}>
+  <p class="bib-band" aria-hidden="true">{band}</p>
+  <dl class="tiles" style={`grid-template-columns:repeat(${Math.max(lanes.length - 1, 1)},minmax(0,1fr))`}>
+    {lanes.map((l, i) => (
+      <div class={i === 0 && lanes.length > 1 ? 'tile lead' : 'tile'}>
+        <dt>{l.label}</dt>
+        <dd class={l.num.length > 5 ? 'num long' : 'num'}>{l.num}{l.unit && <span class="unit">{l.unit}</span>}</dd>
+        {l.sub && <dd class="sub">{l.sub}</dd>}
+      </div>
+    ))}
+  </dl>
+</section>

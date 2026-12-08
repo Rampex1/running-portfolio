@@ -43,8 +43,8 @@ A personal running site that updates itself from a COROS watch, with no manual i
 
 ## Brand Commitments
 - **Name:** the header shows "David Zhou".
-- **Visual standard (redesign, 2026-12-07):** the craft level of athlete apps such as Smashrun and intervals.icu, in the site's own world, Night Track: a floodlit blue track with headline numbers in lanes, dark-first with a pale light scheme. Colour always means something: green easy, amber steady, red race pace. None of any app's branding is used (no Strava orange, no logos).
-- **Voice:** plain language for non-runners. Say "half marathon", "fastest stretch of a longer run", "personal record"; when a runner's term is needed (PR, pace /km), explain it once in a short sentence. Third person in page copy. Still no hype and no exclamation marks.
+- **Visual standard (redesign, 2026-12-08, replacing Night Track):** the craft level of athlete apps such as Smashrun and intervals.icu, in the site's own world, Race Bib: headline numbers printed on Tyvek-white race bibs with a blue top band and pin holes, condensed black bib numerals, an asphalt ground, light and dark following the OS. Colour always means something: green easy, amber steady, red race pace, and red marks a new record. None of any app's branding is used (no Strava orange, no logos).
+- **Voice:** plain language for non-runners. Say "half marathon", "fastest stretch of a longer run", "personal record"; when a runner's term is needed (PR, pace /km), explain it once in a short sentence. Third person in page copy. Records and milestones may be celebrated ("New record"), always with the true number beside the words (loosened 2026-12-08).
 
 ## Evidence on Hand
 - **Runs:** 724 runs from 2024-01 to now, in `data/runs/<year>/*.json`, with splits, best efforts, HR and pace series, and the encoded route.

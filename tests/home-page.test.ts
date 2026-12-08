@@ -66,8 +66,9 @@ test('a tile shows the YTD kilometres rounded, with en-US grouping', () => {
   assert.ok(tiles().some((t) => hasNumber(t, n) && /km/i.test(t)), `no tile with ${n} km`);
 });
 
-test('a tile shows the all-time run count', () => {
-  const n = site.totals.allTime.runs;
+// Redesign (Race Bib): the hero bib is one season, so it counts this year's runs (it was the all-time count).
+test("a tile shows this year's run count", () => {
+  const n = site.totals.ytd.runs;
   assert.ok(tiles().some((t) => (hasNumber(t, String(n)) || hasNumber(t, n.toLocaleString('en-US'))) && /run/i.test(t)), `no tile with ${n} runs`);
 });
 

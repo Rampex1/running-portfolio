@@ -1,5 +1,5 @@
 // M12 /routes: build the real site once into a temp dir and check /routes/ (the newest year plus the place pictures)
-// and /routes/<YYYY>/ (every other year): the route grid per month, the month headings, the lane panel, the year links,
+// and /routes/<YYYY>/ (every other year): the route grid per month, the month headings, the bib, the year links,
 // the nav, the page size and the JS budget, against loadSite plus lib/routes.ts. The build runs with TZ_HOME unset, so
 // both sides use America/Toronto. Coordinates and polylines are never printed.
 import { before, test } from 'node:test';
@@ -160,10 +160,10 @@ for (const year of [NEWEST, ...PAST]) {
     }
   });
 
-  test(`${label}: the lane panel shows the run count, total km and longest run that year`, () => {
-    const track = block(read(year), 'section', classes('track'));
-    assert.ok(track, 'no <section class="track">');
-    const t = text(track);
+  test(`${label}: the bib shows the run count, total km and longest run that year`, () => {
+    const bib = block(read(year), 'section', classes('bib'));
+    assert.ok(bib, 'no <section class="bib">');
+    const t = text(bib);
     const runs = routed(year);
     assert.ok(hasNum(t, String(runs.length)), `no run count ${runs.length} in "${t}"`);
     const total = km(runs.reduce((n, r) => n + r.distance_m, 0), 0);

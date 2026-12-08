@@ -2,7 +2,7 @@
 // Run detail (R5, design §5.5): one page per visible run; a race uses the same page with its result in the header.
 // Date only, never the start time: with full routes public (D15), start times would publish a daily routine.
 import Base from '../../layouts/Base.astro';
-import Track from '../../components/Track.astro';
+import Bib from '../../components/Bib.astro';
 import { site } from '../../site.ts';
 import { hrChart, paceChart } from '../../charts.ts';
 import { LABEL, day, km, pace, signed, time } from '../../format.ts';
@@ -37,7 +37,7 @@ const kmh = run.moving_s > 0 ? ((run.distance_m / run.moving_s) * 3.6).toFixed(1
 const lanes = [
   { num: km(run.distance_m, 2), label: 'km' },
   { num: time(run.moving_s), label: 'time running' },
-  { num: pace(run.moving_s, run.distance_m), label: 'pace', sub: `/km${kmh ? ` · ${kmh} km/h` : ''}` },
+  { num: pace(run.moving_s, run.distance_m), label: 'pace', unit: '/km', sub: kmh ? `${kmh} km/h` : undefined },
 ];
 const stats = [
   run.elapsed_s - run.moving_s > 2 && { label: 'Time incl. stops', value: time(run.elapsed_s) },
@@ -69,7 +69,7 @@ const hmPace = site.prs.races.HM && run.sport !== 'treadmill' && run.splits.leng
     </p>
   </div>
 
-  <Track label="Run summary" lanes={lanes} />
+  <Bib label="This run" band={`${day(run.start)}${SPORT[run.sport] ? ` · ${SPORT[run.sport]}` : ''}`} lanes={lanes} />
   {stats.length > 0 && (
     <section class="card" aria-label="More about this run">
       <dl class="stats run-stats">

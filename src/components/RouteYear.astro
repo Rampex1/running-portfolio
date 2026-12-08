@@ -1,7 +1,7 @@
 ---
-// One year of routes (M12): the lane panel, the year switcher, then every route that year as a thumbnail, by month.
-// The `places` slot (only on /routes/) sits between the lanes and the years.
-import Track from './Track.astro';
+// One year of routes (M12): the bib, the year switcher, then every route that year as a thumbnail, by month.
+// The `places` slot (only on /routes/) sits between the bib and the years.
+import Bib from './Bib.astro';
 import { BASE, newestYear, site } from '../site.ts';
 import { day, km } from '../format.ts';
 import { routeShape } from '../../lib/home.ts';
@@ -19,7 +19,7 @@ const parts = (iso: string) => { const d = day(iso); return [d.slice(0, d.lastIn
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
 const S = 96;
 ---
-<Track label={`Routes in ${year}`} lanes={[
+<Bib label={`Routes in ${year}`} lanes={[
   { num: String(routed.length), label: `outdoor runs in ${year}` },
   { num: km(total, 0), label: 'km outdoors' },
   { num: km(longest, 1), label: 'km, longest run' },

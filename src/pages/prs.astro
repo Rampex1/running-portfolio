@@ -2,7 +2,7 @@
 // PRs (R4): current PR per distance, its progression, each step's improvement and the Riegel equivalence panel.
 // Both modes are pre-rendered; the radio toggle switches them with CSS only (design §5.5), so it works without JS.
 import Base from '../layouts/Base.astro';
-import Track from '../components/Track.astro';
+import Bib from '../components/Bib.astro';
 import { relative } from '../scripts/clock.ts';
 import { BASE, TZ, site } from '../site.ts';
 import { progression } from '../charts.ts';
@@ -38,7 +38,7 @@ const lanes = [
     <h1 class="page-title">Personal records</h1>
     <p class="intro">A personal record (PR) is the fastest he has ever run a distance. Each one below came from his watch or an official race result.</p>
   </div>
-  <Track label="Headline records" lanes={lanes} />
+  <Bib label="Best races" lanes={lanes} />
 
   <fieldset class="toggle">
     <legend class="sr-only">Which results count</legend>
