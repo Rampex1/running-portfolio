@@ -118,6 +118,7 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
     <div class="scroll" tabindex="0" aria-label="Weekly distance chart, scrollable">
       <figure class="chart weekly" aria-label="Kilometres per week, last 52 weeks, with the 4-week average"><Fragment set:html={weeklyBars(weeks)} /></figure>
     </div>
+    <p class="note"><a href={`${BASE}training/`}>Monthly and yearly totals, and pace trends →</a></p>
   </section>
 
   <section class="card" aria-labelledby="recent">

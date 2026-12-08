@@ -220,11 +220,11 @@ Six distances (1K · Mile · 5K · 10K · Half · Marathon), three per row on ph
 - **Best efforts:** what the run counts toward PRs: never a treadmill run's, and a race's own distance is its race time (in the header), not a GPS stretch. An accent "PR" badge marks a row where the run set an all-efforts PR. The HR axis has no direction arrow; higher is not better.
 
 ### Training page
-- **Monthly distance:** bars at 0.55 opacity for every month since the first run, with the y axis on the right, like the weekly chart. The chart fills the desktop card and scrolls on phones, opening at the newest month. The current month's tooltip says "so far".
-- **Pace at 140–149 bpm:** the monthly median pace of outdoor runs of 3 km or more at that average heart rate, as a 2 px ink line with dots, faster up, in the 296 px progression frame. A month with fewer than 3 such runs is a gap. The heading shows the first and the latest value.
-- **Time by pace:** three HTML bars (Race, Tempo, Easy) in ink at 0.55 on an 8 % ink track, each with its share (step 1, 700) and hours. The cut-offs follow the races-only HM PR pace (race up to + 5 s, tempo up to + 35 s), counted in 30 s stretches of running (2:00–15:00 /km) over the last 12 months.
+- **Monthly distance:** bars at 0.55 opacity for every month since the first run, with the y axis on the right, like the weekly chart. The chart fills the desktop card and scrolls on phones, opening at the newest month. Ticks fall on each quarter, and January and July carry the year. The current month is drawn at 0.25 opacity, as is the current week on Home, and its tooltip says "so far".
+- **Pace at 140–149 bpm:** the monthly median pace of outdoor runs of 3 km or more at that average heart rate, as a 2 px ink line with dots, faster up, in the 296 px progression frame, aligned with the card text. A month with fewer than 3 such runs is a gap. Each month's tooltip sits on its own Voronoi cell, so a tap never opens a neighbouring month. The heading shows the first and the latest value.
+- **Time by pace:** three HTML bars (Race, Tempo, Easy) in ink at 0.55 on an 8 % ink track, each with its share (step 1, 700) and hours. The cut-offs follow the races-only HM PR pace (race up to + 5 s, tempo up to + 35 s), counted in 30 s stretches of outdoor running (2:00–15:00 /km; treadmill runs are left out) over the last 12 months. The HM pace is rounded to whole seconds first, so the labelled limits hold exactly.
 - **By year:** Year · km · Runs · Hours · km/week. km/week counts only the weeks the log covers.
-- **Header on phones:** the nav gap tightens under 420 px. The site name never wraps; if there are more pages than fit, the nav scrolls sideways.
+- **Header on phones:** the nav gap tightens under 420 px, and the site name never wraps. Four links fit at 360 px with about 5 px to spare; the nav must not become a scroll container, because that clips its focus rings.
 
 ### Client-updated values
 The static build renders every value; the small clock script then refreshes these in `TZ_HOME` (America/Toronto) so the page stays true between builds:

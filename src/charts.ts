@@ -4,7 +4,7 @@ import * as Plot from '@observablehq/plot';
 import { JSDOM } from 'jsdom';
 import type { Day } from '../lib/home.ts';
 import { splitKm, type Split } from '../lib/efforts.ts';
-import { isRunning } from '../lib/training.ts';
+import { isRunning, monthsBetween } from '../lib/training.ts';
 import { SOURCE, delta, time } from './format.ts';
 
 const { document } = new JSDOM('').window;
@@ -78,7 +78,8 @@ export function weeklyBars(weeks: Week[]): string {
     x: { type: 'band', ticks, tickFormat: (d: string) => MONTHS[+d.slice(5, 7) - 1], tickSize: 0, label: null, padding: 0.25 },
     y: { axis: 'right', grid: true, label: 'km', ticks: 4, tickSize: 0 },
     marks: [
-      Plot.barY(weeks, { x: 'monday', y: 'km', fill: 'currentColor', fillOpacity: 0.55, ariaHidden: true }),
+      Plot.barY(weeks.slice(0, -1), { x: 'monday', y: 'km', fill: 'currentColor', fillOpacity: 0.55, ariaHidden: true }),
+      Plot.barY(weeks.slice(-1), { x: 'monday', y: 'km', fill: 'currentColor', fillOpacity: 0.25, ariaHidden: true }), // in progress
       Plot.lineY(weeks.slice(0, -1), { x: 'monday', y: 'avg4', stroke: 'currentColor', strokeWidth: 5, className: 'avg-halo', ariaHidden: true }),
       Plot.lineY(weeks.slice(0, -1), { x: 'monday', y: 'avg4', stroke: 'currentColor', strokeWidth: 2, className: 'avg', ariaHidden: true }),
       // Full-height transparent hit areas carry the titles, so a short or empty week can still be hovered or tapped.
@@ -149,9 +150,8 @@ function runFrame(end: number, y: Record<string, unknown>, marks: Plot.Markish[]
 // band per split carrying its tooltip.
 
 export function paceChart(series: [number, number][], splits: Split[]): string {
-  const running = isRunning; // lib/training.ts: 2:00–15:00 /km; slower is standing still, faster a GPS spike
   // A median of three neighbours takes out single-bucket GPS spikes; a bucket that isn't running stays a gap.
-  const raw = series.map(([, p]) => (running(p) ? p : NaN));
+  const raw = series.map(([, p]) => (isRunning(p) ? p : NaN));
   const line = series.map(([t], i) => {
     const near = [raw[i - 1], raw[i], raw[i + 1]].filter((p): p is number => p !== undefined && !Number.isNaN(p)).sort((a, b) => a - b);
     return [t, Number.isNaN(raw[i]!) ? NaN : near[Math.floor((near.length - 1) / 2)]!] as [number, number];
@@ -169,7 +169,7 @@ export function paceChart(series: [number, number][], splits: Split[]): string {
   // walking recoveries and a km with a stop in it are clipped (each band's tooltip still gives the true pace).
   const vals = moving.length ? moving : [300];
   const cap = quantile(vals, 0.5) + 120;
-  const sp = bands.map((b) => b.p).filter((p) => running(p) && p <= cap);
+  const sp = bands.map((b) => b.p).filter((p) => isRunning(p) && p <= cap);
   const lo = Math.min(quantile(vals, 0.02), ...sp);
   const hi = Math.min(Math.max(quantile(vals, 0.98), ...sp), cap);
   const { y0: floor, y1, ticks: all } = clockTicks(lo, hi, [10, 15, 30, 60, 120, 300, 600]);
@@ -198,21 +198,22 @@ const monthName = (month: string, year = true) => dateLabel(`${month}-15`, year 
 // Distance per month, every month since the first run; the current month is "so far". Same grammar as weeklyBars.
 export function monthlyBars(months: Month[]): string {
   const last = months.length - 1;
-  const ticks = months.filter((m) => m.month.endsWith('-01') || m.month.endsWith('-07')).map((m) => m.month);
+  const ticks = months.filter((m) => /-(01|04|07|10)$/.test(m.month)).map((m) => m.month); // quarters; Jan and Jul carry the year
   const top = Math.max(...months.map((m) => m.km), 1);
   const title = (m: Month, i: number) => `${monthName(m.month)}${i === last ? ' so far' : ''} · ${km1(m.km)} km · ${m.runs} ${m.runs === 1 ? 'run' : 'runs'}`;
   return Plot.plot({
     document,
-    width: Math.max(months.length * 22 + 40, 864), // fills the desktop card; phones scroll, opening at the newest month
+    width: Math.max(months.length * 22 + 40, 896), // fills the desktop card; phones scroll, opening at the newest month
     height: 180,
     marginLeft: 4,
     marginRight: 40,
     marginBottom: 22,
     style: STYLE,
-    x: { type: 'band', domain: months.map((m) => m.month), ticks, tickFormat: (m: string) => monthName(m, m.endsWith('-01')), tickSize: 0, label: null, padding: 0.25 },
+    x: { type: 'band', domain: months.map((m) => m.month), ticks, tickFormat: (m: string) => monthName(m, /-0[17]$/.test(m)), tickSize: 0, label: null, padding: 0.25 },
     y: { axis: 'right', grid: true, label: 'km', ticks: 4, tickSize: 0 },
     marks: [
-      Plot.barY(months, { x: 'month', y: 'km', fill: 'currentColor', fillOpacity: 0.55, ariaHidden: true }),
+      Plot.barY(months.slice(0, -1), { x: 'month', y: 'km', fill: 'currentColor', fillOpacity: 0.55, ariaHidden: true }),
+      Plot.barY(months.slice(-1), { x: 'month', y: 'km', fill: 'currentColor', fillOpacity: 0.25, ariaHidden: true }), // in progress
       Plot.barY(months, { x: 'month', y: () => top, fill: 'currentColor', fillOpacity: 0, title }),
     ],
   }).outerHTML;
@@ -224,12 +225,7 @@ type TrendPoint = { month: string; pace_s: number; runs: number };
 export function paceTrend(points: TrendPoint[]): string {
   const at = (month: string) => date(`${month}-15`);
   const byMonth = new Map(points.map((p) => [p.month, p]));
-  const line: { d: Date; p: number }[] = [];
-  for (let y = +points[0]!.month.slice(0, 4), m = +points[0]!.month.slice(5, 7); ; m === 12 ? (y++, (m = 1)) : m++) {
-    const month = `${y}-${String(m).padStart(2, '0')}`;
-    line.push({ d: at(month), p: byMonth.get(month)?.pace_s ?? NaN });
-    if (month >= points.at(-1)!.month) break;
-  }
+  const line = monthsBetween(points[0]!.month, points.at(-1)!.month).map((month) => ({ d: at(month), p: byMonth.get(month)?.pace_s ?? NaN }));
   const ps = points.map((p) => p.pace_s);
   const { y0, y1, ticks } = clockTicks(Math.min(...ps), Math.max(...ps), [5, 10, 15, 30, 60]);
   const title = (p: TrendPoint) => `${monthName(p.month)} · ${time(p.pace_s)} /km · ${p.runs} runs`;
@@ -247,7 +243,8 @@ export function paceTrend(points: TrendPoint[]): string {
     marks: [
       Plot.line(line, { x: 'd', y: 'p', stroke: 'currentColor', strokeWidth: 2, ariaHidden: true }),
       Plot.dot(points, { x: (p: TrendPoint) => at(p.month), y: 'pace_s', r: 3, fill: 'currentColor', stroke: 'var(--surface)', strokeWidth: 1.5, ariaHidden: true }),
-      Plot.dot(points, { x: (p: TrendPoint) => at(p.month), y: 'pace_s', r: 9, fill: 'currentColor', fillOpacity: 0, title }),
+      // One Voronoi cell per month carries its tooltip, so neighbouring months never steal each other's tap.
+      Plot.voronoi(points, { x: (p: TrendPoint) => at(p.month), y: 'pace_s', fill: 'currentColor', fillOpacity: 0, stroke: 'none', title }),
     ],
   }).outerHTML;
 }

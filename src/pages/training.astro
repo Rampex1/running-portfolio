@@ -3,8 +3,9 @@
 import Base from '../layouts/Base.astro';
 import { site } from '../site.ts';
 import { monthlyBars, paceTrend } from '../charts.ts';
+import { day } from '../format.ts';
 import { km, time } from '../format.ts';
-import { monthly, paceAtHr, paceBands } from '../../lib/training.ts';
+import { kmPerWeek, monthly, paceAtHr, paceBands } from '../../lib/training.ts';
 
 const DAY = 86_400_000;
 const utc = (d: string) => Date.parse(`${d}T00:00:00Z`);
@@ -17,14 +18,12 @@ const trend = paceAtHr(site.runs);
 const first = site.runs.at(-1)?.start.slice(0, 10) ?? site.today;
 const years = [...site.years].reverse().map((y) => {
   const s = site.totals.byYear[y]!;
-  const from = Math.max(utc(`${y}-01-01`), utc(first));
-  const to = Math.min(utc(`${y}-12-31`), utc(site.today));
-  return { y, s, perWeek: s.distance_m / 1000 / Math.max(1, ((to - from) / DAY + 1) / 7) };
+  return { y, s, perWeek: kmPerWeek(y, s.distance_m, first, site.today) };
 });
 
 // Pace bands over the same 365 days as Home's calendar, relative to the races-only HM PR pace.
 const hm = site.prs.races.HM;
-const hmPace = hm ? hm.time_s / 21.0975 : null;
+const hmPace = hm ? Math.round(hm.time_s / 21.0975) : null; // whole seconds, like the 30 s pace buckets
 const since = iso(utc(site.today) - 364 * DAY);
 const b = hmPace ? paceBands(site.runs, hmPace, since) : null;
 const total = b ? b.race + b.tempo + b.easy : 0;
@@ -32,7 +31,7 @@ const BANDS = hmPace
   ? ([
       { key: 'race', label: 'Race', rule: `≤ ${time(hmPace + 5)} /km` },
       { key: 'tempo', label: 'Tempo', rule: `${time(hmPace + 6)}–${time(hmPace + 35)} /km` },
-      { key: 'easy', label: 'Easy', rule: `slower than ${time(hmPace + 35)} /km` },
+      { key: 'easy', label: 'Easy', rule: `≥ ${time(hmPace + 36)} /km` },
     ] as const)
   : [];
 ---
@@ -40,18 +39,18 @@ const BANDS = hmPace
   <h1 class="page-title">Training</h1>
 
   <section class="card" aria-labelledby="monthly">
-    <h2 id="monthly">Monthly distance <span class="label">{months.length} months since {months[0] && months[0].month.slice(0, 4)}</span></h2>
+    <h2 id="monthly">Monthly distance <span class="label">{months.length} months since {months[0] && day(`${months[0].month}-15`).replace(/^\d+ /, '')}</span></h2>
     <div class="scroll" tabindex="0" aria-label="Monthly distance chart, scrollable">
       <figure class="chart monthly" aria-label="Kilometres per month"><Fragment set:html={monthlyBars(months)} /></figure>
     </div>
   </section>
 
-  <div class="training-pair">
+  <div class="columns">
     {trend.length > 0 && (
       <section class="card" aria-labelledby="pace-hr">
         <h2 id="pace-hr">Pace at 140–149 bpm <span class="label">{time(trend[0]!.pace_s)} → {time(trend.at(-1)!.pace_s)} /km</span></h2>
         <figure class="chart pace-hr" aria-label="Monthly median pace of outdoor runs averaging 140–149 bpm"><Fragment set:html={paceTrend(trend)} /></figure>
-        <p class="note">Median pace of outdoor runs of 3 km or more averaging 140–149 bpm, per month with at least 3 of them. Same effort, lower line: fitter.</p>
+        <p class="note">Median pace of outdoor runs of 3 km or more averaging 140–149 bpm, per month with at least 3 of them. Same effort, higher line: fitter.</p>
       </section>
     )}
     {b && total > 0 && (
@@ -69,7 +68,7 @@ const BANDS = hmPace
             </div>
           ))}
         </div>
-        <p class="note">Bands follow the half-marathon PR pace ({time(hmPace!)} /km): race up to 5 s slower, tempo up to 35 s slower. Counted in 30 s stretches of running.</p>
+        <p class="note">Bands follow the half-marathon PR pace ({time(hmPace!)} /km): race up to 5 s slower, tempo up to 35 s slower. Counted in 30 s stretches of outdoor running (treadmill pace comes from the watch's accelerometer, not GPS).</p>
       </section>
     )}
   </div>

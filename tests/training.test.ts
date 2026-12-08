@@ -245,3 +245,27 @@ test('paceBands of no runs, or runs without a pace series, is all zeros', () => 
   assert.deepEqual(bands([]), { race: 0, tempo: 0, easy: 0 });
   assert.deepEqual(bands([on('2026-06-01')]), { race: 0, tempo: 0, easy: 0 });
 });
+
+// ---- M11 review fixes ----
+test('paceBands rounds a fractional HM pace first, so the labelled cut-offs hold (225.998 → 226)', () => {
+  const r = on('2026-06-01', { pace_series: [[0, 231], [30, 232], [60, 261], [90, 262]] });
+  assert.deepEqual(need('paceBands')([r], 4768 / 21.0975, '2026-01-01'), { race: 30, tempo: 60, easy: 30 });
+});
+
+test('paceBands leaves out treadmill runs (accelerometer pace)', () => {
+  const t = on('2026-06-01', { sport: 'treadmill', pace_series: [[0, 231]] });
+  const o = on('2026-06-01', { sport: 'run', pace_series: [[0, 231]] });
+  assert.deepEqual(need('paceBands')([t, o], 226, '2026-01-01'), { race: 30, tempo: 0, easy: 0 });
+});
+
+test('monthsBetween steps across a year boundary, inclusive', () => {
+  assert.deepEqual(need('monthsBetween')('2025-11', '2026-02-07'), ['2025-11', '2025-12', '2026-01', '2026-02']);
+});
+
+test('kmPerWeek counts only the days the log covers: from the first run, and up to today', () => {
+  const k = need('kmPerWeek');
+  assert.equal(k('2025', 365_000, '2024-08-30', '2026-12-07'), 365 / (365 / 7)); // a whole year
+  assert.equal(k('2024', 124_000, '2024-08-30', '2026-12-07'), 124 / (124 / 7)); // 30 Aug – 31 Dec is 124 days
+  assert.equal(k('2026', 341_000, '2024-08-30', '2026-12-07'), 341 / (341 / 7)); // 1 Jan – 7 Dec is 341 days
+  assert.equal(k('2026', 1_000, '2026-12-07', '2026-12-07'), 1); // one day still divides by at least one week
+});
