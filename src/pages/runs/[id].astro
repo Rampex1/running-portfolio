@@ -49,6 +49,7 @@ const stats = [
     <p class="meta">
       <span>{day(run.start)}</span>
       {SPORT[run.sport] && <span class="badge">{SPORT[run.sport]}</span>}
+      {official?.event && <span>{official.event}</span>}
       {race && (
         <span class="race-line">
           {raceKey && <span>{LABEL[raceKey]}</span>}

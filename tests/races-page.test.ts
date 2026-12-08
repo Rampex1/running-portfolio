@@ -108,6 +108,13 @@ test('data/overrides.json has the official Jean Drapeau 10k result (2234 s on 20
 });
 
 // ---- upcoming card ----
+// The card exists only while a race is set for today or later (approved 2026-12-07): with none set, the content tests
+// skip and the card must be absent, so CI stays green after race day until the next race is entered.
+const none = site.upcoming ? false : 'no upcoming race on or after today in data/overrides.json';
+
+test('without an upcoming race there is no upcoming card', { skip: !none && 'an upcoming race is set' }, () => {
+  assert.equal(block(page(), 'section', classes('card', 'upcoming')), undefined);
+});
 
 const upcoming = () => {
   assert.ok(site.upcoming, 'no upcoming race on or after today in data/overrides.json');
@@ -116,23 +123,23 @@ const upcoming = () => {
   return { u: site.upcoming, card };
 };
 
-test('the upcoming card shows the race name', () => {
+test('the upcoming card shows the race name', { skip: none }, () => {
   const { u, card } = upcoming();
   assert.ok(text(card).includes(u.name), `no "${u.name}" in ${text(card)}`);
 });
 
-test('the upcoming card shows the race date', () => {
+test('the upcoming card shows the race date', { skip: none }, () => {
   const { u, card } = upcoming();
   assert.ok(text(card).includes(day(u.date)), `no "${day(u.date)}" in ${text(card)}`);
 });
 
-test('the upcoming card shows the goal time', () => {
+test('the upcoming card shows the goal time', { skip: none }, () => {
   const { u, card } = upcoming();
   assert.ok(u.goal_s, 'the upcoming race has no goal_s');
   assert.ok(hasTime(text(card), time(u.goal_s)), `no ${time(u.goal_s)} in ${text(card)}`);
 });
 
-test('the upcoming card has an element with data-countdown set to the race date', () => {
+test('the upcoming card has an element with data-countdown set to the race date', { skip: none }, () => {
   const { u, card } = upcoming();
   assert.ok(tags(card, '\\w+').some((t) => t['data-countdown'] === u.date), `no data-countdown="${u.date}"`);
 });
