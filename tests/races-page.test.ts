@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'no
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Overrides } from '../lib/overrides.ts';
+import { parseOverrides, type Overrides } from '../lib/overrides.ts';
 import type { RunRecord } from '../lib/run.ts';
 import { loadSite } from '../lib/site.ts';
 import { day, time } from '../src/format.ts';
@@ -96,9 +96,11 @@ const badges = (s: string, label: string, ...cls: string[]) => blocks(s, 'span',
 
 // ---- data ----
 
-test('data/overrides.json has the upcoming BMO Vancouver Half Marathon', () => {
-  const o = JSON.parse(readFileSync(path.join(repo, 'data/overrides.json'), 'utf8')) as Overrides;
-  assert.deepEqual(o.upcoming, { name: 'BMO Vancouver Half Marathon', date: '2027-05-02', distance: 'HM', goal_s: 4560 });
+// Any upcoming race may be entered (approved 2026-12-07): the file only has to be well-formed, so changing the race
+// never breaks CI.
+test('data/overrides.json, including any upcoming race, passes the overrides validator', () => {
+  const o = parseOverrides(readFileSync(path.join(repo, 'data/overrides.json'), 'utf8'));
+  if (o.upcoming) assert.match(o.upcoming.date, /^\d{4}-\d{2}-\d{2}$/);
 });
 
 test('data/overrides.json has the official Jean Drapeau 10k result (2234 s on 2026-04-18)', () => {
