@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { calendar } from '../lib/home.ts';
 import { loadSite } from '../lib/site.ts';
-import { time } from '../src/format.ts';
+import { day, time } from '../src/format.ts';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const site = loadSite(repo, { tz: 'America/Toronto' });
@@ -58,9 +58,7 @@ const tiles = () => {
   return starts.map((s, i) => text(html.slice(s, starts[i + 1] ?? html.indexOf('</section>', s))));
 };
 
-test('the page shows the bio "Training for a sub-1:16 half marathon."', () => {
-  assert.ok(html.includes('Training for a sub-1:16 half marathon.'));
-});
+// The bio line was dropped at the user's request (2026-12-08).
 
 test('a tile shows the YTD kilometres rounded, with en-US grouping', () => {
   const n = Math.round(site.totals.ytd.distance_m / 1000).toLocaleString('en-US');
@@ -108,8 +106,13 @@ test('the PR strip lists 1500 m, 5K, 10K, Half in that order', () => {
   items.forEach((t, i) => assert.match(t, new RegExp(`(^|\\W)${LABELS[i]}(\\W|$)`), `item ${i}: ${t}`));
 });
 
-test('the PR strip shows the all-efforts record time for each distance', () => {
-  for (const [i, k] of (['1500m', '5k', '10k', 'HM'] as const).entries()) assert.ok(strip()[i]!.includes(time(site.prs.all[k]!.time_s)), `${k}: ${strip()[i]}`);
+// His PBs are race results (user, 2026-12-08: the 10K is 37:14 at Jean Drapeau, not the 37:09 GPS stretch).
+test('the PR strip shows the races-only record time and its date for each distance', () => {
+  for (const [i, k] of (['1500m', '5k', '10k', 'HM'] as const).entries()) {
+    const pr = site.prs.races[k]!;
+    assert.ok(strip()[i]!.includes(time(pr.time_s)), `${k}: ${strip()[i]}`);
+    assert.ok(strip()[i]!.includes(day(pr.date)), `${k}: no ${day(pr.date)} in ${strip()[i]}`);
+  }
 });
 
 test('data/overrides.json ignores the glitchy efforts', () => {

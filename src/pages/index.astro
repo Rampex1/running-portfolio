@@ -25,9 +25,8 @@ const STRIP: { key: DistanceKey; label: string; plain?: string }[] = [
   { key: 'HM', label: 'Half marathon', plain: '21.1 km' },
 ];
 const metres = (k: DistanceKey) => DISTANCES.find((d) => d.key === k)!.m;
-const kmh = (k: DistanceKey, s: number) => (metres(k) / s) * 3.6;
-const fastest = Math.max(...STRIP.map(({ key }) => (site.prs.all[key] ? kmh(key, site.prs.all[key]!.time_s) : 0)));
-const HOW = { race: 'In a race', official: 'Official race result', effort: 'Fastest stretch of a longer run' } as const;
+// Race results only (his PBs): an official result links the race run on its date.
+const raceRun = (date: string) => site.races.find((r) => r.start.slice(0, 10) === date)?.id;
 // A record from the last 30 days is new and gets a badge.
 const fresh = (date: string) => Date.parse(`${site.today}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`) <= 30 * 86_400_000;
 // The goal, in words: "1 hour 16 minutes".
@@ -42,7 +41,6 @@ const up = site.upcoming;
 // The overview: this year so far against the same days last year; month labels sit where each month starts.
 const ytd = yearToDate(site.totals.byDay, site.today);
 const lastYear = String(+year - 1);
-const change = ytd.prevYtd > 0 ? Math.round((100 * (ytd.ytd - ytd.prevYtd)) / ytd.prevYtd) : null;
 const MONTH_STARTS = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -73,7 +71,6 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
 <Base title="David Zhou · Running" description="David Zhou's running: how far, how fast and how often, updated from his COROS watch after every run.">
   <div class="page-head home-head">
     <h1 class="page-title">Running</h1>
-    <p class="bio">Training for a sub-1:16 half marathon.</p>
   </div>
 
   <div class="home-top">
@@ -82,11 +79,6 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
       <div class="tile big">
         <h2 id="overview" class="ov-label">Distance in {year}</h2>
         <p class="ov-figure num">{km(site.totals.ytd.distance_m, 0)}<span class="unit">km</span></p>
-        {change !== null && (
-          <p class={change >= 0 ? 'delta up' : 'delta down'}>
-            <span aria-hidden="true">{change >= 0 ? '↑' : '↓'}</span> {Math.abs(change)}% <span class="delta-vs">vs {lastYear} on this date ({Math.round(ytd.prevYtd).toLocaleString('en-US')} km)</span>
-          </p>
-        )}
       </div>
       <p class="ov-key label" aria-hidden="true"><span class="k-now">{year}</span><span class="k-prev">{lastYear}</span></p>
     </div>
@@ -115,15 +107,15 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
     <h2 id="pr-strip">Personal bests <a class="label" href={`${BASE}prs/`}>All records →</a></h2>
     <ul class="pr-strip">
       {STRIP.map(({ key, label, plain }) => {
-        const pr = site.prs.all[key];
-        const race = site.prs.races[key];
+        const pr = site.prs.races[key];
+        const runId = pr && (pr.run_id ?? raceRun(pr.date));
         const isNew = pr && fresh(pr.date);
         return (
           <li class={pr ? undefined : 'blank'}>
             <p class="pr-dist"><span>{label}</span>{plain && <span class="label">{plain}</span>}{isNew && <span class="badge new">New</span>}</p>
             <span class="pr-time">{pr ? time(pr.time_s) : '—'}</span>
             {pr ? (
-              <p class="how">{HOW[pr.source]}, {pr.run_id ? <a href={`${BASE}runs/${pr.run_id}/`}>{day(pr.date)}</a> : day(pr.date)}{pr.source === 'effort' && race && ` · best race ${time(race.time_s)}`}</p>
+              <p class="how">{runId ? <a href={`${BASE}runs/${runId}/`}>{day(pr.date)}</a> : day(pr.date)}</p>
             ) : (
               <p class="how">Not run yet</p>
             )}
