@@ -193,10 +193,10 @@ Hairline top border, muted label-size text: "Data from my COROS watch · Last ru
 ### Charts
 - **Build-time only:** Observable Plot renders each chart to inline SVG at build; no chart code ships to the browser.
 - **Ink, never the accent:** marks are `currentColor` (`--text`) at fixed opacity steps, so one SVG serves both themes. The accent stays on PR times (One Accent, One Job).
-- **Calendar heatmap:** 16 px cells, Monday-first weeks, five opacity steps (rest day 0.07 up to 1 at 16 km+), with a Less→More legend.
-- **Weekly distance:** bars at 0.32 opacity, the 4-week average as a 2 px line in full ink above them; grid lines in `--line`, axis text in `--text-muted`.
+- **Calendar heatmap:** 16 px cells, Monday-first weeks, five opacity steps (rest day 0.07; running days 0.5, 0.65, 0.82, 1 at 16 km+, each at least 3:1 against the card), with a Less→More legend.
+- **Weekly distance:** bars at 0.55 opacity; the 4-week average as a 2 px full-ink line with a 5 px `--surface` halo, ending at the last complete week (the current week's bar is "so far"); the y axis on the right; grid lines in `--line`, axis text in `--text-muted`. Transparent full-height hit areas carry the titles, so empty weeks are still tappable.
 - **Text:** axis and tick labels at `--step--1` in `--text-muted`.
-- **Tooltips:** every mark carries a `<title>`; one delegated pointer handler shows it on hover and on tap (`.tooltip`, inverse colours).
+- **Tooltips:** every mark carries a `<title>`; one delegated pointer handler shows it on hover and on tap (`.tooltip`, inverse colours). A touch tooltip stays until the next tap elsewhere; Esc, scroll or a cancelled pointer hide it.
 - **Narrow screens:** a chart wider than its card scrolls inside it and opens at the newest end.
 
 ### PR strip

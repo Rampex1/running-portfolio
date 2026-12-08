@@ -83,11 +83,16 @@ main > .columns:first-of-type { align-items: stretch; }
 .chart text { fill: var(--text-muted); }
 .chart [aria-label='y-grid'] line, .chart line[stroke-opacity] { stroke: var(--line); stroke-opacity: 1; }
 .chart .avg path, .chart path.avg { stroke: var(--text); }
+.chart .avg-halo path, .chart path.avg-halo { stroke: var(--surface); }
 .legend { display: flex; align-items: center; gap: 3px; margin-top: 8px; }
 .swatch { width: 11px; height: 11px; border-radius: 2px; background: var(--text); }
-.tooltip { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; padding: 4px 8px; border-radius: 6px; font-size: var(--step--1); background: var(--text); color: var(--surface); white-space: nowrap; }
+.tooltip { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; padding: 4px 8px; border-radius: 6px; font-size: var(--step--1); background: var(--text); color: var(--surface); max-width: calc(100vw - 16px); }
 @media (min-width: 720px) {
   .pr-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .last-run:has(.route) { grid-template-columns: 320px 1fr; align-items: start; }
   .stats.four { grid-template-columns: repeat(4, 1fr); }
+  /* no route (indoor runs): stats and splits side by side instead of a half-empty card */
+  .last-run:not(:has(.route)) > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 24px; align-items: start; }
+  .last-run:not(:has(.route)) .stats.four { grid-template-columns: repeat(2, 1fr); }
+  .last-run:not(:has(.route)) .splits { margin-top: 0; }
 }

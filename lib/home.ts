@@ -54,6 +54,16 @@ export function routeShape(route: string[] | null, w: number, h: number, pad = 8
   const oy = (h - (y1 - y0) * s) / 2;
   const f = (v: number) => Math.round(v * 10) / 10;
   return segs
-    .map((seg) => seg.map(([lat, lon], i) => `${i ? 'L' : 'M'}${f(ox + (lon * k - x0) * s)} ${f(oy + (-lat - y0) * s)}`).join(''))
+    .map((seg) => {
+      let prev = '';
+      return seg
+        .map(([lat, lon], i) => {
+          const pt = `${f(ox + (lon * k - x0) * s)} ${f(oy + (-lat - y0) * s)}`;
+          if (i && pt === prev) return ''; // a long run has thousands of points per 0.1 px; keep the page small
+          prev = pt;
+          return `${i ? 'L' : 'M'}${pt}`;
+        })
+        .join('');
+    })
     .join('');
 }

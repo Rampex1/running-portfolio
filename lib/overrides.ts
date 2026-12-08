@@ -70,7 +70,7 @@ export function parseOverrides(text: string | null): Overrides {
     for (const e of o.ignore_efforts as Record<string, unknown>[]) {
       if (!e || typeof e !== 'object' || Array.isArray(e)) fail('each ignore_efforts entry must be an object');
       only(e, ['run', 'distance'], 'ignore_efforts');
-      if (typeof e.run !== 'string' || !e.run) fail('ignore_efforts run must be a run id');
+      if (typeof e.run !== 'string' || !e.run.trim()) fail('ignore_efforts run must be a run id');
       if (!EFFORT_KEYS.has(e.distance as DistanceKey)) fail(`ignore_efforts distance "${String(e.distance)}" is not a GPS best-effort distance`);
     }
   }

@@ -22,8 +22,7 @@ const day = (iso: string) =>
 
 const now = new Date();
 const last = site.lastRun;
-// Race results and GPS best efforts stay in separate columns (PRODUCT.md). The 1k and marathon
-// "efforts" are left out: they are a GPS glitch and a long run with stops, not real performances.
+// Stopgap records table until /prs (M9): race results and GPS best efforts stay in separate columns (PRODUCT.md).
 const PR_ROWS: { key: DistanceKey; label: string }[] = [
   { key: '1500m', label: '1500 m' },
   { key: '1mi', label: 'Mile' },
@@ -51,7 +50,9 @@ let full = 0;
 const splits = (last?.splits ?? []).map((s) => ({ ...s, label: s.km >= 0.995 ? String(++full) : s.km.toFixed(2) }));
 
 const cal = calendar(site.totals.byDay, site.today);
-const yearKm = cal.weeks.flat().reduce((n, d) => n + (d?.km ?? 0), 0);
+// The grid shows whole weeks (up to 371 days); the heading total covers exactly the last 365 days.
+const since = new Date(Date.parse(`${site.today}T00:00:00Z`) - 364 * 86_400_000).toISOString().slice(0, 10);
+const yearKm = cal.weeks.flat().reduce((n, d) => n + (d && d.date >= since ? d.km : 0), 0);
 const weeks = weekly(site.totals.byWeek, site.today);
 const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is partial
 ---
@@ -123,7 +124,7 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
 
   <section class="card" aria-labelledby="calendar">
     <h2 id="calendar">Last 12 months <span class="label">{Math.round(yearKm).toLocaleString('en-US')} km</span></h2>
-    <div class="scroll">
+    <div class="scroll" tabindex="0" aria-label="Daily distance chart, scrollable">
       <figure class="chart heatmap" aria-label="Daily distance, last 12 months"><Fragment set:html={heatmap(cal)} /></figure>
     </div>
     <p class="legend label" aria-hidden="true">
@@ -133,7 +134,7 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
 
   <section class="card" aria-labelledby="weekly">
     <h2 id="weekly">Weekly distance <span class="label">4-wk avg {km(avgNow * 1000)} km</span></h2>
-    <div class="scroll">
+    <div class="scroll" tabindex="0" aria-label="Weekly distance chart, scrollable">
       <figure class="chart weekly" aria-label="Kilometres per week, last 52 weeks, with the 4-week average"><Fragment set:html={weeklyBars(weeks)} /></figure>
     </div>
   </section>
