@@ -79,7 +79,7 @@ th:not(:first-child), td:not(:first-child) { text-align: right; padding-left: 12
 td.pr { color: var(--accent); font-weight: 600; }
 tbody th { font-size: var(--step-0); color: var(--text); font-weight: 400; text-align: left; padding: 10px 0; border-top: 1px solid var(--line); }
 .note { margin-top: 14px; font-size: var(--step--1); color: var(--text-muted); max-width: 70ch; }
-.note a, .toggle-note a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.note a { color: var(--accent); text-decoration: none; font-weight: 500; }
 .note a:hover { text-decoration: underline; }
 .muted { color: var(--text-muted); }
 .unit { font-size: var(--step--1); font-weight: 400; color: var(--text-muted); margin-left: 3px; letter-spacing: 0; }
@@ -219,16 +219,10 @@ tbody th { font-size: var(--step-0); color: var(--text); font-weight: 400; text-
 }
 
 /* Records page */
-.toggle, ul.years { border: 0; min-inline-size: 0; display: inline-flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 3px; border-radius: var(--radius-sm); background: var(--surface-2); justify-self: start; }
-.toggle input { position: absolute; opacity: 0; pointer-events: none; }
-.toggle label, ul.years a { display: block; text-decoration: none; padding: 6px 14px; border-radius: 6px; font-size: 0.875rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: color 150ms ease-out, background-color 150ms ease-out; }
-.toggle label:hover, ul.years a:hover { color: var(--text); }
-.toggle input:checked + label, ul.years a[aria-current='page'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
-.toggle-note { font-size: var(--step--1); color: var(--text-muted); max-width: 70ch; margin-top: -4px; }
-.toggle-note b { color: var(--text); font-weight: 600; }
-.toggle input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* No JS: the checked radio picks which pre-rendered mode shows (design §5.5). */
-main:has(#mode-races:checked) [data-mode='all'], main:has(#mode-all:checked) [data-mode='races'] { display: none; }
+ul.years { display: inline-flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 3px; border-radius: var(--radius-sm); background: var(--surface-2); justify-self: start; }
+ul.years a { display: block; text-decoration: none; padding: 6px 14px; border-radius: 6px; font-size: 0.875rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: color 150ms ease-out, background-color 150ms ease-out; }
+ul.years a:hover { color: var(--text); }
+ul.years a[aria-current='page'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
 .mode { display: grid; gap: var(--gap); }
 .mode > *, .progressions > * { min-width: 0; }
 .since { display: block; white-space: normal; }
@@ -248,7 +242,7 @@ main:has(#mode-races:checked) [data-mode='all'], main:has(#mode-all:checked) [da
 .equivalence tbody th { white-space: nowrap; }
 .equivalence .tag { display: block; margin-left: 0; font-weight: 400; }
 .gap-pct { display: block; font-size: var(--step--1); color: var(--text-muted); }
-@media (forced-colors: active) { .toggle input:checked + label, ul.years a[aria-current='page'] { outline: 2px solid CanvasText; } }
+@media (forced-colors: active) { ul.years a[aria-current='page'] { outline: 2px solid CanvasText; } }
 
 /* Races and run pages */
 .upcoming-body { display: flex; justify-content: space-between; align-items: end; gap: 16px; }

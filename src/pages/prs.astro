@@ -1,6 +1,6 @@
 ---
 // PRs (R4): current PR per distance, its progression, each step's improvement and the Riegel equivalence panel.
-// Both modes are pre-rendered; the radio toggle switches them with CSS only (design §5.5), so it works without JS.
+// Race results only (his choice, 2026-12-08): GPS stretches inside longer runs are not records, so there is no mode toggle.
 import Base from '../layouts/Base.astro';
 import Bib from '../components/Bib.astro';
 import { relative } from '../scripts/clock.ts';
@@ -13,10 +13,7 @@ import { LABEL, SOURCE, day, delta, pace, pct, time } from '../format.ts';
 // Only the distances he wants shown (lib/distances.ts SHOWN); the rest are still derived, just not listed.
 const DISTANCES = ALL.filter((d) => SHOWN.includes(d.key));
 
-const MODES = [
-  { key: 'all', label: 'All efforts' },
-  { key: 'races', label: 'Races only' },
-] as const;
+const MODES = [{ key: 'races', label: 'Races' }] as const;
 
 const now = new Date();
 const names = new Map(site.runs.map((r) => [r.id, r.name ?? 'Run']));
@@ -27,9 +24,9 @@ const eventOf = (key: DistanceKey, s: Step) => site.overrides.prs?.find((p) => p
 const what = (key: DistanceKey, s: Step) =>
   s.run_id ? names.get(s.run_id) ?? 'Run' : eventOf(key, s) ?? 'Official result';
 
-// The lanes: the two headline race records and how many records fell this year (all efforts).
+// The lanes: the two headline race records and how many records fell this year.
 const year = site.today.slice(0, 4);
-const thisYear = Object.values(shown(site.progression.all)).reduce((n, st) => n + st!.slice(1).filter((x) => x.date.startsWith(year)).length, 0); // a first record breaks none
+const thisYear = Object.values(shown(site.progression.races)).reduce((n, st) => n + st!.slice(1).filter((x) => x.date.startsWith(year)).length, 0); // a first record breaks none
 const lanes = [
   site.prs.races.HM && { num: time(site.prs.races.HM.time_s), label: 'half marathon (21.1 km)', sub: day(site.prs.races.HM.date) },
   site.prs.races['5k'] && { num: time(site.prs.races['5k'].time_s), label: '5 km', sub: day(site.prs.races['5k'].date) },
@@ -39,20 +36,9 @@ const lanes = [
 <Base title="Records · David Zhou" description="David Zhou's personal records: his fastest time at each distance, how each record fell over time, and which distance is his strongest.">
   <div class="page-head">
     <h1 class="page-title">Personal records</h1>
-    <p class="intro">A personal record (PR) is the fastest he has ever run a distance. Each one below came from his watch or an official race result.</p>
+    <p class="intro">A personal record (PR) is the fastest he has ever raced a distance: the official result where there is one, otherwise his watch's time for the race.</p>
   </div>
   <Bib label="Best races" lanes={lanes} />
-
-  <fieldset class="toggle">
-    <legend class="sr-only">Which results count</legend>
-    {MODES.map((m, i) => (
-      <>
-        <input type="radio" name="mode" id={`mode-${m.key}`} value={m.key} checked={i === 0} />
-        <label for={`mode-${m.key}`}>{m.label}</label>
-      </>
-    ))}
-  </fieldset>
-  <p class="toggle-note"><b>All efforts</b> also counts the fastest stretch inside a longer run, measured by GPS. <b>Races only</b> counts whole races.</p>
 
   {MODES.map((m) => {
     const prs = site.prs[m.key];
@@ -61,8 +47,8 @@ const lanes = [
     const withSteps = DISTANCES.filter((d) => prog[d.key]?.length);
     return (
       <div data-mode={m.key} class="mode">
-        <section class="card" aria-label={`Current PRs, ${m.label.toLowerCase()}`}>
-          <h2>Fastest times <span class="label">{m.key === 'all' ? 'races and the fastest stretch of any run' : 'whole races only'}</span></h2>
+        <section class="card" aria-label="Current PRs">
+          <h2>Fastest times <span class="label">races and official results</span></h2>
           <table class="pr-table">
               <thead><tr><th scope="col">Distance</th><th scope="col">Time</th><th scope="col" class="pace">Pace</th><th scope="col">Date</th></tr></thead>
               <tbody>
@@ -106,7 +92,7 @@ const lanes = [
           })}
         </div>
 
-        <section class="card" aria-label={`Race equivalence, ${m.label.toLowerCase()}`}>
+        <section class="card" aria-label="Race equivalence">
           <h2>Which distance is strongest? <span class="label">compared with his other records</span></h2>
           <table class="equivalence">
               <thead><tr><th scope="col">Distance</th><th scope="col">Actual</th><th scope="col">Predicted</th><th scope="col">Gap</th></tr></thead>

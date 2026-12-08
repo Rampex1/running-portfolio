@@ -35,7 +35,8 @@ before(() => {
     mkdirSync(path.join(root, 'data/runs', r.start.slice(0, 4)), { recursive: true });
     writeFileSync(path.join(root, 'data/runs', r.start.slice(0, 4), `${r.id}.json`), JSON.stringify(r));
   }
-  writeFileSync(path.join(root, 'data/overrides.json'), '{}');
+  // Race results only (user, 2026-12-08): 2023's record is an official result with no race run of its own.
+  writeFileSync(path.join(root, 'data/overrides.json'), JSON.stringify({ prs: [{ distance: '5k', time_s: 1200, date: '2023-06-10', event: 'Spring 5K' }] }));
   out = path.join(root, 'dist');
   const env = { ...process.env };
   delete env.TZ_HOME;

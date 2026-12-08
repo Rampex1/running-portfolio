@@ -103,7 +103,7 @@ test('there is no /year/ page for the year before the first nor the year after t
 
 for (const year of site.years) {
   const label = `/year/${year}/`;
-  const y = yearInReview(site.runs, site.overrides, year);
+  const y = yearInReview(site.runs, site.overrides, year, 'races'); // race results only (user, 2026-12-08)
 
   test(`${label}: the <h1 class="page-title"> says ${year === THIS_YEAR ? '"so far"' : '"in review" and not "so far"'}`, () => {
     const h1 = block(read(year), 'h1', classes('page-title'));

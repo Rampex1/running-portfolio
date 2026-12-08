@@ -135,10 +135,10 @@ test('inline and external JavaScript together total at most 10 KiB', () => {
   assert.ok(external + inline <= 10240, `${external + inline} bytes of JS`);
 });
 
-// M9: the records card moved to /prs, which keeps race results and all efforts apart as two mode blocks.
-test('/prs keeps race results and best efforts apart (races and all mode blocks, each with a pr-table)', () => {
+// M9: the records card moved to /prs. Race results only since 2026-12-08 (user): one races block with its pr-table.
+test('/prs has a races mode block with a pr-table', () => {
   const prs = readFileSync(path.join(out, 'prs/index.html'), 'utf8');
-  for (const mode of ['races', 'all']) {
+  for (const mode of ['races']) {
     const start = prs.search(new RegExp(`<div\\b[^>]*\\bdata-mode="${mode}"`));
     assert.ok(start >= 0, `no <div data-mode="${mode}">`);
     const re = /<(\/?)div\b[^>]*>/gi;

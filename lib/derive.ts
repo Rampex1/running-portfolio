@@ -170,12 +170,13 @@ export function equivalence(prs: Partial<Record<DistanceKey, { time_s: number }>
   return { byDistance, strongest, weakest };
 }
 
-export function yearInReview(all: RunRecord[], o: Overrides, year: string) {
+// mode 'races' counts race results and official results only (the site's choice since 2026-12-08); 'all' adds GPS efforts.
+export function yearInReview(all: RunRecord[], o: Overrides, year: string, mode: 'all' | 'races' = 'all') {
   const runs = visibleRuns(all, o).filter((r) => localDate(r).slice(0, 4) === year);
   const t = totals(runs, `${year}-12-31`);
   const months = Object.entries(t.byMonth).sort((a, b) => b[1].distance_m - a[1].distance_m || a[0].localeCompare(b[0]));
   const longest = [...runs].sort((a, b) => b.distance_m - a.distance_m || a.start.localeCompare(b.start))[0];
-  const prsSet = Object.entries(prProgression(all, o, 'all')).flatMap(([distance, steps]) =>
+  const prsSet = Object.entries(prProgression(all, o, mode)).flatMap(([distance, steps]) =>
     steps!.filter((s) => s.date.slice(0, 4) === year).map((s) => ({ ...s, distance: distance as DistanceKey })),
   );
   return {

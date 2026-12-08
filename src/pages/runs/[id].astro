@@ -31,7 +31,6 @@ let full = 0;
 const splits = run.splits.map((s) => ({ ...s, label: s.km >= 1 ? String(++full) : s.km.toFixed(2) }));
 const efforts = countedEfforts(run, site.overrides);
 const effortRows = DISTANCES.filter((d) => efforts[d.key] !== undefined);
-const setPR = (key: string) => site.progression.all[key as keyof typeof site.progression.all]?.some((s) => s.run_id === run.id) ?? false;
 
 const kmh = run.moving_s > 0 ? ((run.distance_m / run.moving_s) * 3.6).toFixed(1) : null;
 const lanes = [
@@ -123,7 +122,7 @@ const hmPace = site.prs.races.HM && run.sport !== 'treadmill' && run.splits.leng
             {effortRows.map((d) => (
               <tr data-distance={d.key}>
                 <th scope="row">{LABEL[d.key]}</th>
-                <td>{setPR(d.key) && <span class="badge pr">PR</span>}{time(efforts[d.key]!)}</td>
+                <td>{time(efforts[d.key]!)}</td>
                 <td>{pace(efforts[d.key]!, d.m)}<span class="unit">/km</span></td>
               </tr>
             ))}

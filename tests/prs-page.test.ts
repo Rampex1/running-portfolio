@@ -16,7 +16,8 @@ import { day, delta, pace, pct, time } from '../src/format.ts';
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const site = loadSite(repo, { tz: 'America/Toronto' });
 const PRS_URL = '/running-portfolio/prs/';
-const MODES = ['all', 'races'] as const;
+// Race results only (user, 2026-12-08): the all-efforts mode is gone.
+const MODES = ['races'] as const;
 // Approved by the user 2026-12-08: the page lists only the SHOWN distances (1500 m, 5K, 10K, half), was every distance.
 const DISTANCES = ALL.filter((d) => SHOWN.includes(d.key));
 const LABEL: Record<DistanceKey, string> = { '1500m': '1500 m', '1k': '1K', '1mi': 'Mile', '5k': '5K', '10k': '10K', HM: 'Half', M: 'Marathon' };
@@ -98,39 +99,12 @@ const eqTable = (mode: string) => {
   return t;
 };
 
-// ---- toggle ----
+// ---- race results only (user, 2026-12-08): no mode toggle ----
 
-test('the "All efforts" radio (#mode-all, name mode) is checked by default', () => {
-  const i = tags(prs, 'input').find((t) => t.id === 'mode-all');
-  assert.ok(i, 'no #mode-all');
-  assert.equal(i.type, 'radio');
-  assert.equal(i.name, 'mode');
-  assert.ok('checked' in i, '#mode-all is not checked');
-});
-
-test('the "Races only" radio (#mode-races, name mode) is not checked', () => {
-  const i = tags(prs, 'input').find((t) => t.id === 'mode-races');
-  assert.ok(i, 'no #mode-races');
-  assert.equal(i.type, 'radio');
-  assert.equal(i.name, 'mode');
-  assert.ok(!('checked' in i), '#mode-races is checked');
-});
-
-test('each radio has a <label for> reading "All efforts" and "Races only"', () => {
-  for (const [id, label] of [['mode-all', 'All efforts'], ['mode-races', 'Races only']] as const) {
-    const l = block(prs, 'label', new RegExp(`\\bfor="${id}"`));
-    assert.ok(l, `no <label for="${id}">`);
-    assert.equal(text(l), label);
-  }
-});
-
-test('the HTML has exactly one data-mode="all" and one data-mode="races" <div>', () => {
-  for (const m of MODES) modeBlock(m);
-});
-
-test('the built CSS switches modes with :has(#mode-races:checked)', () => {
-  const inline = [...prs.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]!).join('\n');
-  assert.ok((css + inline).replace(/\s+/g, '').includes(':has(#mode-races:checked)'));
+test('the page has no mode toggle and exactly one data-mode="races" block', () => {
+  assert.ok(!/<input\b[^>]*type="radio"/i.test(prs), 'a radio toggle is still on the page');
+  assert.ok(!/\bdata-mode="all"/.test(prs), 'an all-efforts block is still on the page');
+  modeBlock('races');
 });
 
 // ---- PR table ----
@@ -352,7 +326,7 @@ for (const mode of MODES) {
 }
 
 test('an older official result names its event in the 1500 m step list', () => {
-  const list = block(modeBlock('all'), 'details', dist('1500m'));
+  const list = block(modeBlock('races'), 'details', dist('1500m'));
   assert.ok(list && text(list).includes('Interfaculty meet'));
 });
 

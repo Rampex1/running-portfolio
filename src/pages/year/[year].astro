@@ -13,7 +13,7 @@ export function getStaticPaths() {
   return site.years.map((year) => ({ params: { year } }));
 }
 const { year } = Astro.params as { year: string };
-const y = yearInReview(site.runs, site.overrides, year);
+const y = yearInReview(site.runs, site.overrides, year, 'races');
 const now = year === site.today.slice(0, 4);
 const title = now ? `${year} so far` : `${year} in review`;
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -23,7 +23,7 @@ const records = DISTANCES.filter((d) => SHOWN.includes(d.key)).flatMap((d) => { 
   const steps = y.prsSet.filter((p) => p.distance === d.key).sort((a, b) => a.date.localeCompare(b.date));
   const best = steps.at(-1);
   if (!best) return [];
-  const cur = site.prs.all[d.key];
+  const cur = site.prs.races[d.key];
   // An official result has no run of its own: link the race run it replaced.
   const runId = best.run_id ?? site.races.find((r) => { const o = officialFor(r, site.overrides); return o?.date === best.date && o.distance === d.key; })?.id;
   // In the first year of data, a distance's first step is just its first time, not an improvement.
@@ -52,7 +52,7 @@ const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.ra
 
   <div class="columns">
     <section class="card records" aria-labelledby="records">
-      <h2 id="records">Records set <span class="label">any run</span></h2>
+      <h2 id="records">Records set <span class="label">races</span></h2>
       {records.length ? (
         <table class="pr-table">
           <thead><tr><th scope="col">Distance</th><th scope="col">Best</th><th scope="col">Date</th></tr></thead>
@@ -67,7 +67,7 @@ const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.ra
           </tbody>
         </table>
       ) : <p class="note">No new records in {year}.</p>}
-      {records.some((x) => x.current) && <p class="note">A filled PR is still his fastest time on any run; a grey one was his record when he ran it.</p>}
+      {records.some((x) => x.current) && <p class="note">A filled PR is still his fastest race; a grey one was his record when he ran it.</p>}
     </section>
 
     <section class="card highlights" aria-labelledby="highlights">

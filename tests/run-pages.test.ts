@@ -189,14 +189,14 @@ for (const [label, run] of SAMPLES) {
     }
   });
 
-  test(`${label}: an effort row has a PR badge exactly when the run set that all-efforts PR step`, () => {
+  test(`${label}: an effort row has a PR badge exactly when the run set that race PR step`, () => { // race results only (user, 2026-12-08)
     const { r, html } = sample();
     const table = block(html, 'table', classes('efforts')) ?? '';
     for (const k of DISTANCES.map((d) => d.key).filter((k) => counted(r)[k] !== undefined)) {
       const row = block(table, 'tr', new RegExp(`\\bdata-distance="${esc(k)}"`));
       assert.ok(row, `no efforts row ${k}`);
       const n = blocks(row, 'span', classes('badge', 'pr')).filter((b) => text(b) === 'PR').length;
-      const pr = site.progression.all[k]?.some((s) => s.run_id === r.id) ?? false;
+      const pr = site.progression.races[k]?.some((s) => s.run_id === r.id) ?? false;
       assert.equal(n, pr ? 1 : 0, k);
     }
   });
@@ -265,11 +265,10 @@ test('the current 5K race PR page shows its race time, its distance and a curren
   assert.match(head, /class="badge pr current"[^>]*>PR</);
 });
 
-test('a run that set all-efforts PRs has a PR badge on exactly those effort rows (at least one)', () => {
-  const id = site.prs.all['10k']!.run_id!;
-  const table = block(read(id), 'table', classes('efforts'))!;
-  const want = DISTANCES.filter((d) => site.progression.all[d.key]?.some((s) => s.run_id === id) && derive.countedEfforts(site.runs.find((x) => x.id === id)!, site.overrides)[d.key] !== undefined).map((d) => d.key);
-  assert.ok(want.length > 0);
-  const got = blocks(table, 'tr', /data-distance=/).filter((tr) => /class="badge pr/.test(tr)).map((tr) => tr.match(/data-distance="([^"]+)"/)![1]);
-  assert.deepEqual(got, want);
+// Race results only (user, 2026-12-08): a stretch inside a run is never a record, so no stretch row has a PR badge.
+test('no run page marks a fastest-stretch row as a PR', () => {
+  for (const r of site.runs) {
+    const table = block(read(r.id), 'table', classes('efforts'));
+    if (table) assert.ok(!/class="badge pr/.test(table), `${r.id}: a stretch row has a PR badge`);
+  }
 });
