@@ -1,7 +1,7 @@
 // M9 /prs page: build the real site once into a temp dir and check the /prs markup contract (one card per record,
 // the predicted-times table) against loadSite's numbers, plus the nav link and the Home page losing its "All records"
-// stopgap. Rewritten at the user's request (2026-12-08): record cards with photos replace the PR table, and the
-// progression charts and step lists are gone. The build runs with TZ_HOME unset, so both sides use America/Toronto.
+// stopgap. Rewritten at the user's request (2026-12-08): record cards replace the PR table; each card's progression
+// chart replaced its photo the same day. The build runs with TZ_HOME unset, so both sides use America/Toronto.
 import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -122,18 +122,19 @@ for (const mode of MODES) {
     }
   });
 
-  test(`${mode}: each record card has its race photo (alt text, size) and no photo credit`, () => {
+  // 2026-12-08 (user): a progression chart replaces the photo, one evenly spaced point per record, oldest first.
+  test(`${mode}: each record card has its progression chart, every record labelled in order, and no photo`, () => {
     for (const d of DISTANCES) {
-      if (!site.prs[mode][d.key]) continue;
+      const steps = site.progression[mode][d.key];
+      if (!steps?.length) continue;
       const card = prRow(mode, d.key);
-      const img = tags(card, 'img')[0];
-      assert.ok(img, `${d.key}: no <img>`);
-      // Content-hashed by the build (2026-12-08), so a replaced photo is never hidden by a cached one.
-      assert.match(img.src ?? '', /^\/running-portfolio\/_astro\/[\w-]+\.[\w-]+\.webp$/, d.key);
-      assert.ok((img.alt ?? '').length > 10, `${d.key}: no alt text`);
-      assert.equal(img.width, '1200');
-      assert.equal(img.height, '675');
-      assert.ok(!/Photo:/.test(text(card)), `${d.key}: the card still carries a photo credit`);
+      assert.equal(tags(card, 'img').length, 0, `${d.key}: still has a photo`);
+      const fig = blocks(card, 'figure', /class="chart prog"/)[0];
+      assert.ok(fig, `${d.key}: no progression chart`);
+      assert.equal(tags(fig, 'figure')[0]!.role, 'img');
+      const pts = [...fig.matchAll(/class="pt-time">([^<]*)</g)].map((m) => m[1]);
+      assert.deepEqual(pts, steps.map((s) => time(s.time_s)), d.key);
+      assert.equal((fig.match(/class="now"/g) ?? []).length, 1, `${d.key}: the current record is not marked once`);
     }
   });
 

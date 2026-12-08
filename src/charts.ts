@@ -260,3 +260,29 @@ ${now && `<path class="wash" d="${now}L${y.now.length - 1} ${H}L0 ${H}Z" fill="u
 ${hits.join('')}
 </svg>`;
 }
+
+// ---- Records (2026-12-08): a record's progression as a step line, one evenly spaced slot per record (not to scale in
+// time, his choice), so two or three records still fill the card. The line is an SVG stretched to the card's width
+// (non-scaling strokes); the dots and their labels are HTML placed by percentage, so text never stretches.
+type ProgStep = { date: string; time_s: number; source: keyof typeof SOURCE };
+
+export function progressionSteps(steps: ProgStep[], label: string): string {
+  const n = steps.length;
+  const xs = steps.map((_, i) => (n === 1 ? 50 : 14 + (i * 72) / (n - 1)));
+  const ts = steps.map((s) => s.time_s);
+  const lo = Math.min(...ts);
+  const span = Math.max(...ts) - lo;
+  const ys = ts.map((t) => (span ? 40 + ((t - lo) / span) * 40 : 60)); // faster is higher: the record sits at 40 %, the slowest at 80 %
+  const d = `M0 ${ys[0]!.toFixed(1)}` + xs.map((x, i) => `H${x.toFixed(1)}V${ys[i]!.toFixed(1)}`).join('') + 'H100';
+  const month = (date: string) => dateLabel(date, { month: 'short', year: 'numeric' });
+  const points = steps
+    .map((s, i) => {
+      const title = [time(s.time_s), dateLabel(s.date, { day: 'numeric', month: 'short', year: 'numeric' }), SOURCE[s.source]].join(' · ');
+      return `<li${i === n - 1 ? ' class="now"' : ''} style="left:${xs[i]!.toFixed(1)}%;top:${ys[i]!.toFixed(1)}%" title="${title}"><span class="pt-time">${time(s.time_s)}</span><span class="pt-date">${month(s.date)}</span></li>`;
+    })
+    .join('');
+  return `<figure class="chart prog" role="img" aria-label="${label} record progression: ${steps.map((s) => `${time(s.time_s)} in ${month(s.date)}`).join(', ')}">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="step" d="${d}"/></svg>
+<ol aria-hidden="true">${points}</ol>
+</figure>`;
+}
