@@ -2,30 +2,33 @@
 // One year of routes (M12): the lane panel, the year switcher, then every route that year as a thumbnail, by month.
 // The `places` slot (only on /routes/) sits between the lanes and the years.
 import Track from './Track.astro';
-import { BASE, site } from '../site.ts';
+import { BASE, newestYear, site } from '../site.ts';
 import { day, km } from '../format.ts';
 import { routeShape } from '../../lib/home.ts';
 import { byMonth } from '../../lib/routes.ts';
 
-interface Props { year: string; newest: string }
-const { year, newest } = Astro.props;
+interface Props { year: string }
+const { year } = Astro.props;
 const months = byMonth(site.runs.filter((r) => r.start.startsWith(year)));
 const routed = months.flatMap((m) => m.runs);
 const total = routed.reduce((n, r) => n + r.distance_m, 0);
 const longest = Math.max(0, ...routed.map((r) => r.distance_m));
-const url = (y: string) => (y === newest ? `${BASE}routes/` : `${BASE}routes/${y}/`);
+const url = (y: string) => (y === newestYear ? `${BASE}routes/` : `${BASE}routes/${y}/`);
+// The card shows "30 Sept"; the year (already in the heading) is kept for screen readers and copied text.
+const parts = (iso: string) => { const d = day(iso); return [d.slice(0, d.lastIndexOf(' ')), d.slice(d.lastIndexOf(' '))]; };
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
 const S = 96;
 ---
 <Track label={`Routes in ${year}`} lanes={[
   { num: String(routed.length), label: `outdoor runs in ${year}` },
   { num: km(total, 0), label: 'km outdoors' },
-  { num: km(longest, 1), label: 'km, the longest' },
+  { num: km(longest, 1), label: 'km, longest run' },
 ]} />
 <slot name="places" />
 <ul class="years" aria-label="Year">
   {[...site.years].reverse().map((y) => <li><a href={url(y)} aria-current={y === year ? 'page' : undefined}>{y}</a></li>)}
 </ul>
+{months.length === 0 && <p class="note">No outdoor runs yet in {year}.</p>}
 {months.map((m) => (
   <section class="card month" aria-labelledby={`m-${m.month}`}>
     <h2 id={`m-${m.month}`}>{monthName(m.month)} <span class="label">{m.runs.length} {m.runs.length === 1 ? 'run' : 'runs'}</span></h2>
@@ -34,7 +37,7 @@ const S = 96;
         <li data-run={r.id}>
           <a href={`${BASE}runs/${r.id}/`}>
             <svg class="route" viewBox={`0 0 ${S} ${S}`} aria-hidden="true"><path d={routeShape(r.route, S, S, 6, 0.5)!} /></svg>
-            <span class="when">{day(r.start)}</span>
+            <span class="when">{parts(r.start)[0]}<span class="sr-only">{parts(r.start)[1]}</span></span>{' '}
             <span class="dist">{km(r.distance_m, 1)} km</span>
           </a>
         </li>

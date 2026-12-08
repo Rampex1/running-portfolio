@@ -33,13 +33,13 @@ A personal running site that updates itself from a COROS watch, with no manual i
 - **Theme:** light and dark follow the OS setting. There is no manual toggle in v1.
 - **Privacy and requests:**
   - no third-party requests (self-hosted fonts, no analytics, no font or CDN loads);
-  - map tiles on `/routes` (M12) are the only planned exception.
+  - `/routes` has no exception either: places are static pictures drawn at build time, with no street map, tiles or JS (D26, the user's choice, 2026-12-08).
 - **COROS terms:**
   - footer text "Data from my COROS watch", plain text, with no COROS logo;
   - non-commercial: no ads, no sponsorships.
 - **Routes:** routes are shown in full, including starts and ends near home (an accepted decision). Runs listed in `hidden` never appear anywhere.
 - **Time:** "today", streaks and relative times are computed in America/Toronto (`TZ_HOME`), so every visitor sees the same answer.
-- **Pages:** the pages planned are Home, Records, Races and run detail, Training, Routes, and Year in review. Home, Records (`/prs/`), Races, Training and a page per run exist today, and the nav lists only pages that exist: a bottom tab bar on phones (at most 5 tabs), a top bar from 720 px.
+- **Pages:** the pages planned are Home, Records, Races and run detail, Training, Routes, and Year in review. Home, Records (`/prs/`), Races, Training, Routes (`/routes/` for the current year, `/routes/<YYYY>/` for past years) and a page per run exist today, and the nav lists only pages that exist: a bottom tab bar on phones (at most 5 tabs, now full), a top bar from 720 px. Year in review needs a place outside the tab bar.
 
 ## Brand Commitments
 - **Name:** the header shows "David Zhou".

@@ -41,7 +41,8 @@ export function weekly(byWeek: Totals, today: string, n = 52): { week: string; m
   return out;
 }
 
-// Ramer–Douglas–Peucker on projected points: drops every point within `tol` px of the line its neighbours keep.
+// Ramer–Douglas–Peucker on projected points: drops every point within `tol` px of the segment its neighbours keep.
+// Distance is to the segment, not the infinite line, so the far end of an out-and-back is never dropped.
 export function simplify(pts: [number, number][], tol: number): [number, number][] {
   if (tol <= 0 || pts.length < 3) return pts;
   const keep = new Uint8Array(pts.length);
@@ -52,12 +53,13 @@ export function simplify(pts: [number, number][], tol: number): [number, number]
     const [ax, ay] = pts[a]!;
     const dx = pts[b]![0] - ax;
     const dy = pts[b]![1] - ay;
-    const len = Math.hypot(dx, dy);
+    const len2 = dx * dx + dy * dy;
     let far = 0;
     let at = -1;
     for (let i = a + 1; i < b; i++) {
       const [px, py] = pts[i]!;
-      const d = len ? Math.abs(dy * (px - ax) - dx * (py - ay)) / len : Math.hypot(px - ax, py - ay);
+      const t = len2 ? Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
+      const d = Math.hypot(px - ax - t * dx, py - ay - t * dy);
       if (d > far) [far, at] = [d, i];
     }
     if (far > tol) {

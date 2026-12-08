@@ -60,7 +60,7 @@ export function places(runs: RunRecord[], min = 10): { places: Place[]; elsewher
 // Every route of a place in one shared projection (north up, longitude scaled by the cosine of the mean latitude),
 // `w` wide and as tall as the place is. Points over 30 km from the first route's start are dropped, so a stray fix
 // can't shrink the drawing,
-// and the frame is the middle 98 % of the rest. One path per route, so overlapping routes stack their opacity.
+// and the frame is where most runs go (see below). One path per route, so overlapping routes stack their opacity.
 export function placeShape(routes: (string[] | null)[], w: number, pad = 8, tol = 0.6): { w: number; h: number; paths: string[] } {
   const all = routes.map(drawable);
   const anchor = all.find((segs) => segs.length)?.[0]?.[0];
@@ -68,16 +68,21 @@ export function placeShape(routes: (string[] | null)[], w: number, pad = 8, tol 
   const near = (p: [number, number]) => haversineM(at(anchor), at(p)) <= NEAR_M;
   // Split a segment wherever points were dropped; keep the pieces that can still be drawn.
   const kept = all.map((segs) => segs.flatMap((seg) => split(seg, near)));
-  const lats = kept.flat(2).map((p) => p[0]);
-  if (!lats.length) return { w, h: 1, paths: routes.map(() => '') };
-  const k = Math.cos((lats.reduce((n, v) => n + v, 0) / lats.length) * (Math.PI / 180));
-  // The frame holds the middle 98 % of the points on each axis, so a few long outings don't shrink the streets run
-  // every week; points outside it are clipped (segments split there).
-  // Low index rounded down, high rounded up: with up to 101 points the frame is their full extent.
-  const q = (v: number[], f: number) => v.sort((a, b) => a - b)[(f < 0.5 ? Math.floor : Math.ceil)(f * (v.length - 1))]!;
-  const xs = kept.flat(2).map((p) => p[1] * k);
-  const ys = lats.map((v) => -v);
-  const [x0, x1, y0, y1] = [q(xs, 0.01), q(xs, 0.99), q(ys, 0.01), q(ys, 0.99)];
+  let [n, sum] = [0, 0];
+  for (const segs of kept) for (const seg of segs) for (const [lat] of seg) [n, sum] = [n + 1, sum + lat];
+  if (!n) return { w, h: 1, paths: routes.map(() => '') };
+  const k = Math.cos((sum / n) * (Math.PI / 180));
+  // The frame is where most runs go: each run's own extent, then the 10th percentile of their west (north, …) edges
+  // and the 90th of their east (south, …) edges. Weighting runs, not GPS points, stops one long outing (thousands of
+  // points) from setting the frame. Whatever falls outside is clipped (segments split there).
+  const boxes = kept.filter((segs) => segs.length).map((segs) => {
+    let [a, b, c, d] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const seg of segs) for (const [lat, lon] of seg) [a, b, c, d] = [Math.min(a, lon * k), Math.max(b, lon * k), Math.min(c, -lat), Math.max(d, -lat)];
+    return [a, b, c, d];
+  });
+  // Low index rounded down, high rounded up: with up to 10 runs the frame is their full extent.
+  const q = (i: number, f: number) => boxes.map((b) => b[i]!).sort((a, b) => a - b)[(f < 0.5 ? Math.floor : Math.ceil)(f * (boxes.length - 1))]!;
+  const [x0, x1, y0, y1] = [q(0, 0.1), q(1, 0.9), q(2, 0.1), q(3, 0.9)];
   const s = (w - 2 * pad) / (x1 - x0 || y1 - y0 || 1);
   const h = Math.max(1, Math.round((y1 - y0) * s + 2 * pad));
   const inFrame = ([lat, lon]: [number, number]) => lon * k >= x0 && lon * k <= x1 && -lat >= y0 && -lat <= y1;

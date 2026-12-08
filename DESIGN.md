@@ -196,7 +196,7 @@ The site speaks to non-runners, so every chart has a plain-language heading and 
 A night-blue palette with one saturated field (the track) and four meaning-bearing signal hues. Light values are in the frontmatter as the bare names; dark values carry the `-dark` suffix and override the same CSS custom property under `prefers-color-scheme: dark`.
 
 ### Primary
-- **Track Blue** (`brand` / `brand-dark`): the field of the track panel, the filled pill behind the active nav tab, and the checked toggle option. Text on it is always `on-brand` or `on-brand-muted`.
+- **Track Blue** (`brand` / `brand-dark`): the field of the track panel, the filled pill behind the active nav tab, and the checked option of a toggle (the Records mode toggle, the Routes year switcher). Text on it is always `on-brand` or `on-brand-muted`.
 - **Record Blue** (`accent` / `accent-dark`): links in card headings, PR results and badges, the Races countdown, focus rings, and the line colour of PR-history, pace-at-same-effort and heart-rate charts.
 
 ### Secondary
@@ -279,10 +279,14 @@ The track-blue field split into up to three equal lanes (`Track.astro`; Home wri
 - **Footer:** an optional `.note` in label size and muted ink, explaining the chart in plain words.
 
 ### Navigation
-One `<nav>`, at most five tabs, each an icon and a text label. Under 720 px it's a fixed bottom tab bar (64 px plus the safe-area inset) on `surface` with a top rule, labels at 0.6875rem 600; the active tab's icon sits in a filled `brand` pill with `on-brand` stroke. From 720 px it moves into the header as pills (8 px 14 px, 20 px icons); the active pill is filled `brand`. Inactive tabs are `text-muted`, `text` on hover. The current page carries `aria-current="page"`.
+One `<nav>`, at most five tabs, each an icon and a text label; the five are full (Home, Records, Races, Training, Routes). A tab is also current on the pages under it (`/routes/2025/` marks Routes); Home only on itself. Under 720 px it's a fixed bottom tab bar (64 px plus the safe-area inset) on `surface` with a top rule, labels at 0.6875rem 600; the active tab's icon sits in a filled `brand` pill with `on-brand` stroke. From 720 px it moves into the header as pills (8 px 14 px, 20 px icons); the active pill is filled `brand`. Inactive tabs are `text-muted`, `text` on hover. The current page carries `aria-current="page"`.
 
-### Toggle (Records page)
-A segmented pill on `surface` with the ambient shadow; options are visually hidden radios with pill labels, the checked one filled `brand`. It works without JavaScript: the checked radio shows the matching pre-rendered block via `:has()`.
+### Toggle (Records page) and year switcher (Routes)
+A segmented pill on `surface` with the ambient shadow; options are visually hidden radios with pill labels, the checked one filled `brand`. It works without JavaScript: the checked radio shows the matching pre-rendered block via `:has()`. The Routes year switcher is the same track holding links: the current year is filled `brand` with `aria-current="page"`; the options themselves cast no shadow.
+
+### Route pictures (Routes)
+- **Place picture:** every route of one place drawn together on `surface-2` (10 px radius), each route its own `chart-ink` path at 0.35 opacity and 1.5 px non-scaling stroke, so often-run streets stack brighter. Framed on where most runs go (the 10th–90th percentile of each run's extent) and clipped there; labelled by dates ("Main area · 360 runs since Aug 2024"), never by city. The figure is `role="img"` with the label in its `aria-label`; the visible label is a plain paragraph (a figcaption would forbid the role). Up to three sit side by side from 720 px; on phones they stack.
+- **Route tile:** a link card on `surface-2` (10 px radius, 6 px padding) holding a 96 px route outline in `chart-ink` (2 px stroke), the short date in label type and the km in the numeral style; three to a row on a 360 px phone. Hover rings it in `accent`. Tiles sit in one card per month, headed by the month name with its run count as the muted label.
 
 ### Bars and zone rows
 - **Speed bar** (Home, Fastest times): 8 px rounded track in `surface-2`, race-red fill scaled to the fastest record's speed.

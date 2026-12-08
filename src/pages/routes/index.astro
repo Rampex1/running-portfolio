@@ -3,34 +3,35 @@
 // Past years live at /routes/<YYYY>/.
 import Base from '../../layouts/Base.astro';
 import RouteYear from '../../components/RouteYear.astro';
-import { site } from '../../site.ts';
+import { newestYear, site } from '../../site.ts';
 import { places, placeShape } from '../../../lib/routes.ts';
 
-const newest = site.runs[0]?.start.slice(0, 4) ?? site.today.slice(0, 4);
 const pl = places(site.runs);
 const W = 640;
+// ponytail: the all-time place pictures grow ~0.6 KB per run in a place (tol 1 px); /routes/ stays under its 1 MB
+// test until ~400 more runs. Upgrade path: move "Where he runs" to its own page.
 ---
 <Base title="Routes · David Zhou" description="Every outdoor run David Zhou has recorded, drawn from his watch's GPS: all routes together for each place he runs, and each run's route by month.">
   <div class="page-head">
     <h1 class="page-title">Routes</h1>
-    <p class="intro">Every outdoor run, drawn from his watch's GPS. Treadmill runs have no route.</p>
+    <p class="intro">Every run his watch tracked by GPS, drawn from that track. Treadmill runs have no GPS, so no route.</p>
   </div>
-  <RouteYear year={newest} newest={newest}>
+  <RouteYear year={newestYear}>
     {pl.places.length > 0 && (
       <section class="card places" aria-labelledby="places" slot="places">
         <h2 id="places">Where he runs</h2>
         <div class="place-list">
           {pl.places.map((p) => {
-            const shape = placeShape(p.runs.map((r) => r.route), W);
+            const shape = placeShape(p.runs.map((r) => r.route), W, 8, 1);
             return (
-              <figure class="place" role="img" aria-label={`${p.label}: every route there drawn together; brighter lines were run more often.`}>
-                <svg viewBox={`0 0 ${shape.w} ${shape.h}`}>{shape.paths.map((d) => <path d={d} />)}</svg>
+              <figure class="place" role="img" aria-label={`${p.label}: the routes there drawn together, cropped to where most runs go; brighter lines were run more often.`}>
+                <svg viewBox={`0 0 ${shape.w} ${shape.h}`} width={shape.w} height={shape.h}>{shape.paths.map((d) => <path d={d} />)}</svg>
                 <p class="label">{p.label}</p>
               </figure>
             );
           })}
         </div>
-        <p class="note">Brighter lines were run more often.{pl.elsewhere > 0 && ` ${pl.elsewhere} ${pl.elsewhere === 1 ? 'run' : 'runs'} elsewhere ${pl.elsewhere === 1 ? 'is' : 'are'} only in the monthly lists.`}</p>
+        <p class="note">Brighter lines were run more often. Each picture is cropped to where most runs there go.{pl.elsewhere > 0 && ` ${pl.elsewhere} ${pl.elsewhere === 1 ? 'run' : 'runs'} elsewhere ${pl.elsewhere === 1 ? 'is' : 'are'} only in the monthly lists.`}</p>
       </section>
     )}
   </RouteYear>

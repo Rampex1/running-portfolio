@@ -2,19 +2,17 @@
 // /routes/<YYYY>/ (M12): a past year's routes by month. The current year is /routes/.
 import Base from '../../layouts/Base.astro';
 import RouteYear from '../../components/RouteYear.astro';
-import { site } from '../../site.ts';
+import { newestYear, site } from '../../site.ts';
 
-const newest = site.runs[0]?.start.slice(0, 4) ?? site.today.slice(0, 4);
 export function getStaticPaths() {
-  const top = site.runs[0]?.start.slice(0, 4) ?? site.today.slice(0, 4);
-  return site.years.filter((y) => y !== top).map((year) => ({ params: { year } }));
+  return site.years.filter((y) => y !== newestYear).map((year) => ({ params: { year } }));
 }
 const { year } = Astro.params as { year: string };
 ---
 <Base title={`Routes ${year} · David Zhou`} description={`Every outdoor run David Zhou recorded in ${year}, each route drawn from his watch's GPS, by month.`}>
   <div class="page-head">
     <h1 class="page-title">Routes in {year}</h1>
-    <p class="intro">Every outdoor run that year, drawn from his watch's GPS. Treadmill runs have no route.</p>
+    <p class="intro">Every run that year his watch tracked by GPS. Treadmill runs have no GPS, so no route.</p>
   </div>
-  <RouteYear year={year} newest={newest} />
+  <RouteYear year={year} />
 </Base>
