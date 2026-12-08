@@ -50,7 +50,7 @@ A personal running site that updates itself from a COROS watch, with no manual i
 - **Runs:** 724 runs from 2024-01 to now, in `data/runs/<year>/*.json`, with splits, best efforts, HR and pace series, and the encoded route.
 - **Current all-effort PRs** (since M10 a race's own distance counts its race time, not the GPS stretch inside it):
   - 5k: 16:34 (race)
-  - 10k: 37:09 (GPS effort, the first 10 km of the 2025 Montreal half)
+  - 10k: 37:09 (GPS effort, a 10 km stretch inside the 2025 Montreal half)
   - HM: 1:19:28 (race)
 - **Races-only PRs:**
   - 5k: 16:34

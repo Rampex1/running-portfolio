@@ -4,8 +4,8 @@
 import Base from '../../layouts/Base.astro';
 import { site } from '../../site.ts';
 import { hrChart, paceChart } from '../../charts.ts';
-import { LABEL, day, km, pace, time } from '../../format.ts';
-import { countedEfforts, isRace } from '../../../lib/derive.ts';
+import { LABEL, day, km, pace, signed, time } from '../../format.ts';
+import { countedEfforts, isRace, officialFor, raceStep, raceTarget } from '../../../lib/derive.ts';
 import { DISTANCES } from '../../../lib/distances.ts';
 import { routeShape } from '../../../lib/home.ts';
 import { splitKm } from '../../../lib/efforts.ts';
@@ -18,7 +18,9 @@ export function getStaticPaths() {
 const { run } = Astro.props as { run: RunRecord };
 const name = run.name ?? 'Run';
 const race = isRace(run, site.overrides);
-const official = race ? site.overrides.prs?.find((p) => p.date === run.start.slice(0, 10)) : undefined;
+const official = race ? officialFor(run, site.overrides) : undefined;
+const raceKey = race ? official?.distance ?? raceTarget(run) : null;
+const pr = race ? raceStep(run, site.overrides, site.progression.races) : null;
 const SPORT = { run: null, trail: 'Trail', track: 'Track', treadmill: 'Treadmill' } as const;
 
 const ROUTE_W = 640;
@@ -29,12 +31,11 @@ const splits = run.splits.map((s) => ({ ...s, label: s.km >= 1 ? String(++full) 
 const efforts = countedEfforts(run, site.overrides);
 const effortRows = DISTANCES.filter((d) => efforts[d.key] !== undefined);
 const setPR = (key: string) => site.progression.all[key as keyof typeof site.progression.all]?.some((s) => s.run_id === run.id) ?? false;
-const signed = (m: number) => (m > 0 ? `+${m}` : m < 0 ? `−${-m}` : '0');
 
 const stats = [
   { label: 'Distance', value: km(run.distance_m, 2), unit: 'km' },
   { label: 'Moving', value: time(run.moving_s) },
-  { label: 'Elapsed', value: time(run.elapsed_s) },
+  run.elapsed_s - run.moving_s > 2 && { label: 'Elapsed', value: time(run.elapsed_s) },
   { label: 'Pace', value: pace(run.moving_s, run.distance_m), unit: '/km' },
   run.avg_hr !== null && { label: 'Avg HR', value: String(run.avg_hr), unit: 'bpm' },
   run.max_hr !== null && { label: 'Max HR', value: String(run.max_hr), unit: 'bpm' },
@@ -48,8 +49,15 @@ const stats = [
     <p class="meta">
       <span>{day(run.start)}</span>
       {SPORT[run.sport] && <span class="badge">{SPORT[run.sport]}</span>}
-      {race && <span class="badge">Race</span>}
-      {official && <><span class="result">{time(official.time_s)}</span><span class="badge">Official</span></>}
+      {race && (
+        <span class="race-line">
+          {raceKey && <span>{LABEL[raceKey]}</span>}
+          <span class:list={['result', { pr: pr?.current }]}>{time(official?.time_s ?? run.elapsed_s)}</span>
+          <span class="badge">Race</span>
+          {official && <span class="badge">Official</span>}
+          {pr && <span class:list={['badge', 'pr', { current: pr.current }]}>PR</span>}
+        </span>
+      )}
     </p>
   </div>
 

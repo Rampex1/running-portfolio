@@ -837,3 +837,35 @@ test("'all': a races.remove run's own-distance effort still counts", () => {
   const r = on('2026-04-18', { id: 'cr', name: 'City 10K', distance_m: 10000, elapsed_s: 2300, best_efforts: { '10k': 2250 } });
   assert.deepEqual(prProgression([r], { races: { remove: ['cr'] } }, 'all')['10k'], [{ date: '2026-04-18', time_s: 2250, run_id: 'cr', source: 'effort', delta_s: null }]);
 });
+
+// ---- M10 review fixes ----
+test('officialFor: same day and the nearest distance within 10 %; another distance that day is not matched', () => {
+  const o = { prs: [{ distance: '1500m' as const, time_s: 262, date: '2026-06-01' }, { distance: '5k' as const, time_s: 990, date: '2026-06-01' }] };
+  assert.equal(derive.officialFor(on('2026-06-01', { distance_m: 1609 }), o)?.distance, '1500m'); // a 1500 m the GPS measured as a mile
+  assert.equal(derive.officialFor(on('2026-06-01', { distance_m: 5040 }), o)?.distance, '5k');
+  assert.equal(derive.officialFor(on('2026-06-01', { distance_m: 10000 }), o), undefined);
+  assert.equal(derive.officialFor(on('2026-06-02', { distance_m: 1500 }), o), undefined);
+});
+
+test('a 5K race on a track-meet day keeps its own step when the meet has an official 1500 m', () => {
+  const r = on('2026-06-01', { id: 'k5', name: 'Meet 5K', distance_m: 5020, elapsed_s: 1000, best_efforts: { '5k': 990 } });
+  const o = { prs: [{ distance: '1500m' as const, time_s: 262, date: '2026-06-01' }] };
+  for (const mode of ['races', 'all'] as const) {
+    assert.deepEqual(prProgression([r], o, mode)['5k']?.map((s) => [s.time_s, s.source, s.run_id]), [[1000, 'race', 'k5']], mode);
+  }
+});
+
+test('countedEfforts: a treadmill run counts no GPS efforts', () => {
+  assert.deepEqual(derive.countedEfforts(run({ sport: 'treadmill', best_efforts: { '1k': 170 } }), {}), {});
+});
+
+test('raceStep: the races-mode step a race set, and whether it is still current', () => {
+  const a = on('2026-04-01', { id: 'a', name: 'Spring 5K', distance_m: 5000, elapsed_s: 1100 });
+  const b = on('2026-05-01', { id: 'b', name: 'May 5K', distance_m: 5000, elapsed_s: 1050 });
+  const p = prProgression([a, b], {}, 'races');
+  assert.deepEqual(derive.raceStep(a, {}, p) && { d: derive.raceStep(a, {}, p)!.distance, c: derive.raceStep(a, {}, p)!.current }, { d: '5k', c: false });
+  assert.equal(derive.raceStep(b, {}, p)!.current, true);
+  const o = { prs: [{ distance: '10k' as const, time_s: 2234, date: '2026-04-18' }] };
+  const c = on('2026-04-18', { id: 'c', name: 'City 10K', distance_m: 10080, elapsed_s: 2237 });
+  assert.equal(derive.raceStep(c, o, prProgression([c], o, 'races'))!.step.source, 'official');
+});

@@ -252,3 +252,24 @@ test('2026-04-18 race: every splits row shows that kilometre\'s own pace', () =>
   assert.equal(rows.length, r.splits.length);
   r.splits.forEach((s, i) => assert.ok(hasTime(rows[i]!, pace(s.s, splitKm(s) * 1000)), `row ${i + 1}: ${rows[i]}`));
 });
+
+// ---- M10 review fixes: a race without an official time, and a run that set all-efforts PRs ----
+test('the current 5K race PR page shows its race time, its distance and a current PR badge in the header', () => {
+  const step = site.prs.races['5k']!;
+  assert.ok(step.run_id, 'the 5K races PR is not a run');
+  const r = site.runs.find((x) => x.id === step.run_id)!;
+  const head = block(read(r.id), 'div', classes('run-head'))!;
+  const meta = text(head.replace(/<h1\b[\s\S]*?<\/h1>/, ''));
+  assert.ok(hasTime(meta, time(r.elapsed_s)), meta);
+  assert.ok(meta.includes('5K'), meta);
+  assert.match(head, /class="badge pr current"[^>]*>PR</);
+});
+
+test('a run that set all-efforts PRs has a PR badge on exactly those effort rows (at least one)', () => {
+  const id = site.prs.all['10k']!.run_id!;
+  const table = block(read(id), 'table', classes('efforts'))!;
+  const want = DISTANCES.filter((d) => site.progression.all[d.key]?.some((s) => s.run_id === id) && derive.countedEfforts(site.runs.find((x) => x.id === id)!, site.overrides)[d.key] !== undefined).map((d) => d.key);
+  assert.ok(want.length > 0);
+  const got = blocks(table, 'tr', /data-distance=/).filter((tr) => /class="badge pr/.test(tr)).map((tr) => tr.match(/data-distance="([^"]+)"/)![1]);
+  assert.deepEqual(got, want);
+});

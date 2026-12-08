@@ -3,7 +3,7 @@
 import * as Plot from '@observablehq/plot';
 import { JSDOM } from 'jsdom';
 import type { Day } from '../lib/home.ts';
-import { splitKm } from '../lib/efforts.ts';
+import { splitKm, type Split } from '../lib/efforts.ts';
 import { SOURCE, delta, time } from './format.ts';
 
 const { document } = new JSDOM('').window;
@@ -123,7 +123,6 @@ export function progression(steps: ProgStep[], opts: { from: string; today: stri
 }
 
 // ---- Run page (M10): pace and heart rate over the run's elapsed time, drawn at the phone card's width like progression().
-type Split = { km: number; s: number; hr?: number };
 const RUN_W = 296;
 const RUN_H = 170;
 const quantile = (sorted: number[], f: number) => sorted[Math.round(f * (sorted.length - 1))]!;
@@ -154,7 +153,13 @@ const SPIKE = 120;
 
 export function paceChart(series: [number, number][], splits: Split[]): string {
   const running = (p: number) => p >= SPIKE && p <= STOPPED;
-  const moving = series.map(([, p]) => p).filter(running).sort((a, b) => a - b);
+  // A median of three neighbours takes out single-bucket GPS spikes; a bucket that isn't running stays a gap.
+  const raw = series.map(([, p]) => (running(p) ? p : NaN));
+  const line = series.map(([t], i) => {
+    const near = [raw[i - 1], raw[i], raw[i + 1]].filter((p): p is number => p !== undefined && !Number.isNaN(p)).sort((a, b) => a - b);
+    return [t, Number.isNaN(raw[i]!) ? NaN : near[Math.floor((near.length - 1) / 2)]!] as [number, number];
+  });
+  const moving = line.map(([, p]) => p).filter((p) => !Number.isNaN(p)).sort((a, b) => a - b);
   let t = 0;
   let full = 0;
   const bands = splits.map((sp) => {
@@ -163,19 +168,19 @@ export function paceChart(series: [number, number][], splits: Split[]): string {
     const label = sp.km >= 1 ? `Km ${++full}` : `Last ${sp.km.toFixed(2)} km`;
     return { a, b: t, p: sp.s / splitKm(sp), title: [label, `${time(sp.s / splitKm(sp))} /km`, sp.hr ? `${sp.hr} bpm` : ''].filter(Boolean).join(' · ') };
   });
-  // The range covers the bulk of the 30 s line and the km averages, up to 2 min slower than the line's 95th percentile:
-  // a km with a long stop in it is clipped off the chart (its band's tooltip still gives its true pace).
-  const sp = bands.map((b) => b.p).filter(running);
-  const vals = moving.length ? moving : sp.length ? [...sp].sort((a, b) => a - b) : [300];
-  const q95 = quantile(vals, 0.95);
-  const lo = Math.min(quantile(vals, 0.05), ...sp);
-  const hi = Math.min(Math.max(q95, ...sp), q95 + 120);
+  // The range is the smoothed line's 2nd–98th percentile and the km averages, at most 2 min slower than its median:
+  // walking recoveries and a km with a stop in it are clipped (each band's tooltip still gives the true pace).
+  const vals = moving.length ? moving : [300];
+  const cap = quantile(vals, 0.5) + 120;
+  const sp = bands.map((b) => b.p).filter((p) => running(p) && p <= cap);
+  const lo = Math.min(quantile(vals, 0.02), ...sp);
+  const hi = Math.min(Math.max(quantile(vals, 0.98), ...sp), cap);
   const { y0: floor, y1, ticks: all } = clockTicks(lo, hi, [10, 15, 30, 60, 120, 300, 600]);
   const y0 = Math.max(floor, Math.floor(lo / 30) * 30); // a coarse step must not stretch the axis up to 0:00 /km
   const ticks = all.filter((v) => v >= y0);
   const end = Math.max(series.at(-1)?.[0] ?? 0, t);
   return runFrame(end, { reverse: true, domain: [y0, y1], ticks, tickFormat: time, label: '/km, faster ↑' }, [
-    Plot.line(series, { x: '0', y: (d: [number, number]) => (running(d[1]) ? d[1] : NaN), stroke: 'currentColor', strokeOpacity: 0.45, strokeWidth: 1.25, clip: true, ariaHidden: true }),
+    Plot.line(line, { x: '0', y: '1', stroke: 'currentColor', strokeOpacity: 0.45, strokeWidth: 1.25, clip: true, ariaHidden: true }),
     Plot.ruleY(bands, { x1: 'a', x2: 'b', y: 'p', stroke: 'currentColor', strokeWidth: 2.5, clip: true, ariaHidden: true }),
     Plot.rect(bands, { x1: 'a', x2: 'b', y1: y0, y2: y1, fill: 'currentColor', fillOpacity: 0, title: 'title' }),
   ]);
@@ -184,7 +189,7 @@ export function paceChart(series: [number, number][], splits: Split[]): string {
 export function hrChart(series: [number, number][]): string {
   const hr = series.map(([, h]) => h).sort((a, b) => a - b);
   const { y0, y1, ticks } = clockTicks(quantile(hr, 0.01), quantile(hr, 1), [10, 20, 30, 40]);
-  return runFrame(series.at(-1)![0], { domain: [y0, y1], ticks, label: 'bpm' }, [
+  return runFrame(series.at(-1)![0], { domain: [y0, y1], ticks, label: 'bpm', labelArrow: 'none' }, [
     Plot.line(series, { x: '0', y: '1', stroke: 'currentColor', strokeWidth: 1.5, clip: true, ariaHidden: true }),
   ], 36);
 }

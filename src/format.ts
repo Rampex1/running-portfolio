@@ -15,6 +15,8 @@ export const km = (m: number, digits = 1): string =>
 export const delta = (s: number | null): string => (s === null ? '' : `${sign(s)}${time(Math.abs(s))}`);
 // A fraction as a signed percent with one decimal: −0.106 → "−10.6 %"; zero has no sign.
 export const pct = (x: number): string => `${sign(Math.round(x * 1000))}${Math.abs(x * 100).toFixed(1)} %`;
+// A whole number with its sign: +3, −2, 0 (metres climbed in a split).
+export const signed = (n: number): string => `${sign(n)}${Math.abs(n)}`;
 function sign(x: number): string {
   return x < 0 ? '−' : x > 0 ? '+' : '';
 }

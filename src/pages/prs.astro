@@ -55,7 +55,7 @@ const what = (key: DistanceKey, s: Step) =>
                       <th scope="row">{LABEL[d.key]}</th>
                       <td><span class="pr-time">{time(pr.time_s)}</span><span class="badge">{SOURCE[pr.source]}</span>{pr.source === 'official' && eventOf(d.key, pr) && <span class="event label">{eventOf(d.key, pr)}</span>}</td>
                       <td class="pace">{pace(pr.time_s, d.m)}<span class="unit">/km</span></td>
-                      <td>{day(pr.date)}<span class="since label"><span data-ts={`${pr.date}T12:00:00Z`}>{relative(`${pr.date}T12:00:00Z`, now, TZ)}</span>{pr.delta_s !== null && <> · <span class="improved">{delta(pr.delta_s)}</span></>}</span></td>
+                      <td>{pr.run_id ? <a href={`${BASE}runs/${pr.run_id}/`}>{day(pr.date)}</a> : day(pr.date)}<span class="since label"><span data-ts={`${pr.date}T12:00:00Z`}>{relative(`${pr.date}T12:00:00Z`, now, TZ)}</span>{pr.delta_s !== null && <> · <span class="improved">{delta(pr.delta_s)}</span></>}</span></td>
                     </tr>
                   ) : (
                     <tr data-distance={d.key}><th scope="row">{LABEL[d.key]}</th><td class="muted">—</td><td class="pace"></td><td></td></tr>

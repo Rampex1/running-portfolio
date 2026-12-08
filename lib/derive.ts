@@ -82,8 +82,10 @@ export function isRace(run: RunRecord, o: Overrides): boolean {
   return Boolean(o.races?.add?.includes(run.id)) || namedRace(run);
 }
 
-// The efforts a run counts: minus ignored GPS glitches, and minus a race's own distance (its result is the race time).
+// The efforts a run counts: none on a treadmill (no GPS), minus ignored GPS glitches, and minus a race's own distance
+// (its result is the race time).
 export function countedEfforts(run: RunRecord, o: Overrides): Partial<Record<DistanceKey, number>> {
+  if (run.sport === 'treadmill') return {};
   const ignored = new Set((o.ignore_efforts ?? []).filter((e) => e.run === run.id).map((e) => e.distance));
   const target = isRace(run, o) ? raceTarget(run) : null;
   return Object.fromEntries(Object.entries(run.best_efforts).filter(([k]) => !ignored.has(k as DistanceKey) && k !== target)) as Partial<Record<DistanceKey, number>>;
@@ -92,11 +94,10 @@ export function countedEfforts(run: RunRecord, o: Overrides): Partial<Record<Dis
 export function prProgression(all: RunRecord[], o: Overrides, mode: 'all' | 'races'): Progression {
   type Cand = Omit<Step, 'delta_s'> & { distance: DistanceKey };
   const cands: Cand[] = [];
-  const officialDates = new Set((o.prs ?? []).map((p) => p.date)); // that day's race is recorded by its official time
   for (const r of visibleRuns(all, o)) {
-    const target = isRace(r, o) && !officialDates.has(localDate(r)) ? raceTarget(r) : null;
+    const target = isRace(r, o) && !officialFor(r, o) ? raceTarget(r) : null; // a race with an official result counts that instead
     if (target) cands.push({ distance: target, date: localDate(r), time_s: r.elapsed_s, run_id: r.id, source: 'race' });
-    if (mode === 'all' && r.sport !== 'treadmill') {
+    if (mode === 'all') {
       const counted = countedEfforts(r, o);
       for (const d of DISTANCES) {
         const t = counted[d.key];
@@ -119,6 +120,23 @@ export function prProgression(all: RunRecord[], o: Overrides, mode: 'all' | 'rac
     }
   }
   return out;
+}
+
+// The official result for a run: same day, and the nearest distance within 10 % of what the watch measured, so a 5K
+// on a track-meet day keeps its own time even when the meet's 1500 m has an official one (the GPS mile of a 1500 m is 7 % off).
+export function officialFor(run: RunRecord, o: Overrides): NonNullable<Overrides['prs']>[number] | undefined {
+  const off = (p: { distance: DistanceKey }) => Math.abs(run.distance_m / DISTANCES.find((d) => d.key === p.distance)!.m - 1);
+  return (o.prs ?? []).filter((p) => p.date === localDate(run) && off(p) <= 0.1).sort((a, b) => off(a) - off(b))[0];
+}
+
+// The races-only PR step a race set, if any, and whether it is still the current PR at that distance.
+export function raceStep(run: RunRecord, o: Overrides, p: Progression): { distance: DistanceKey; step: Step; current: boolean } | null {
+  const official = officialFor(run, o);
+  for (const [distance, steps] of Object.entries(p) as [DistanceKey, Step[]][]) {
+    const i = steps.findIndex((s) => s.run_id === run.id || (official && distance === official.distance && s.source === 'official' && s.date === official.date && s.time_s === official.time_s));
+    if (i >= 0) return { distance, step: steps[i]!, current: i === steps.length - 1 };
+  }
+  return null;
 }
 
 export function currentPRs(p: Progression): Partial<Record<DistanceKey, Step>> {

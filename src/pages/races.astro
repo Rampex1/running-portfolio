@@ -5,15 +5,14 @@ import Base from '../layouts/Base.astro';
 import { daysUntil } from '../scripts/clock.ts';
 import { BASE, site } from '../site.ts';
 import { LABEL, day, km, pace, time } from '../format.ts';
-import { raceTarget } from '../../lib/derive.ts';
+import { officialFor, raceStep, raceTarget } from '../../lib/derive.ts';
 import { DISTANCES } from '../../lib/distances.ts';
 
 const u = site.upcoming;
 const goalM = u?.distance && DISTANCES.find((d) => d.key === u.distance)!.m;
-const steps = Object.values(site.progression.races).flatMap((s) => s!);
 const rows = site.races.map((r) => {
   const date = r.start.slice(0, 10);
-  const official = site.overrides.prs?.find((p) => p.date === date);
+  const official = officialFor(r, site.overrides);
   const target = official?.distance ?? raceTarget(r); // an official result is for its own distance (a 1500 m, not the GPS mile)
   const t = official ? official.time_s : r.elapsed_s;
   return {
@@ -23,7 +22,7 @@ const rows = site.races.map((r) => {
     t,
     distance: target ? LABEL[target] : `${km(r.distance_m)} km`,
     pace: pace(t, target ? DISTANCES.find((d) => d.key === target)!.m : r.distance_m),
-    pr: steps.some((s) => s.run_id === r.id || (s.source === 'official' && s.date === date)),
+    pr: raceStep(r, site.overrides, site.progression.races), // accent only while it is still the PR
   };
 });
 const prCount = rows.filter((x) => x.pr).length;
@@ -45,7 +44,7 @@ const prCount = rows.filter((x) => x.pr).length;
   )}
 
   <section class="card" aria-labelledby="results">
-    <h2 id="results">Results <span class="label">{rows.length} races · {prCount} set a PR</span></h2>
+    <h2 id="results">Results <span class="label">{rows.length} races · {prCount} set a PR · accent: still the PR</span></h2>
     <ol class="races">
       {rows.map((x) => (
         <li data-run={x.r.id}>
@@ -54,9 +53,9 @@ const prCount = rows.filter((x) => x.pr).length;
             <span class="label">{day(x.date)} · {x.distance}</span>
           </div>
           <div class="race-result">
-            <span class:list={['result', { pr: x.pr }]}>{time(x.t)}</span>
+            <span class:list={['result', { pr: x.pr?.current }]}>{time(x.t)}</span>
             <span class="label">{x.pace} /km</span>
-            <span class="badges">{x.official && <span class="badge">Official</span>}{x.pr && <span class="badge pr">PR</span>}</span>
+            <span class="badges">{x.official && <span class="badge">Official</span>}{x.pr && <span class:list={['badge', 'pr', { current: x.pr.current }]}>PR</span>}</span>
           </div>
         </li>
       ))}

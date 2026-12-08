@@ -154,3 +154,10 @@ test("the last-run card links to the last run's page", () => {
   const url = `/running-portfolio/runs/${site.lastRun.id}/`;
   assert.ok(tags(lastRun(), 'a').some((t) => t.href === url), `no <a href="${url}"> in the last-run section`);
 });
+
+// ---- M10 review fix: Home's last-run time is a date, never the start time of day ----
+test('the last-run relative time carries the date only, not the start time', () => {
+  const last = site.lastRun!;
+  assert.ok(!html.includes(last.start), 'the start timestamp is published');
+  assert.ok(html.includes(`data-ts="${last.start.slice(0, 10)}T12:00:00Z"`));
+});

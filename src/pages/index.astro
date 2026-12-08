@@ -63,7 +63,7 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
           <li>
             <span class="label">{label}</span>
             {pr ? <span class="pr-time">{time(pr.time_s)}</span> : <span class="pr-time none">—</span>}
-            {pr && <span class="label">{SOURCE[pr.source]}<br />{day(pr.date)}</span>}
+            {pr && <span class="label">{SOURCE[pr.source]}<br />{pr.run_id ? <a href={`${BASE}runs/${pr.run_id}/`}>{day(pr.date)}</a> : day(pr.date)}</span>}
             {pr && pr.source === 'effort' && race && <span class="label">Race {time(race.time_s)}</span>}
           </li>
         );
@@ -73,7 +73,7 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
 
   {last && (
     <section class="card" aria-labelledby="last-run">
-      <h2 id="last-run">Last run <span class="label" data-ts={last.start}>{relative(last.start, now, TZ)}</span></h2>
+      <h2 id="last-run">Last run <span class="label" data-ts={`${last.start.slice(0, 10)}T12:00:00Z`}>{relative(`${last.start.slice(0, 10)}T12:00:00Z`, now, TZ)}</span></h2>
       <p class="run-name"><a href={`${BASE}runs/${last.id}/`}>{last.name ?? 'Run'}</a> · {day(last.start)}</p>
       <div class="last-run">
         {route && (

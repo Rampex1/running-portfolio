@@ -210,14 +210,14 @@ Six distances (1K · Mile · 5K · 10K · Half · Marathon), three per row on ph
 
 ### Races page
 - **Next race:** a card with the race name (step 1, 700), its distance, the goal time and the goal pace, and the days to go as a step-3 number on the right (`data-countdown`; the client clock updates it). After race day the clock marks it `data-past` and CSS `:has([data-past])` hides the card, so it never needs removing by hand.
-- **Results:** one row per race, newest first. On the left, the name (linked to its run page) and the date and distance; on the right, the result (step 1, 700; accent when it set a races-only PR), its pace, and badges. An official result replaces the watch time and is labelled by its own distance (the 1500 m meet, not the GPS mile). Badges: "Official" in muted ink, "PR" in accent.
+- **Results:** one row per race, newest first. On the left, the name (linked to its run page) and the date and distance; on the right, the result (step 1, 700), its pace, and badges; from 720 px those sit on one line (badges · pace · result). The accent marks only a race that is still the races-only PR at its distance; a superseded PR keeps a muted "PR" badge. An official result replaces the watch time and is labelled by its own distance (the 1500 m meet, not the GPS mile). Badges: "Official" in muted ink, "PR" in accent.
 
 ### Run page
-- **Header:** the run name (step 2, 700) and its date only, never the start time (with full routes public, start times would publish a routine), plus muted badges for a non-road sport (Treadmill, Trail, Track) and for a race, with its official result when there is one.
-- **Summary:** card stats, two columns on phones and four from 720 px; a value is left out when the watch didn't record it.
-- **Route and splits:** side by side from 720 px (3 : 2); the route is the Home outline drawn at 640 × 360. Without a route, the splits table is capped at 520 px.
-- **Pace and heart rate:** the same 296 px chart frame as the PR progression, three columns from 960 px with the best efforts. Pace is a faint 30 s line with each kilometre's average as a bold level; slower than 15:00 /km is standing still and faster than 2:00 /km is a GPS spike, so both leave gaps rather than stretch the axis. Each kilometre is a transparent band carrying its tooltip ("Km 4 · 3:33 /km · 183 bpm").
-- **Best efforts:** what the run counts (a race's own distance is its race time, not a GPS stretch), with an accent "PR" badge where the run set an all-efforts PR.
+- **Header:** the run name (step 2, 700) and its date only, never the start time (with full routes public, start times would publish a routine), plus a muted badge for a non-road sport (Treadmill, Trail, Track). A race adds one unbreakable group: its distance, its result (the official time when there is one, else the watch's elapsed time; accent while it is the current PR), and Race, Official and PR badges.
+- **Summary:** card stats, two columns on phones and four from 720 px; a value is left out when the watch didn't record it, and Elapsed only shows when it differs from Moving.
+- **Route and splits:** side by side from 720 px (3 : 2); the route is the Home outline drawn at 640 × 360. Without a route, the splits card takes the full width.
+- **Pace and heart rate:** the same 296 px chart frame as the PR progression, three columns from 960 px with the best efforts. Pace is a faint 30 s line (a median of three neighbours, so single GPS spikes drop out) with each kilometre's average as a bold level. Slower than 15:00 /km is standing still and faster than 2:00 /km is a GPS spike: both leave gaps. The axis covers the line's 2nd–98th percentile and the km averages, at most 2 min slower than the median, so walking recoveries are clipped rather than flattening the run. A hovered band lightens. Each kilometre is a transparent band carrying its tooltip ("Km 4 · 3:33 /km · 183 bpm").
+- **Best efforts:** what the run counts toward PRs: never a treadmill run's, and a race's own distance is its race time (in the header), not a GPS stretch. An accent "PR" badge marks a row where the run set an all-efforts PR. The HR axis has no direction arrow; higher is not better.
 
 ### Client-updated values
 The static build renders every value; the small clock script then refreshes these in `TZ_HOME` (America/Toronto) so the page stays true between builds:
@@ -236,7 +236,7 @@ Later pages reuse these attributes rather than writing new client code.
 - **Do** set units in the smaller, muted `.unit` style beside the number, or in the column header.
 - **Do** mark client-refreshed values with `data-ts`, `data-streak` or `data-countdown`.
 - **Do** add a page's nav link only when the page ships.
-- **Do** link every run name or run date to its run page (`/runs/<id>/`).
+- **Do** link every run name, and every date that stands for a run, to its run page (`/runs/<id>/`): the PR strip, the PR table, the step lists, races and recent runs.
 
 ### Don't:
 - **Don't** use the accent for anything but PRs and the active nav item: no decoration.
