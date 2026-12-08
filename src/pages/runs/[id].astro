@@ -47,7 +47,8 @@ const stats = [
   run.avg_cadence !== null && { label: 'Steps a minute', value: String(run.avg_cadence) },
 ].filter((s) => s !== false);
 // Pace zones, as on Home and /training: relative to the races-only half-marathon pace, whole seconds.
-const hmPace = site.prs.races.HM ? Math.round(site.prs.races.HM.time_s / 21.0975) : null;
+// Treadmill pace is only estimated, so treadmill runs get no zones (as on Home and /training).
+const hmPace = site.prs.races.HM && run.sport !== 'treadmill' && run.splits.length > 0 ? Math.round(site.prs.races.HM.time_s / 21.0975) : null;
 ---
 <Base title={`${name} · ${day(run.start)} · David Zhou`} description={`${name}, ${day(run.start)}: ${km(run.distance_m, 2)} km at ${pace(run.moving_s, run.distance_m)} /km.`}>
   <div class="run-head">
@@ -102,8 +103,8 @@ const hmPace = site.prs.races.HM ? Math.round(site.prs.races.HM.time_s / 21.0975
   <div class="run-charts">
     {run.pace_series.length > 0 && (
       <section class="card" aria-labelledby="pace">
-        <h2 id="pace">Pace <span class="label">each km coloured by effort</span></h2>
-        <figure class="chart pace" aria-label="Pace over the run, with each kilometre's average coloured by effort"><Fragment set:html={paceChart(run.pace_series, run.splits, hmPace)} /></figure>
+        <h2 id="pace">Pace <span class="label">{hmPace ? 'each km coloured by pace zone' : "each km's average"}</span></h2>
+        <figure class="chart pace" aria-label="Pace over the run, with each kilometre's average"><Fragment set:html={paceChart(run.pace_series, run.splits, hmPace)} /></figure>
         {hmPace && <p class="zone-key label" aria-hidden="true"><span><i class="z-easy"></i>Easy</span><span><i class="z-tempo"></i>Steady</span><span><i class="z-race"></i>Race pace</span></p>}
       </section>
     )}

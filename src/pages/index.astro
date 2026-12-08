@@ -3,7 +3,7 @@
 // in each pace zone, the last run, the 12-month calendar and weekly distance, in plain words for non-runners. Recent runs
 // stay until M13.
 import Base from '../layouts/Base.astro';
-import { relative } from '../scripts/clock.ts';
+import { daysUntil, relative } from '../scripts/clock.ts';
 import { day, km, pace, time } from '../format.ts';
 import { BASE, TZ, site } from '../site.ts';
 import { LEVELS, heatmap, weeklyBars } from '../charts.ts';
@@ -33,8 +33,9 @@ const HOW = { race: 'in a race', official: 'official race result', effort: 'fast
 // The goal, in words: "1 hour 16 minutes".
 const spoken = (s: number) => {
   const h = Math.floor(s / 3600);
-  const m = Math.round((s % 3600) / 60);
-  return [h && `${h} hour${h === 1 ? '' : 's'}`, m && `${m} minute${m === 1 ? '' : 's'}`].filter(Boolean).join(' ');
+  const m = Math.floor((s % 3600) / 60);
+  const sec = Math.round(s % 60);
+  return [h && `${h} hour${h === 1 ? '' : 's'}`, m && `${m} minute${m === 1 ? '' : 's'}`, sec && `${sec} second${sec === 1 ? '' : 's'}`].filter(Boolean).join(' ');
 };
 const up = site.upcoming;
 const firstRun = site.runs.at(-1)?.start.slice(0, 10);
@@ -58,9 +59,9 @@ const hm = site.prs.races.HM;
 const bands = hm ? paceBands(site.runs, hm.time_s / 21.0975, since) : null;
 const bandTotal = bands ? bands.race + bands.tempo + bands.easy : 0;
 const ZONES = [
-  { key: 'easy', label: 'Easy', what: 'relaxed, could hold a conversation' },
-  { key: 'tempo', label: 'Steady', what: 'hard but controlled' },
-  { key: 'race', label: 'Race pace', what: 'about half-marathon race speed or faster' },
+  { key: 'easy', label: 'Easy', what: 'his comfortable, slower running' },
+  { key: 'tempo', label: 'Steady', what: 'quicker, but slower than race pace' },
+  { key: 'race', label: 'Race pace', what: 'his half-marathon race speed or faster' },
 ] as const;
 const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * bands[k]) / bandTotal : 0);
 ---
@@ -69,10 +70,9 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
 
   <section class="track" aria-label="Headline numbers">
     <dl class="tiles">
-      <div class="tile"><span class="lane-no" aria-hidden="true">1</span><dt>km run in {year}</dt><dd class="num">{km(site.totals.ytd.distance_m, 0)}</dd></div>
-      <div class="tile"><span class="lane-no" aria-hidden="true">2</span><dt>runs{firstMonth && ` since ${firstMonth}`}</dt><dd class="num">{site.totals.allTime.runs.toLocaleString('en-US')}</dd></div>
+      <div class="tile"><dt>km run in {year}</dt><dd class="num">{km(site.totals.ytd.distance_m, 0)}</dd></div>
+      <div class="tile"><dt>runs{firstMonth && ` since ${firstMonth}`}</dt><dd class="num">{site.totals.allTime.runs.toLocaleString('en-US')}</dd></div>
       <div class="tile">
-        <span class="lane-no" aria-hidden="true">3</span>
         <dt>days in a row, best</dt>
         <dd class="num">{site.streak.longest}</dd>
         <dd class="sub">Now: <span data-streak={site.streak.current} data-ends={site.streak.currentEnds ?? ''}>{site.streak.current}</span></dd>
@@ -83,7 +83,7 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
   <div class="goal-line">
     <p class="bio">Training for a sub-1:16 half marathon.</p>
     {up && up.goal_s && (
-      <p class="goal-note">That's {up.distance ? `${km(metres(up.distance), 1)} km` : 'the race'} in under {spoken(up.goal_s)}, at the {up.name} on {day(up.date)}: <span data-countdown={up.date}>{Math.round((Date.parse(up.date) - Date.parse(site.today)) / 86_400_000)}</span> days away.</p>
+      <p class="goal-note">Next goal: {up.distance ? `${km(metres(up.distance), 1)} km` : 'the race'} in under {spoken(up.goal_s)}, at the {up.name} on {day(up.date)}, <span data-countdown={up.date}>{daysUntil(up.date, site.today)}</span> days away.</p>
     )}
   </div>
 
@@ -101,7 +101,7 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
               {pr ? (
                 <span class="label">{kmh(key, pr.time_s).toFixed(1)} km/h average · {HOW[pr.source]}, {pr.run_id ? <a href={`${BASE}runs/${pr.run_id}/`}>{day(pr.date)}</a> : day(pr.date)}{pr.source === 'effort' && race && ` · best race ${time(race.time_s)}`}</span>
               ) : (
-                <span class="label">Not run yet</span>
+                <span class="label">No record yet</span>
               )}
             </li>
           );
@@ -114,13 +114,19 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
       {bands && bandTotal > 0 && (
         <section class="card" aria-labelledby="zones">
           <h2 id="zones">Easy or hard? <span class="label">last 12 months</span></h2>
-          <div class="zone-bar" aria-hidden="true">{ZONES.map((z) => <i class={`z-${z.key}`} style={`flex:${bands[z.key]}`}></i>)}</div>
-          <ul class="zone-list">
+          <div class="band-list">
             {ZONES.map((z) => (
-              <li><span class={`swatch z-${z.key}`} aria-hidden="true"></span><span><b>{z.label}</b> <span class="muted">{z.what}</span></span><span class="zone-pct">{Math.round(share(z.key))}%</span></li>
+              <div class="band" data-band={z.key}>
+                <div class="band-head"><span class="band-name">{z.label}</span><span class="label">{z.what}</span></div>
+                <div class="band-row">
+                  <span class="band-bar" aria-hidden="true"><span style={`width:${share(z.key).toFixed(1)}%`}></span></span>
+                  <span class="band-pct">{Math.round(share(z.key))} %</span>
+                  <span class="label">{(bands[z.key] / 3600).toFixed(0)} h</span>
+                </div>
+              </div>
             ))}
-          </ul>
-          <p class="note"><a href={`${BASE}training/`}>More on training →</a></p>
+          </div>
+          <p class="note">Outdoor runs only: treadmill pace is an estimate. <a href={`${BASE}training/`}>More on training →</a></p>
         </section>
       )}
 

@@ -26,7 +26,7 @@ const what = (key: DistanceKey, s: Step) =>
 
 // The lanes: the two headline race records and how many records fell this year (all efforts).
 const year = site.today.slice(0, 4);
-const thisYear = Object.values(site.progression.all).reduce((n, st) => n + st!.filter((x) => x.date.startsWith(year)).length, 0);
+const thisYear = Object.values(site.progression.all).reduce((n, st) => n + st!.slice(1).filter((x) => x.date.startsWith(year)).length, 0); // a first record breaks none
 const lanes = [
   site.prs.races.HM && { num: time(site.prs.races.HM.time_s), label: 'half marathon (21.1 km)', sub: day(site.prs.races.HM.date) },
   site.prs.races['5k'] && { num: time(site.prs.races['5k'].time_s), label: '5 km', sub: day(site.prs.races['5k'].date) },
@@ -70,7 +70,7 @@ const lanes = [
                       <th scope="row">{LABEL[d.key]}</th>
                       <td><span class="pr-time">{time(pr.time_s)}</span><span class="badge">{SOURCE[pr.source]}</span>{pr.source === 'official' && eventOf(d.key, pr) && <span class="event label">{eventOf(d.key, pr)}</span>}</td>
                       <td class="pace">{pace(pr.time_s, d.m)}<span class="unit">/km</span></td>
-                      <td>{pr.run_id ? <a href={`${BASE}runs/${pr.run_id}/`}>{day(pr.date)}</a> : day(pr.date)}<span class="since label"><span data-ts={`${pr.date}T12:00:00Z`}>{relative(`${pr.date}T12:00:00Z`, now, TZ)}</span>{pr.delta_s !== null && <> · <span class="improved">{delta(pr.delta_s)}</span></>}</span></td>
+                      <td>{pr.run_id ? <a href={`${BASE}runs/${pr.run_id}/`}>{day(pr.date)}</a> : day(pr.date)}<span class="since label"><span data-ts={`${pr.date}T12:00:00Z`}>{relative(`${pr.date}T12:00:00Z`, now, TZ)}</span>{pr.delta_s !== null && <> · <span class="improved">{time(Math.abs(pr.delta_s))} faster</span></>}</span></td>
                     </tr>
                   ) : (
                     <tr data-distance={d.key}><th scope="row">{LABEL[d.key]}</th><td class="muted">—</td><td class="pace"></td><td></td></tr>
@@ -90,7 +90,7 @@ const lanes = [
                 <details class="steps" data-distance={d.key}>
                   <summary>Every record, in order</summary>
                   <table>
-                    <thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Δ</th><th scope="col">From</th></tr></thead>
+                    <thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Change</th><th scope="col">From</th></tr></thead>
                     <tbody>
                       {steps.map((s) => (
                         <tr><td>{day(s.date)}</td><td>{time(s.time_s)}</td><td class="delta">{delta(s.delta_s) || 'first'}</td><td class="from">{s.run_id ? <a href={`${BASE}runs/${s.run_id}/`}>{what(d.key, s)}</a> : what(d.key, s)}</td></tr>

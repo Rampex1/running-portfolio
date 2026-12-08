@@ -4,7 +4,7 @@ import * as Plot from '@observablehq/plot';
 import { JSDOM } from 'jsdom';
 import type { Day } from '../lib/home.ts';
 import { splitKm, type Split } from '../lib/efforts.ts';
-import { isRunning, monthsBetween } from '../lib/training.ts';
+import { isRunning, monthsBetween, zoneOf } from '../lib/training.ts';
 import { SOURCE, delta, time } from './format.ts';
 
 const { document } = new JSDOM('').window;
@@ -164,7 +164,7 @@ export function paceChart(series: [number, number][], splits: Split[], hmPace: n
     t += sp.s;
     const label = sp.km >= 1 ? `Km ${++full}` : `Last ${sp.km.toFixed(2)} km`;
     const p = sp.s / splitKm(sp);
-    const zone = hmPace === null ? null : Math.round(p) <= hmPace + 5 ? 'race' : Math.round(p) <= hmPace + 35 ? 'tempo' : 'easy';
+    const zone = hmPace === null ? null : zoneOf(Math.round(p), hmPace);
     const word = zone && { race: 'race pace', tempo: 'steady', easy: 'easy' }[zone];
     return { a, b: t, p, zone, title: [label, `${time(p)} /km`, word, sp.hr ? `${sp.hr} bpm` : ''].filter(Boolean).join(' · ') };
   });
@@ -184,7 +184,7 @@ export function paceChart(series: [number, number][], splits: Split[], hmPace: n
     ...(hmPace === null
       ? [Plot.ruleY(bands, { x1: 'a', x2: 'b', y: 'p', stroke: 'currentColor', strokeWidth: 2.5, clip: true, ariaHidden: true })]
       : (['easy', 'tempo', 'race'] as const).map((z) =>
-          Plot.ruleY(bands.filter((b) => b.zone === z), { x1: 'a', x2: 'b', y: 'p', stroke: `var(--zone-${z === 'tempo' ? 'steady' : z})`, strokeWidth: 3, clip: true, ariaHidden: true }),
+          Plot.ruleY(bands.filter((b) => b.zone === z), { x1: 'a', x2: 'b', y: 'p', stroke: `var(--zone-${z === 'tempo' ? 'steady' : z})`, strokeWidth: z === 'race' ? 4 : 3, strokeDasharray: z === 'tempo' ? '5 3' : undefined, clip: true, ariaHidden: true }),
         )),
     Plot.rect(bands, { x1: 'a', x2: 'b', y1: y0, y2: y1, fill: 'currentColor', fillOpacity: 0, title: 'title' }),
   ]);

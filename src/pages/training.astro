@@ -30,9 +30,9 @@ const b = hmPace ? paceBands(site.runs, hmPace, since) : null;
 const total = b ? b.race + b.tempo + b.easy : 0;
 const BANDS = hmPace
   ? ([
-      { key: 'race', label: 'Race pace', rule: `${time(hmPace + 5)} /km or faster` },
-      { key: 'tempo', label: 'Steady', rule: `${time(hmPace + 6)}–${time(hmPace + 35)} /km` },
       { key: 'easy', label: 'Easy', rule: `${time(hmPace + 36)} /km or slower` },
+      { key: 'tempo', label: 'Steady', rule: `${time(hmPace + 6)}–${time(hmPace + 35)} /km` },
+      { key: 'race', label: 'Race pace', rule: `${time(hmPace + 5)} /km or faster` },
     ] as const)
   : [];
 ---
@@ -57,7 +57,7 @@ const BANDS = hmPace
   <div class="columns">
     {trend.length > 0 && (
       <section class="card" aria-labelledby="pace-hr">
-        <h2 id="pace-hr">Faster at the same effort <span class="label">{time(trend[0]!.pace_s)} → {time(trend.at(-1)!.pace_s)} /km</span></h2>
+        <h2 id="pace-hr">Pace at the same effort <span class="label">{time(trend[0]!.pace_s)} → {time(trend.at(-1)!.pace_s)}&nbsp;/km</span></h2>
         <figure class="chart pace-hr" aria-label="Monthly median pace of outdoor runs averaging 140–149 bpm"><Fragment set:html={paceTrend(trend)} /></figure>
         <p class="note">Each dot is a month: his typical pace on outdoor runs of 3 km or more where his heart rate averaged 140–149 beats a minute (months with at least 3 such runs). Same effort, higher dot: fitter.</p>
       </section>

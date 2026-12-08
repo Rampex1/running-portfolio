@@ -53,6 +53,9 @@ export function paceAtHr(runs: RunRecord[], { lo = 140, hi = 150, minRuns = 3 } 
     .map((month) => ({ month, pace_s: median(by[month]!), runs: by[month]!.length }));
 }
 
+// The pace zone of a pace against the whole-second HM PR pace: race up to 5 s/km slower, tempo up to 35 s, else easy.
+export const zoneOf = (p: number, hm: number): 'race' | 'tempo' | 'easy' => (p <= hm + 5 ? 'race' : p <= hm + 35 ? 'tempo' : 'easy');
+
 // Time at race, tempo and easy pace since a date, relative to the HM PR pace (D23). Buckets are whole seconds, so the
 // HM pace is rounded first: the labelled cut-offs ("≤ 3:51") then hold exactly. Treadmill pace comes from the watch's
 // accelerometer, not GPS, so treadmill runs are left out, as in paceAtHr and the best efforts.
@@ -61,7 +64,7 @@ export function paceBands(runs: RunRecord[], hmPace_s: number, since: string): {
   const hm = Math.round(hmPace_s);
   for (const r of runs) {
     if (r.start.slice(0, 10) < since || r.sport === 'treadmill') continue;
-    for (const [, p] of r.pace_series) if (isRunning(p)) out[p <= hm + 5 ? 'race' : p <= hm + 35 ? 'tempo' : 'easy'] += 30;
+    for (const [, p] of r.pace_series) if (isRunning(p)) out[zoneOf(p, hm)] += 30;
   }
   return out;
 }
