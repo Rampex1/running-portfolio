@@ -1,6 +1,7 @@
 ---
 // Records (R4): one card per record with a photo of its race's setting, then the predicted times (Riegel equivalence).
-// Race results only (his choice, 2026-12-08). Photos: public/images/records/, credits and licences in CREDITS.txt there.
+// Race results only (his choice, 2026-12-08). Photos: public/images/records/; their licences ask for credit, which
+// CREDITS.txt there gives, linked once at the foot of the page (no credit on the cards, his choice).
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
 import { BASE, TZ, site } from '../site.ts';
@@ -10,11 +11,11 @@ import { LABEL, SOURCE, day, delta, pace, pct, time } from '../format.ts';
 
 // Only the distances he wants shown (lib/distances.ts SHOWN).
 const DISTANCES = ALL.filter((d) => SHOWN.includes(d.key));
-const PHOTOS: Partial<Record<DistanceKey, { file: string; alt: string; credit: string }>> = {
-  '1500m': { file: '1500m.webp', alt: 'A row of treadmills in a gym', credit: 'GhoziSeptiandri, CC BY-SA 4.0' },
-  '5k': { file: '5k.webp', alt: 'Runners at the start arch of the Montreal marathon', credit: 'Jeangagnon, CC BY-SA 3.0' },
-  '10k': { file: '10k.webp', alt: 'The Circuit Gilles-Villeneuve beside the Olympic Basin, Parc Jean-Drapeau', credit: 'abdallahh, CC BY 2.0' },
-  HM: { file: 'hm.webp', alt: 'The Montreal skyline at sunset from Parc Jean-Drapeau', credit: 'Andre Carrotflower, CC BY-SA 4.0' },
+const PHOTOS: Partial<Record<DistanceKey, { file: string; alt: string }>> = {
+  '1500m': { file: '1500m.webp', alt: 'The Tomlinson Fieldhouse at McGill University' },
+  '5k': { file: '5k.webp', alt: 'Runners at the start arch of the Montreal marathon' },
+  '10k': { file: '10k.webp', alt: 'The painted start line of the Circuit Gilles-Villeneuve, Parc Jean-Drapeau' },
+  HM: { file: 'hm.webp', alt: 'The Biosphère on Île Sainte-Hélène, Parc Jean-Drapeau' },
 };
 
 const now = new Date();
@@ -45,11 +46,10 @@ const runName = (id: string | null | undefined) => site.runs.find((r) => r.id ==
             {photo && <img class="record-photo" src={`${BASE}images/records/${photo.file}`} alt={photo.alt} width="1200" height="675" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />}
             <div class="record-body">
               <h2 class="record-distance">{LABEL[d.key]}</h2>
-              <p class="record-time"><span class="pr-time">{time(pr.time_s)}</span><span class="badge">{SOURCE[pr.source]}</span></p>
+              <p class="record-time"><span class="pr-time">{time(pr.time_s)}</span><span class="badge">{/time trial/i.test(name ?? '') ? 'Time Trial' : SOURCE[pr.source]}</span></p>
               <p class="record-pace">{pace(pr.time_s, d.m)}<span class="unit">/km</span></p>
               {name && <p class:list={['record-race', { event: !!event }]}>{name}</p>}
-              <p class="record-when label">{runId ? <a href={`${BASE}runs/${runId}/`}>{day(pr.date)}</a> : day(pr.date)} · <span data-ts={`${pr.date}T12:00:00Z`}>{relative(`${pr.date}T12:00:00Z`, now, TZ)}</span>{pr.delta_s !== null && <> · <span class="improved">{time(Math.abs(pr.delta_s))} faster</span></>}</p>
-              {photo && <p class="credit">Photo: {photo.credit}, Wikimedia Commons</p>}
+              <p class="record-when label">{runId ? <a href={`${BASE}runs/${runId}/`}>{day(pr.date)}</a> : day(pr.date)} · <span data-ts={`${pr.date}T12:00:00Z`}>{relative(`${pr.date}T12:00:00Z`, now, TZ)}</span></p>
             </div>
           </article>
         );
@@ -75,5 +75,6 @@ const runName = (id: string | null | undefined) => site.runs.find((r) => r.id ==
         </tbody>
       </table>
     </section>
+    <p class="photo-credits label"><a href={`${BASE}images/records/CREDITS.txt`}>Photo credits</a></p>
   </div>
 </Base>

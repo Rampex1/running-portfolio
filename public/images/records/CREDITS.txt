@@ -1,16 +1,15 @@
-Photos on the Records page, all from Wikimedia Commons, resized and cropped to 16:9 (1200 x 675) and converted to WebP.
+Photos on the Records page, from Wikimedia Commons, resized and cropped to 16:9 (960 or 1200 px wide) and converted to WebP.
+The cropped versions are shared under the same licences.
 
-1500m.webp  "Treadmill-gym.jpg" by GhoziSeptiandri, CC BY-SA 4.0
-            https://commons.wikimedia.org/wiki/File:Treadmill-gym.jpg
-            https://creativecommons.org/licenses/by-sa/4.0
+1500m.webp  "Tomlinson Fieldhouse, McGill University, May 29, 2023.jpg" by D. Benjamin Miller, CC0 (public domain)
+            https://commons.wikimedia.org/wiki/File:Tomlinson_Fieldhouse,_McGill_University,_May_29,_2023.jpg
+            https://creativecommons.org/publicdomain/zero/1.0/
 5k.webp     "Marathon Montreal - 29.JPG" by Jeangagnon, CC BY-SA 3.0
             https://commons.wikimedia.org/wiki/File:Marathon_Montreal_-_29.JPG
             https://creativecommons.org/licenses/by-sa/3.0
-10k.webp    "Circuit Gilles-Villeneuve Bassin Olympique.jpg" by abdallahh, CC BY 2.0
-            https://commons.wikimedia.org/wiki/File:Circuit_Gilles-Villeneuve_Bassin_Olympique.jpg
-            https://creativecommons.org/licenses/by/2.0
-hm.webp     "20181014 - 33 - Montreal (Jean-Drapeau Park).jpg" by Andre Carrotflower, CC BY-SA 4.0
-            https://commons.wikimedia.org/wiki/File:20181014_-_33_-_Montreal_(Jean-Drapeau_Park).jpg
-            https://creativecommons.org/licenses/by-sa/4.0
-
-The cropped versions are shared under the same licences.
+10k.webp    "Salut Gilles 2012.jpg" by Nic Redhead, CC BY-SA 2.0
+            https://commons.wikimedia.org/wiki/File:Salut_Gilles_2012.jpg
+            https://creativecommons.org/licenses/by-sa/2.0
+hm.webp     "Jean Drapeau Parc (6873310964).jpg" by Artur Staszewski, CC BY-SA 2.0
+            https://commons.wikimedia.org/wiki/File:Jean_Drapeau_Parc_(6873310964).jpg
+            https://creativecommons.org/licenses/by-sa/2.0

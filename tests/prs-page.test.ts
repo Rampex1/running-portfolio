@@ -122,7 +122,7 @@ for (const mode of MODES) {
     }
   });
 
-  test(`${mode}: each record card has its race photo (alt text, size) and a photo credit`, () => {
+  test(`${mode}: each record card has its race photo (alt text, size) and no photo credit`, () => {
     for (const d of DISTANCES) {
       if (!site.prs[mode][d.key]) continue;
       const card = prRow(mode, d.key);
@@ -132,8 +132,14 @@ for (const mode of MODES) {
       assert.ok((img.alt ?? '').length > 10, `${d.key}: no alt text`);
       assert.equal(img.width, '1200');
       assert.equal(img.height, '675');
-      assert.match(text(card), /Photo: .+, CC BY(-SA)? \d\.\d, Wikimedia Commons/, `${d.key}: no photo credit`);
+      assert.ok(!/Photo:/.test(text(card)), `${d.key}: the card still carries a photo credit`);
     }
+  });
+
+  // 2026-12-08 (user): no "0:19 faster" on the cards; the photo credits are one link at the foot of the page.
+  test(`${mode}: no record card says how much faster it was, and the page links its photo credits`, () => {
+    for (const d of DISTANCES) assert.ok(!/faster/.test(text(prRow(mode, d.key))), `${d.key}: says "faster"`);
+    assert.ok(tags(prs, 'a').some((t) => t.href === '/running-portfolio/images/records/CREDITS.txt'), 'no link to the photo credits');
   });
 
   test(`${mode}: a row with a PR shows its time, pace /km and date`, () => {
@@ -157,13 +163,15 @@ for (const mode of MODES) {
     }
   });
 
-  test(`${mode}: a row with a PR has a badge naming its source`, () => {
+  test(`${mode}: a row with a PR has a badge naming its source (Time Trial for a time trial)`, () => {
     for (const d of DISTANCES) {
       const pr = site.prs[mode][d.key];
       if (!pr) continue;
       const b = block(prRow(mode, d.key), 'span', classes('badge'));
       assert.ok(b, `${d.key}: no <span class="badge">`);
-      assert.equal(text(b), SOURCE[pr.source], d.key);
+      // 2026-12-08 (user): a time trial's badge says "Time Trial", not "Official".
+      const event = site.overrides.prs?.find((p) => p.distance === d.key && p.date === pr.date && p.time_s === pr.time_s)?.event ?? '';
+      assert.equal(text(b), /time trial/i.test(event) ? 'Time Trial' : SOURCE[pr.source], d.key);
     }
   });
 
