@@ -189,31 +189,30 @@ tbody th { font-size: var(--step-0); color: var(--text); font-weight: 400; text-
 }
 @media (forced-colors: active) { .zone-stripe i { background: CanvasText; } }
 
-/* The summary panel on Records, Races, Training and run pages (component Bib, class kept): a card of figures. */
+/* The summary panel on Records, Races, Training, Routes, Year and run pages (component Bib, class kept): a titled card, the
+   first figure large under its label, the rest in a divided row as in Home's overview. */
 .bib { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-.bib-band { padding: 16px 20px 0; font-size: var(--step--1); font-weight: 500; color: var(--text-muted); }
-.bib .tiles { display: grid; padding: 8px 20px 20px; row-gap: 16px; }
+.bib-band { padding: 20px 20px 0; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
+.bib .tiles { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); margin-top: 12px; }
 .tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.bib .tile { padding: 0 16px; }
-.bib .tile:first-child, .bib .tile.lead + .tile { padding-left: 0; border-left: 0; }
-.bib .tile + .tile { border-left: 1px solid var(--line); }
-.bib .tile.lead { grid-column: 1 / -1; padding: 0 0 4px; }
-.tile .num { order: -1; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.25; white-space: nowrap; }
-.bib .tile.lead .num { font-size: 2.75rem; letter-spacing: -0.04em; line-height: 1.1; }
+.bib .tile { padding: 14px 20px 16px; border-top: 1px solid var(--line); }
+.bib .tile + .tile:not(.lead + .tile) { border-left: 1px solid var(--line); }
+.bib .tile.lead { grid-column: 1 / -1; padding: 0 20px 20px; border-top: 0; }
+.tile .num { order: -1; font-size: 1.5rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.3; white-space: nowrap; }
+.bib .tile.lead .num { order: 0; font-size: 2.75rem; letter-spacing: -0.04em; line-height: 1.1; margin-top: 2px; }
 .bib .tile dt { font-size: var(--step--1); color: var(--text-muted); }
-.bib .tile.lead dt { order: -2; }
 .tile .sub { font-size: var(--step--1); color: var(--text-muted); }
 .tile .num .unit { font-size: var(--step--1); margin-left: 4px; }
-.bib .tile.lead .num .unit { font-size: 1.125rem; font-weight: 500; }
+.bib .tile.lead .num .unit { font-size: 1.125rem; font-weight: 500; margin-left: 6px; }
 @media (min-width: 720px) {
-  .bib-band { padding: 20px 24px 0; }
-  .bib .tiles { padding: 8px 24px 24px; }
-  .bib .tile { padding: 0 24px; }
+  .bib-band { padding: 24px 24px 0; }
+  .bib .tile { padding: 16px 24px 20px; }
+  .bib .tile.lead { padding: 0 24px 24px; }
   .bib .tile.lead .num { font-size: 3.5rem; }
 }
 
 /* Records page */
-.toggle, ul.years { display: inline-flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 3px; border-radius: var(--radius-sm); background: var(--surface-2); justify-self: start; }
+.toggle, ul.years { border: 0; min-inline-size: 0; display: inline-flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 3px; border-radius: var(--radius-sm); background: var(--surface-2); justify-self: start; }
 .toggle input { position: absolute; opacity: 0; pointer-events: none; }
 .toggle label, ul.years a { display: block; text-decoration: none; padding: 6px 14px; border-radius: 6px; font-size: 0.875rem; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: color 150ms ease-out, background-color 150ms ease-out; }
 .toggle label:hover, ul.years a:hover { color: var(--text); }

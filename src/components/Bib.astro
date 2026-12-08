@@ -1,12 +1,13 @@
 ---
-// A race bib: Tyvek white in both schemes, the band printed in blue, the first number at bib scale and the rest smaller.
+// The summary panel (class bib kept from Race Bib; tests pin section.bib): a titled card, the first figure large under its
+// label, the rest in a divided row below, as in Home's overview.
 interface Lane { num: string; label: string; unit?: string; sub?: string }
 interface Props { lanes: Lane[]; label: string; band?: string }
 const { lanes, label, band = label } = Astro.props;
 ---
 <section class="bib" aria-label={label}>
   <p class="bib-band" aria-hidden="true">{band}</p>
-  <dl class="tiles" style={`grid-template-columns:repeat(${Math.max(lanes.length - 1, 1)},minmax(0,1fr))`}>
+  <dl class="tiles" style={`--cols:${Math.max(lanes.length - 1, 1)}`}>
     {lanes.map((l, i) => (
       <div class={i === 0 && lanes.length > 1 ? 'tile lead' : 'tile'}>
         <dt>{l.label}</dt>
