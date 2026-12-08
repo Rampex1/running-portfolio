@@ -1,21 +1,26 @@
 ---
 // Records (R4): one card per record with a photo of its race's setting, then the predicted times (Riegel equivalence).
-// Race results only (his choice, 2026-12-08). Photos: public/images/records/ (race photos used with permission he
-// confirmed, 2026-12-08); CREDITS.txt there credits them, linked once at the foot of the page (no credit on the cards).
+// Race results only (his choice, 2026-12-08). Photos: src/assets/records/ (race photos used with permission he
+// confirmed, 2026-12-08); public/images/records/CREDITS.txt credits them, linked once at the foot of the page (no credit on the cards).
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
 import { BASE, TZ, site } from '../site.ts';
 import { DISTANCES as ALL, SHOWN, shown, type DistanceKey } from '../../lib/distances.ts';
 import { equivalence } from '../../lib/derive.ts';
 import { LABEL, SOURCE, day, delta, pace, pct, time } from '../format.ts';
+// Imported, not in public/, so each photo is served under a content-hashed name: a new photo is never hidden by a cached old one.
+import p1500 from '../assets/records/1500m.webp';
+import p5k from '../assets/records/5k.webp';
+import p10k from '../assets/records/10k.webp';
+import pHM from '../assets/records/hm.webp';
 
 // Only the distances he wants shown (lib/distances.ts SHOWN).
 const DISTANCES = ALL.filter((d) => SHOWN.includes(d.key));
-const PHOTOS: Partial<Record<DistanceKey, { file: string; alt: string }>> = {
-  '1500m': { file: '1500m.webp', alt: 'An indoor banked track lit up in a dark arena, 2018 World Indoor Championships' },
-  '5k': { file: '5k.webp', alt: 'Runners leaving the Beneva start arch beside the Olympic Stadium' },
-  '10k': { file: '10k.webp', alt: 'Runners rounding a corner on the Circuit Gilles-Villeneuve, the Biosphère behind them' },
-  HM: { file: 'hm.webp', alt: 'The start of the 2025 21K de Montréal' },
+const PHOTOS: Partial<Record<DistanceKey, { src: string; alt: string }>> = {
+  '1500m': { src: p1500.src, alt: 'An indoor banked track lit up in a dark arena, 2018 World Indoor Championships' },
+  '5k': { src: p5k.src, alt: 'Runners leaving the Beneva start arch beside the Olympic Stadium' },
+  '10k': { src: p10k.src, alt: 'Runners rounding a corner on the Circuit Gilles-Villeneuve, the Biosphère behind them' },
+  HM: { src: pHM.src, alt: 'The start of the 2025 21K de Montréal' },
 };
 
 const now = new Date();
@@ -43,7 +48,7 @@ const runName = (id: string | null | undefined) => site.runs.find((r) => r.id ==
         const name = event ?? runName(pr.run_id);
         return (
           <article class="card record" data-distance={d.key}>
-            {photo && <img class="record-photo" src={`${BASE}images/records/${photo.file}`} alt={photo.alt} width="1200" height="675" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />}
+            {photo && <img class="record-photo" src={photo.src} alt={photo.alt} width="1200" height="675" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />}
             <div class="record-body">
               <h2 class="record-distance">{LABEL[d.key]}</h2>
               <p class="record-time"><span class="pr-time">{time(pr.time_s)}</span><span class="badge">{/time trial/i.test(name ?? '') ? 'Time Trial' : SOURCE[pr.source]}</span></p>

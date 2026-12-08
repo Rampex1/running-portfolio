@@ -128,7 +128,8 @@ for (const mode of MODES) {
       const card = prRow(mode, d.key);
       const img = tags(card, 'img')[0];
       assert.ok(img, `${d.key}: no <img>`);
-      assert.match(img.src ?? '', /^\/running-portfolio\/images\/records\/[\w-]+\.webp$/, d.key);
+      // Content-hashed by the build (2026-12-08), so a replaced photo is never hidden by a cached one.
+      assert.match(img.src ?? '', /^\/running-portfolio\/_astro\/[\w-]+\.[\w-]+\.webp$/, d.key);
       assert.ok((img.alt ?? '').length > 10, `${d.key}: no alt text`);
       assert.equal(img.width, '1200');
       assert.equal(img.height, '675');
