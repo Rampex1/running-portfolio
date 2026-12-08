@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { equivalence } from '../lib/derive.ts';
 import { DISTANCES, type DistanceKey } from '../lib/distances.ts';
 import { loadSite } from '../lib/site.ts';
-import { day, delta, pace, time } from '../src/format.ts';
+import { day, delta, pace, pct, time } from '../src/format.ts';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const site = loadSite(repo, { tz: 'America/Toronto' });
@@ -323,4 +323,37 @@ test('Home links to /running-portfolio/prs/ from its main content', () => {
   const main = element(home, 'main');
   assert.ok(main, 'no <main>');
   assert.ok(tags(main, 'a').some((t) => t.href === PRS_URL), `no link to ${PRS_URL} in <main>`);
+});
+
+// ---- M9 review fixes ----
+const cell = (row: string, cls: string) => text(row.match(new RegExp(`<td\\b[^>]*\\bclass="${cls}"[^>]*>([\\s\\S]*?)</td>`))?.[1] ?? '');
+
+for (const mode of MODES) {
+  test(`${mode}: each equivalence gap cell is actual minus predicted, as time and percent`, () => {
+    const eq = equivalence(site.prs[mode]);
+    for (const d of DISTANCES) {
+      const e = eq.byDistance[d.key];
+      if (!e) continue;
+      const row = block(eqTable(mode), 'tr', dist(d.key))!;
+      const want = e.gap_s === null ? '—' : `${delta(-e.gap_s)} ${pct(-e.gap_pct!)}`;
+      assert.equal(cell(row, 'gap'), want, `${mode} ${d.key}`);
+    }
+    if (eq.strongest) assert.ok(cell(block(eqTable(mode), 'tr', dist(eq.strongest))!, 'gap').startsWith('−'), 'the strongest distance beats its prediction');
+  });
+
+  test(`${mode}: an official PR shows its override event only when it has one`, () => {
+    for (const d of DISTANCES) {
+      const pr = site.prs[mode][d.key];
+      if (pr?.source !== 'official') continue;
+      const event = site.overrides.prs?.find((p) => p.distance === d.key && p.date === pr.date && p.time_s === pr.time_s)?.event;
+      const row = prRow(mode, d.key);
+      if (event) assert.ok(text(row).includes(event), `${d.key} row lacks "${event}"`);
+      else assert.ok(!/class="event\b/.test(row), `${d.key} row shows an event it doesn't have`);
+    }
+  });
+}
+
+test('an older official result names its event in the 1500 m step list', () => {
+  const list = block(modeBlock('all'), 'details', dist('1500m'));
+  assert.ok(list && text(list).includes('Interfaculty meet'));
 });

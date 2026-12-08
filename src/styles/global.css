@@ -110,7 +110,6 @@ main > .columns:first-of-type { align-items: stretch; }
 main:has(#mode-races:checked) [data-mode='all'], main:has(#mode-all:checked) [data-mode='races'] { display: none; }
 .mode { display: grid; gap: var(--gap); }
 .mode > *, .progressions > * { min-width: 0; }
-.table-scroll { overflow-x: auto; }
 .since { display: block; }
 @media (max-width: 719px) { .pr-table .pace { display: none; } }
 .pr-table .pr-time { display: block; }
@@ -118,9 +117,16 @@ main:has(#mode-races:checked) [data-mode='all'], main:has(#mode-all:checked) [da
 .badge { font-size: var(--step--1); color: var(--text-muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 .tag { margin-left: 8px; font-size: var(--step--1); font-weight: 600; color: var(--text-muted); }
 .progressions { display: grid; gap: var(--gap); }
-.chart.progression svg { width: 100%; height: auto; }
+.chart.progression svg { display: block; max-width: 100%; height: auto; margin-inline: auto; } /* drawn at phone width, never scaled up */
 .steps { margin-top: 8px; }
 .steps summary { cursor: pointer; font-size: var(--step--1); color: var(--text-muted); padding: 4px 0; }
 .steps td { padding: 6px 0; }
 .steps td.from { white-space: normal; color: var(--text-muted); }
 @media (min-width: 720px) { .progressions { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 960px) { .progressions { grid-template-columns: repeat(3, 1fr); } }
+.mode .card h2 { flex-wrap: wrap; }
+.pr-table .event { display: block; }
+.equivalence tbody th { white-space: nowrap; }
+.equivalence .tag { display: block; margin-left: 0; font-weight: 400; }
+.gap-pct { display: block; font-size: var(--step--1); color: var(--text-muted); }
+@media (forced-colors: active) { .toggle input:checked + label { outline: 2px solid CanvasText; } }

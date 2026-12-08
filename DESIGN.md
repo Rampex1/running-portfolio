@@ -204,9 +204,9 @@ Six distances (1K · Mile · 5K · 10K · Half · Marathon), three per row on ph
 
 ### PRs page
 - **Mode toggle:** a two-option segmented control (All efforts | Races only). The checked option is inverse ink (`--text` on `--surface`). It is radio inputs plus CSS `:has()`, so it works with JS off. Both modes are pre-rendered; the toggle switches the table, the progression cards and the equivalence panel together.
-- **PR table:** Distance · Time (accent, with a source badge under it: Race, Official or GPS effort) · Pace (hidden under 720 px) · Date (with the live "since" under it). "—" means no PR at that distance.
-- **Progression charts:** one card per distance, two columns from 720 px. A step line with faster at the top ("faster ↑"), ticks on whole clock units, a shared x axis from the first run to today, and the current PR held level to today. Dots carry the tooltips ("16:23 · 10 Oct 2026 · GPS effort · −0:18"). Every PR is listed in a `<details>` underneath.
-- **Equivalence:** Actual · Predicted (Riegel median) · Gap as actual minus predicted, in time and %. "Strongest" and "Weakest" are words, not colour.
+- **PR table:** Distance · Time (accent, with a source badge under it: Race, Official or GPS effort) · Pace (hidden under 720 px) · Date (with the live "since" and the last improvement under it, e.g. "1 month ago · −0:18"). An official result with an event names it under the badge. "—" means no PR at that distance.
+- **Progression charts:** one card per distance; two columns from 720 px, three from 960 px. Drawn at 296 px (the phone card's width) and never scaled up, so their text stays at `--step--1`. A step line with faster at the top ("faster ↑"), ticks on whole clock units, a shared x axis from the first run to today, and the current PR held level to today. Dots carry the tooltips ("16:23 · 10 Oct 2026 · GPS effort · −0:18"). Every PR is listed in a `<details>` underneath.
+- **Equivalence:** Actual · Predicted (Riegel median) · Gap as actual minus predicted, in time and %. "Strongest" and "Weakest" are words under the distance, not colour; the percent sits under the gap time so the table fits 360 px.
 
 ### Client-updated values
 The static build renders every value; the small clock script then refreshes these in `TZ_HOME` (America/Toronto) so the page stays true between builds:

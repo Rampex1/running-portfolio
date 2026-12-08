@@ -121,3 +121,17 @@ test('delta of null is empty', async () => {
   const { delta } = await fmt();
   assert.equal(delta(null), '');
 });
+
+// ---- M9 review fixes ----
+test('pct: signed percent with one decimal; zero has no sign', async () => {
+  const { pct } = await fmt();
+  assert.equal(pct(-0.106), '−10.6 %');
+  assert.equal(pct(0.0466), '+4.7 %');
+  assert.equal(pct(0), '0.0 %');
+  assert.equal(pct(-0.00004), '0.0 %');
+});
+
+test('delta: zero has no sign', async () => {
+  const { delta } = await fmt();
+  assert.equal(delta(0), '0:00');
+});

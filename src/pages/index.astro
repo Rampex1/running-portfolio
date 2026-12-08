@@ -3,7 +3,7 @@
 // stopgaps until their own pages ship (races → M10, years → M11, recent runs → M13).
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
-import { day, km, pace, time } from '../format.ts';
+import { SOURCE, day, km, pace, time } from '../format.ts';
 import { BASE, TZ, site } from '../site.ts';
 import { LEVELS, heatmap, weeklyBars } from '../charts.ts';
 import { calendar, routeShape, weekly } from '../../lib/home.ts';
@@ -22,7 +22,6 @@ const STRIP: { key: DistanceKey; label: string }[] = [
   { key: 'HM', label: 'Half' },
   { key: 'M', label: 'Marathon' },
 ];
-const SOURCE = { race: 'Race', official: 'Official', effort: 'GPS effort' } as const;
 
 const ROUTE_W = 320;
 const ROUTE_H = 180;

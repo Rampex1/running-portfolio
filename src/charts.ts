@@ -3,7 +3,7 @@
 import * as Plot from '@observablehq/plot';
 import { JSDOM } from 'jsdom';
 import type { Day } from '../lib/home.ts';
-import { delta, time } from './format.ts';
+import { SOURCE, delta, time } from './format.ts';
 
 const { document } = new JSDOM('').window;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -86,7 +86,6 @@ export function weeklyBars(weeks: Week[]): string {
 }
 
 type ProgStep = { date: string; time_s: number; source: 'effort' | 'race' | 'official'; delta_s: number | null };
-const SOURCE = { race: 'Race', official: 'Official', effort: 'GPS effort' } as const;
 const date = (d: string) => new Date(`${d}T12:00:00Z`);
 
 // One distance's PR history as a step line, faster at the top, held level from the last PR to today.
@@ -101,19 +100,19 @@ export function progression(steps: ProgStep[], opts: { from: string; today: stri
   const y1 = Math.max(Math.ceil(hi / step) * step, y0 + step);
   return Plot.plot({
     document,
-    width: 360,
+    width: 296, // the phone card's inner width: drawn 1:1 there and never scaled up (CSS max-width), so text stays at --step--1
     height: 160,
-    marginLeft: hi >= 3600 ? 56 : 44,
+    marginLeft: y1 >= 3600 ? 56 : 44,
     marginRight: 10,
     marginTop: 26,
     marginBottom: 22,
-    style: STYLE,
+    style: { ...STYLE, maxWidth: '100%' }, // shrinks in a narrow card, never grows
     x: { type: 'utc', domain: [date(opts.from), date(opts.today)], ticks: 4, tickSize: 0, label: null },
     y: { reverse: true, domain: [y0, y1], grid: true, ticks: Array.from({ length: Math.round((y1 - y0) / step) + 1 }, (_, i) => y0 + i * step), tickSize: 0, tickFormat: time, label: 'faster ↑', labelAnchor: 'top' },
     marks: [
       Plot.line(line, { x: 'd', y: 't', curve: 'step-after', stroke: 'currentColor', strokeWidth: 2, ariaHidden: true }),
       Plot.dot(steps, { x: (s: ProgStep) => date(s.date), y: 'time_s', r: 3.5, fill: 'currentColor', stroke: 'var(--surface)', strokeWidth: 1.5, ariaHidden: true }),
-      Plot.dot(steps, { x: (s: ProgStep) => date(s.date), y: 'time_s', r: 10, fill: 'currentColor', fillOpacity: 0, title }),
+      Plot.dot(steps, { x: (s: ProgStep) => date(s.date), y: 'time_s', r: 12, fill: 'currentColor', fillOpacity: 0, title }),
     ],
   }).outerHTML;
 }
