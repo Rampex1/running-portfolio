@@ -1,0 +1,123 @@
+// M7 site shell: build the real site once into a temp dir and check the HTML head, header/nav/footer, base-path links,
+// no third-party URLs, the JS budget and font licences.
+import { before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repo = fileURLToPath(new URL('..', import.meta.url));
+const BASE = '/running-portfolio/';
+let out = '';
+let html = '';
+
+before(() => {
+  out = mkdtempSync(path.join(os.tmpdir(), 'shell-'));
+  const r = spawnSync(path.join(repo, 'node_modules/.bin/astro'), ['build', '--outDir', out], { cwd: repo, encoding: 'utf8', timeout: 120_000 });
+  assert.equal(r.status, 0, `astro build failed:\n${r.stdout}\n${r.stderr}`);
+  html = readFileSync(path.join(out, 'index.html'), 'utf8');
+});
+
+const files = () => readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => statSync(path.join(out, f)).isFile());
+
+// Start tags named `name` (or every tag, for '\w+') as attribute maps; a bare attribute has the value ''.
+function tags(text: string, name: string): Record<string, string>[] {
+  return [...text.matchAll(new RegExp(`<(${name})(\\s[^>]*)?>`, 'gi'))].map((m) =>
+    Object.fromEntries([...(m[2] ?? '').matchAll(/([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)].map((a) => [a[1]!.toLowerCase(), a[2] ?? a[3] ?? a[4] ?? ''])),
+  );
+}
+const element = (name: string) => html.match(new RegExp(`<${name}[\\s>][\\s\\S]*?</${name}>`, 'i'))?.[0];
+const text = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+
+// An internal URL like /running-portfolio/runs/ must name a built file (a trailing / means index.html).
+function assertResolves(url: string) {
+  assert.ok(url.startsWith(BASE), `${url} does not start with ${BASE}`);
+  let rel = decodeURIComponent(url.slice(BASE.length).replace(/[?#].*$/, ''));
+  if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+  const f = path.join(out, rel);
+  assert.ok(existsSync(f) && statSync(f).isFile(), `${url} does not resolve to a built file (${rel})`);
+}
+
+test('<html> has lang="en" and a data-tz attribute', () => {
+  const [h] = tags(html, 'html');
+  assert.ok(h, 'no <html> tag');
+  assert.equal(h.lang, 'en');
+  assert.ok(h['data-tz'], 'no data-tz on <html>');
+});
+
+test('the page has a non-empty <title> and meta description', () => {
+  assert.ok(html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]?.trim(), 'empty or missing <title>');
+  const d = tags(html, 'meta').find((m) => m.name === 'description');
+  assert.ok(d?.content?.trim(), 'missing meta description');
+});
+
+test('there are two theme-color metas, for light and for dark', () => {
+  const metas = tags(html, 'meta').filter((m) => m.name === 'theme-color');
+  assert.equal(metas.length, 2);
+  const media = metas.map((m) => (m.media ?? '').replace(/\s+/g, ''));
+  assert.ok(media.includes('(prefers-color-scheme:light)'), `media: ${media}`);
+  assert.ok(media.includes('(prefers-color-scheme:dark)'), `media: ${media}`);
+  for (const m of metas) assert.ok(m.content, 'theme-color without content');
+});
+
+test('a <header> contains "David Zhou"', () => {
+  const h = element('header');
+  assert.ok(h, 'no <header>');
+  assert.ok(text(h).includes('David Zhou'));
+});
+
+test('a <nav> exists and every link in it is under the base path and resolves', () => {
+  const nav = element('nav');
+  assert.ok(nav, 'no <nav>');
+  const hrefs = tags(nav, 'a').map((a) => a.href).filter((h) => h !== undefined);
+  assert.ok(hrefs.length > 0, 'the nav has no links');
+  hrefs.forEach(assertResolves);
+});
+
+test('every root-relative href and src in the page is under the base path and resolves', () => {
+  const urls = tags(html.replace(/<!--[\s\S]*?-->/g, ''), '\\w+').flatMap((t) => [t.href, t.src]).filter((u): u is string => u !== undefined && u.startsWith('/'));
+  urls.forEach(assertResolves);
+});
+
+test('the footer credits the COROS watch and shows the build commit', () => {
+  const f = element('footer');
+  assert.ok(f, 'no <footer>');
+  assert.ok(text(f).includes('Data from my COROS watch'));
+  assert.match(text(f), /build [0-9a-f]{7,}/);
+});
+
+test('an element carries data-streak and data-ends', () => {
+  assert.ok(tags(html, '\\w+').some((t) => 'data-streak' in t && 'data-ends' in t));
+});
+
+test('an element carries data-ts', () => {
+  assert.ok(tags(html, '\\w+').some((t) => 'data-ts' in t));
+});
+
+test('no built HTML, CSS or JS file references a third-party URL', () => {
+  const bad: string[] = [];
+  for (const f of files().filter((f) => /\.(html|css|js)$/.test(f))) {
+    let body = readFileSync(path.join(out, f), 'utf8');
+    if (f.endsWith('.html')) body = body.replace(/<!--[\s\S]*?-->/g, '');
+    for (const [url, host] of body.matchAll(/https?:\/\/([^/\s"'`<>()\\]+)[^\s"'`<>()\\]*/g)) {
+      if (!url.startsWith('http://www.w3.org/') && host!.toLowerCase() !== 'rampex1.github.io') bad.push(`${f}: ${url}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('the built JavaScript totals at most 10 KiB', () => {
+  const bytes = files().filter((f) => f.endsWith('.js')).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
+  assert.ok(bytes <= 10240, `${bytes} bytes of JS`);
+});
+
+test('every self-hosted font has a licence file beside it', () => {
+  const all = files();
+  for (const font of all.filter((f) => /\.woff2?$/.test(f))) {
+    const dir = path.dirname(font);
+    const licence = all.some((f) => path.dirname(f) === dir && /licen[cs]e|OFL/i.test(path.basename(f)));
+    assert.ok(licence, `${font} has no licence file in ${dir}`);
+  }
+});
