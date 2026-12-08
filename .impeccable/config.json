@@ -2,13 +2,6 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "design-system-font",
-        "value": "archivo",
-        "createdAt": "2026-12-08T05:05:49.000Z",
-        "reason": "user chose the Race Bib direction 2026-12-08 (Archivo condensed bib numerals); DESIGN.md is rewritten at finish"
-      }
-    ]
+    "ignoreValues": []
   }
 }

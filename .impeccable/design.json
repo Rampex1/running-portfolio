@@ -1,682 +1,651 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T14:17:28Z",
+  "generatedAt": "2026-12-08T15:57:27Z",
   "title": "Design System: David Zhou · Running",
   "extensions": {
     "colorMeta": {
-      "bg": {
+      "ground": {
         "role": "neutral",
-        "displayName": "Asphalt",
-        "canonical": "#e4e5e8",
+        "displayName": "Cool Paper",
+        "canonical": "#f6f8fb",
+        "oklch": "oklch(97.9% 0.005 258.3)",
+        "cssVar": "--bg",
         "tonalRamp": [
-          "#242528",
-          "#3c3e44",
-          "#535660",
-          "#6a6e7c",
-          "#838895",
-          "#a8abb3",
-          "#ced0d4",
-          "#f2f2f3"
+          "#0a0b0d",
+          "#242527",
+          "#404244",
+          "#606164",
+          "#818285",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#edeff1"
         ]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Sheet",
-        "canonical": "#f7f7f5",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "cssVar": "--surface",
         "tonalRamp": [
-          "#292923",
-          "#45453a",
-          "#626251",
-          "#7f7f67",
-          "#989880",
-          "#b5b5a6",
-          "#d5d5cd",
-          "#f3f3f1"
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
         ]
       },
       "surface-2": {
         "role": "neutral",
-        "displayName": "Empty Bar",
-        "canonical": "#e2e3e6",
+        "displayName": "Inset Slate",
+        "canonical": "#f0f3f8",
+        "oklch": "oklch(96.3% 0.007 260.7)",
+        "cssVar": "--surface-2",
         "tonalRamp": [
-          "#242528",
-          "#3c3e44",
-          "#53565f",
-          "#6b6f7b",
-          "#848894",
-          "#a8abb3",
-          "#cfd0d4",
-          "#f2f2f3"
+          "#090b0e",
+          "#232529",
+          "#404246",
+          "#5f6166",
+          "#808287",
+          "#a2a5aa",
+          "#c6c9ce",
+          "#eceff4"
         ]
       },
-      "text": {
-        "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "#0b0b0c",
-        "tonalRamp": [
-          "#252527",
-          "#3e3e42",
-          "#56565d",
-          "#6e6e78",
-          "#878791",
-          "#aaaab0",
-          "#d0d0d3",
-          "#f2f2f3"
-        ]
-      },
-      "text-muted": {
-        "role": "neutral",
-        "displayName": "Muted Ink",
-        "canonical": "#4f5259",
-        "tonalRamp": [
-          "#252628",
-          "#3d3f43",
-          "#55575e",
-          "#6c7079",
-          "#868a93",
-          "#a9acb2",
-          "#cfd0d3",
-          "#f2f2f3"
-        ]
-      },
-      "line": {
+      "hairline": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "#d3d5d9",
+        "canonical": "#e4e9f0",
+        "oklch": "oklch(93.2% 0.011 256.7)",
+        "cssVar": "--line",
         "tonalRamp": [
-          "#242628",
-          "#3c3f43",
-          "#54575f",
-          "#6b707b",
-          "#848a94",
-          "#a8acb3",
-          "#cfd0d4",
-          "#f2f2f3"
+          "#080b10",
+          "#22252a",
+          "#3e4248",
+          "#5d6268",
+          "#7e8389",
+          "#a1a5ac",
+          "#c5cad0",
+          "#eaeff6"
         ]
       },
-      "accent": {
-        "role": "primary",
-        "displayName": "Electric Bib Blue (accent)",
-        "canonical": "#1f4ef0",
-        "tonalRamp": [
-          "#0e193e",
-          "#13276c",
-          "#15339e",
-          "#123ed3",
-          "#2c57ed",
-          "#708cea",
-          "#b3c1ef",
-          "#ebeef9"
-        ]
-      },
-      "brand": {
-        "role": "primary",
-        "displayName": "Electric Bib Blue",
-        "canonical": "#1f4ef0",
-        "tonalRamp": [
-          "#0e193e",
-          "#13276c",
-          "#15339e",
-          "#123ed3",
-          "#2c57ed",
-          "#708cea",
-          "#b3c1ef",
-          "#ebeef9"
-        ]
-      },
-      "on-brand": {
+      "slate-ink": {
         "role": "neutral",
-        "displayName": "Band White",
+        "displayName": "Slate Navy",
+        "canonical": "#0e1726",
+        "oklch": "oklch(20.4% 0.033 260.3)",
+        "cssVar": "--text",
+        "tonalRamp": [
+          "#080b11",
+          "#20252f",
+          "#3a424f",
+          "#576273",
+          "#788395",
+          "#9ca6b5",
+          "#c2cad6",
+          "#e9eff8"
+        ]
+      },
+      "slate-muted": {
+        "role": "neutral",
+        "displayName": "Slate Grey",
+        "canonical": "#5a6478",
+        "oklch": "oklch(50.2% 0.034 264.2)",
+        "cssVar": "--text-muted",
+        "tonalRamp": [
+          "#080b11",
+          "#20252f",
+          "#3b4250",
+          "#586174",
+          "#798396",
+          "#9da5b6",
+          "#c3c9d7",
+          "#eaeff8"
+        ]
+      },
+      "indigo": {
+        "role": "primary",
+        "displayName": "Ledger Indigo",
+        "canonical": "#5046e4",
+        "oklch": "oklch(51.0% 0.229 277.4)",
+        "cssVar": "--accent / --brand / --chart-ink / --record",
+        "tonalRamp": [
+          "#070032",
+          "#1b1263",
+          "#332b9a",
+          "#4c46d4",
+          "#696cfc",
+          "#8c97ff",
+          "#b4c0ff",
+          "#dee9ff"
+        ]
+      },
+      "on-indigo": {
+        "role": "primary",
+        "displayName": "On Indigo White",
         "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "cssVar": "--on-brand",
         "tonalRamp": [
-          "#262626",
-          "#404040",
-          "#595959",
-          "#737373",
-          "#8c8c8c",
-          "#adadad",
-          "#d1d1d1",
-          "#f2f2f2"
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
         ]
       },
-      "bib": {
-        "role": "neutral",
-        "displayName": "Tyvek",
-        "canonical": "#fbfbf9",
+      "gain-green": {
+        "role": "secondary",
+        "displayName": "Gain Green",
+        "canonical": "#0b7a55",
+        "oklch": "oklch(51.4% 0.108 163.1)",
+        "cssVar": "--positive",
         "tonalRamp": [
-          "#2c2c21",
-          "#4a4a36",
-          "#69694a",
-          "#89895d",
-          "#a2a276",
-          "#bbbb9f",
-          "#d8d8ca",
-          "#f4f4f1"
-        ]
-      },
-      "bib-ink": {
-        "role": "neutral",
-        "displayName": "Bib Ink",
-        "canonical": "#0b0b0c",
-        "tonalRamp": [
-          "#252527",
-          "#3e3e42",
-          "#56565d",
-          "#6e6e78",
-          "#878791",
-          "#aaaab0",
-          "#d0d0d3",
-          "#f2f2f3"
-        ]
-      },
-      "bib-muted": {
-        "role": "neutral",
-        "displayName": "Bib Muted",
-        "canonical": "#55575d",
-        "tonalRamp": [
-          "#252627",
-          "#3d3f42",
-          "#56575d",
-          "#6e7078",
-          "#878a91",
-          "#aaacb1",
-          "#d0d0d3",
-          "#f2f2f3"
-        ]
-      },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Tab Bar Ink",
-        "canonical": "#0b0b0c",
-        "tonalRamp": [
-          "#252527",
-          "#3e3e42",
-          "#56565d",
-          "#6e6e78",
-          "#878791",
-          "#aaaab0",
-          "#d0d0d3",
-          "#f2f2f3"
-        ]
-      },
-      "on-ink": {
-        "role": "neutral",
-        "displayName": "On Ink",
-        "canonical": "#fbfbf9",
-        "tonalRamp": [
-          "#2c2c21",
-          "#4a4a36",
-          "#69694a",
-          "#89895d",
-          "#a2a276",
-          "#bbbb9f",
-          "#d8d8ca",
-          "#f4f4f1"
-        ]
-      },
-      "on-ink-muted": {
-        "role": "neutral",
-        "displayName": "On Ink Muted",
-        "canonical": "#a3a6ad",
-        "tonalRamp": [
-          "#252628",
-          "#3d3f43",
-          "#55575e",
-          "#6c7079",
-          "#868a93",
-          "#a9acb1",
-          "#cfd0d3",
-          "#f2f2f3"
-        ]
-      },
-      "chart-ink": {
-        "role": "primary",
-        "displayName": "Distance Blue",
-        "canonical": "#1f4ef0",
-        "tonalRamp": [
-          "#0e193e",
-          "#13276c",
-          "#15339e",
-          "#123ed3",
-          "#2c57ed",
-          "#708cea",
-          "#b3c1ef",
-          "#ebeef9"
+          "#001106",
+          "#002e1c",
+          "#014f35",
+          "#167251",
+          "#419571",
+          "#74b597",
+          "#a4d7bd",
+          "#d4f9e6"
         ]
       },
       "zone-easy": {
         "role": "tertiary",
-        "displayName": "Easy Green",
-        "canonical": "#138a5e",
+        "displayName": "Easy Teal",
+        "canonical": "#0d9488",
+        "oklch": "oklch(60.0% 0.104 184.7)",
+        "cssVar": "--zone-easy",
         "tonalRamp": [
-          "#113b2c",
-          "#19664a",
-          "#1e9569",
-          "#1fc689",
-          "#39e0a2",
-          "#78e2bb",
-          "#b7ebd8",
-          "#ecf8f4"
+          "#00110d",
+          "#002e29",
+          "#004f47",
+          "#007268",
+          "#2a9589",
+          "#69b5ab",
+          "#9dd7ce",
+          "#cff9f2"
         ]
       },
       "zone-steady": {
         "role": "tertiary",
         "displayName": "Steady Amber",
-        "canonical": "#b06e0a",
+        "canonical": "#b26a00",
+        "oklch": "oklch(59.1% 0.132 65.1)",
+        "cssVar": "--zone-steady",
         "tonalRamp": [
-          "#3f2b0e",
-          "#6d4912",
-          "#9f6813",
-          "#d58710",
-          "#efa02a",
-          "#ecba6f",
-          "#f0d7b3",
-          "#faf4eb"
+          "#1a0500",
+          "#3d1a00",
+          "#653400",
+          "#8f4f00",
+          "#b37124",
+          "#d09860",
+          "#edbf94",
+          "#ffe8c8"
         ]
       },
       "zone-race": {
         "role": "tertiary",
-        "displayName": "Race Red",
-        "canonical": "#c8243f",
+        "displayName": "Race Rose",
+        "canonical": "#e11d48",
+        "oklch": "oklch(58.6% 0.222 17.6)",
+        "cssVar": "--zone-race",
         "tonalRamp": [
-          "#391319",
-          "#631c28",
-          "#902335",
-          "#bf263f",
-          "#d94059",
-          "#de7d8d",
-          "#e9b9c1",
-          "#f8edee"
+          "#270000",
+          "#53000b",
+          "#84001e",
+          "#b90033",
+          "#e23953",
+          "#fc737e",
+          "#ffa5aa",
+          "#ffd6d7"
         ]
       },
-      "record": {
-        "role": "tertiary",
-        "displayName": "Record Red",
-        "canonical": "#c8243f",
-        "tonalRamp": [
-          "#391319",
-          "#631c28",
-          "#902335",
-          "#bf263f",
-          "#d94059",
-          "#de7d8d",
-          "#e9b9c1",
-          "#f8edee"
-        ]
-      },
-      "bg-dark": {
+      "dark-ground": {
         "role": "neutral",
-        "displayName": "Asphalt (dark)",
-        "canonical": "#121316",
+        "displayName": "Night Slate Ground",
+        "canonical": "#0b1120",
+        "oklch": "oklch(18.0% 0.032 266.6)",
+        "cssVar": "--bg (dark scheme)",
         "tonalRamp": [
-          "#232529",
-          "#3b3d45",
-          "#515561",
-          "#686d7e",
-          "#818797",
-          "#a6aab4",
-          "#cecfd5",
-          "#f1f2f3"
+          "#090b11",
+          "#21252f",
+          "#3c424f",
+          "#596173",
+          "#7a8295",
+          "#9ea5b5",
+          "#c3c9d6",
+          "#eaeef8"
         ]
       },
-      "surface-dark": {
+      "dark-surface": {
         "role": "neutral",
-        "displayName": "Sheet (dark)",
-        "canonical": "#1c1d21",
+        "displayName": "Raised Slate",
+        "canonical": "#121a2b",
+        "oklch": "oklch(21.9% 0.036 264.4)",
+        "cssVar": "--surface (dark scheme)",
         "tonalRamp": [
-          "#242529",
-          "#3c3d44",
-          "#535560",
-          "#6a6d7c",
-          "#838795",
-          "#a8aab3",
-          "#cecfd4",
-          "#f2f2f3"
+          "#080b12",
+          "#20252f",
+          "#3b4251",
+          "#586174",
+          "#798397",
+          "#9da5b6",
+          "#c2c9d7",
+          "#e9eff9"
         ]
       },
-      "surface-2-dark": {
+      "dark-surface-2": {
         "role": "neutral",
-        "displayName": "Empty Bar (dark)",
-        "canonical": "#2b2d32",
+        "displayName": "Deep Inset Slate",
+        "canonical": "#1a2337",
+        "oklch": "oklch(25.8% 0.040 265.2)",
+        "cssVar": "--surface-2 (dark scheme)",
         "tonalRamp": [
-          "#242528",
-          "#3c3e44",
-          "#53575f",
-          "#6a6f7b",
-          "#848995",
-          "#a8abb3",
-          "#cfd0d4",
-          "#f2f2f3"
+          "#080b12",
+          "#1f2531",
+          "#3a4252",
+          "#576177",
+          "#788299",
+          "#9ca5b9",
+          "#c2c9d9",
+          "#e9effa"
         ]
       },
-      "text-dark": {
+      "dark-hairline": {
         "role": "neutral",
-        "displayName": "Ink (dark)",
-        "canonical": "#f2f2f0",
+        "displayName": "Dark Hairline",
+        "canonical": "#243049",
+        "oklch": "oklch(31.1% 0.048 264.2)",
+        "cssVar": "--line (dark scheme)",
         "tonalRamp": [
-          "#282824",
-          "#43433c",
-          "#5f5f54",
-          "#7b7b6b",
-          "#949484",
-          "#b2b2a8",
-          "#d4d4cf",
-          "#f3f3f2"
+          "#070b14",
+          "#1e2533",
+          "#384256",
+          "#55617b",
+          "#75839e",
+          "#9aa5bc",
+          "#c0c9dc",
+          "#e8effd"
         ]
       },
-      "text-muted-dark": {
+      "dark-ink": {
         "role": "neutral",
-        "displayName": "Muted Ink (dark)",
-        "canonical": "#a3a6ad",
+        "displayName": "Frost Ink",
+        "canonical": "#e7ecf4",
+        "oklch": "oklch(94.2% 0.012 259.8)",
+        "cssVar": "--ink (dark scheme)",
         "tonalRamp": [
-          "#252628",
-          "#3d3f43",
-          "#55575e",
-          "#6c7079",
-          "#868a93",
-          "#a9acb1",
-          "#cfd0d3",
-          "#f2f2f3"
+          "#080b10",
+          "#22252b",
+          "#3e4249",
+          "#5d6168",
+          "#7e838a",
+          "#a1a5ad",
+          "#c5c9d1",
+          "#eaeff7"
         ]
       },
-      "line-dark": {
+      "dark-muted": {
         "role": "neutral",
-        "displayName": "Hairline (dark)",
-        "canonical": "#2e3035",
+        "displayName": "Dark Slate Grey",
+        "canonical": "#9aa6ba",
+        "oklch": "oklch(72.2% 0.032 260.7)",
+        "cssVar": "--muted (dark scheme)",
         "tonalRamp": [
-          "#242528",
-          "#3c3e43",
-          "#54575f",
-          "#6b6f7b",
-          "#848994",
-          "#a8abb2",
-          "#cfd0d4",
-          "#f2f2f3"
+          "#080b11",
+          "#20252e",
+          "#3b424f",
+          "#586272",
+          "#788394",
+          "#9da6b5",
+          "#c2cad6",
+          "#e9eff8"
         ]
       },
-      "accent-dark": {
+      "dark-indigo-text": {
         "role": "primary",
-        "displayName": "Electric Bib Blue (accent) (dark)",
-        "canonical": "#8ca6ff",
+        "displayName": "Lifted Indigo",
+        "canonical": "#a5a9ff",
+        "oklch": "oklch(76.5% 0.123 281.0)",
+        "cssVar": "--indigo-text (dark scheme)",
         "tonalRamp": [
-          "#0b1742",
-          "#0d2473",
-          "#0b2ea8",
-          "#0536e1",
-          "#1e50fa",
-          "#6887f3",
-          "#afbef3",
-          "#eaeefa"
+          "#080720",
+          "#201f47",
+          "#3a3a71",
+          "#57589f",
+          "#7779c4",
+          "#9a9ede",
+          "#c0c4f8",
+          "#e8ebff"
         ]
       },
-      "ink-dark": {
-        "role": "neutral",
-        "displayName": "Tab Bar Ink (dark)",
-        "canonical": "#000000",
-        "tonalRamp": [
-          "#262626",
-          "#404040",
-          "#595959",
-          "#737373",
-          "#8c8c8c",
-          "#adadad",
-          "#d1d1d1",
-          "#f2f2f2"
-        ]
-      },
-      "chart-ink-dark": {
+      "dark-indigo-chart": {
         "role": "primary",
-        "displayName": "Distance Blue (dark)",
-        "canonical": "#7f9dff",
+        "displayName": "Chart Indigo",
+        "canonical": "#8f96ff",
+        "oklch": "oklch(71.3% 0.152 278.9)",
+        "cssVar": "--indigo-chart (dark scheme)",
         "tonalRamp": [
-          "#0b1842",
-          "#0d2573",
-          "#0b30a8",
-          "#0538e1",
-          "#1e52fa",
-          "#6888f3",
-          "#afbff3",
-          "#eaeefa"
+          "#070625",
+          "#1e1d4f",
+          "#37387d",
+          "#5255ae",
+          "#7277d4",
+          "#969dec",
+          "#bcc4ff",
+          "#e5ebff"
         ]
       },
-      "zone-easy-dark": {
-        "role": "tertiary",
-        "displayName": "Easy Green (dark)",
-        "canonical": "#34c38f",
+      "dark-gain-green": {
+        "role": "secondary",
+        "displayName": "Dark Gain Green",
+        "canonical": "#4fd1a1",
+        "oklch": "oklch(77.6% 0.134 165.2)",
+        "cssVar": "--positive (dark scheme)",
         "tonalRamp": [
-          "#16362b",
-          "#225d48",
-          "#2c8766",
-          "#33b384",
-          "#4ccc9e",
-          "#85d6b8",
-          "#bde5d6",
-          "#eef7f4"
+          "#001206",
+          "#00301b",
+          "#005234",
+          "#007650",
+          "#149970",
+          "#61b996",
+          "#98dabd",
+          "#ccfbe5"
         ]
       },
-      "zone-steady-dark": {
+      "dark-zone-easy": {
         "role": "tertiary",
-        "displayName": "Steady Amber (dark)",
-        "canonical": "#f5b83d",
+        "displayName": "Dark Easy Teal",
+        "canonical": "#2dd4bf",
+        "oklch": "oklch(78.5% 0.133 181.9)",
+        "cssVar": "--zone-easy (dark scheme)",
         "tonalRamp": [
-          "#3f2f0d",
-          "#6e4f12",
-          "#a07112",
-          "#d6940f",
-          "#f0ae29",
-          "#ecc36e",
-          "#f0dbb2",
-          "#faf5eb"
+          "#00120d",
+          "#003028",
+          "#005246",
+          "#007666",
+          "#009988",
+          "#51b9aa",
+          "#8fdacd",
+          "#c6fbf1"
         ]
       },
-      "zone-race-dark": {
+      "dark-zone-steady": {
         "role": "tertiary",
-        "displayName": "Race Red (dark)",
-        "canonical": "#f0554a",
+        "displayName": "Dark Steady Amber",
+        "canonical": "#f0b44c",
+        "oklch": "oklch(80.7% 0.137 78.2)",
+        "cssVar": "--zone-steady (dark scheme)",
         "tonalRamp": [
-          "#3e120f",
-          "#6b1a15",
-          "#9c2017",
-          "#d02215",
-          "#ea3b2f",
-          "#e97a72",
-          "#eeb8b4",
-          "#f9eceb"
+          "#180600",
+          "#391e00",
+          "#5f3900",
+          "#875500",
+          "#ab7703",
+          "#c89d56",
+          "#e6c38e",
+          "#ffebc4"
+        ]
+      },
+      "dark-zone-race": {
+        "role": "tertiary",
+        "displayName": "Dark Race Rose",
+        "canonical": "#f43f5e",
+        "oklch": "oklch(64.5% 0.215 16.4)",
+        "cssVar": "--zone-race (dark scheme)",
+        "tonalRamp": [
+          "#260001",
+          "#52000e",
+          "#820022",
+          "#b60037",
+          "#df3d57",
+          "#f97581",
+          "#ffa6ac",
+          "#ffd7d9"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The one hero number on the home bib."
+        "purpose": "One lead figure per page: Home year distance, summary panel lead. 2.75rem on phones."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Page and run titles, uppercase."
+        "purpose": "Page and run titles. 1.75rem on phones."
       },
-      "number": {
-        "displayName": "Bib Number",
-        "purpose": "Secondary bib numbers and record times."
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Secondary figures in divided rows and the personal-bests grid."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Sheet and section headings, uppercase."
-      },
-      "label-band": {
-        "displayName": "Band Label",
-        "purpose": "Bib bands, nav, toggle, lead captions; uppercase tracked."
+        "purpose": "Card and section headings."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Prose, tabular figures."
+        "purpose": "Prose and table cells."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Top-bar tabs and toggle options."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Captions, table heads, units, notes."
+        "purpose": "Figure labels, units, table headers, sub-lines; muted, sentence case."
       }
     },
     "shadows": [
       {
-        "name": "shadow-bib",
-        "value": "0 1px 1px rgb(11 11 12 / 0.12), 0 12px 28px -10px rgb(11 11 12 / 0.3)",
-        "purpose": "Full-size bibs (light)."
+        "name": "card",
+        "value": "0 1px 1px rgb(14 23 38 / 0.04), 0 2px 8px -2px rgb(14 23 38 / 0.07)",
+        "darkValue": "0 1px 1px rgb(0 0 0 / 0.3), 0 2px 8px -2px rgb(0 0 0 / 0.35)",
+        "purpose": "Every card and summary panel; with a 1 px hairline ring, the active top-bar tab and toggle segment."
       },
       {
-        "name": "shadow-bib-dark",
-        "value": "0 1px 1px rgb(0 0 0 / 0.5), 0 14px 30px -10px rgb(0 0 0 / 0.7)",
-        "purpose": "Full-size bibs (dark)."
-      },
-      {
-        "name": "shadow",
-        "value": "0 1px 0 rgb(11 11 12 / 0.06), 0 2px 6px rgb(11 11 12 / 0.05)",
-        "purpose": "Mini bibs and tooltip (light)."
-      },
-      {
-        "name": "shadow-dark",
-        "value": "0 1px 0 rgb(0 0 0 / 0.4)",
-        "purpose": "Mini bibs and tooltip (dark)."
+        "name": "floating",
+        "value": "0 1px 2px rgb(14 23 38 / 0.05), 0 16px 40px -16px rgb(14 23 38 / 0.2)",
+        "darkValue": "0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -16px rgb(0 0 0 / 0.6)",
+        "purpose": "The chart tooltip only."
       }
     ],
     "motion": [
       {
-        "name": "bib-settle",
-        "value": "900ms cubic-bezier(0.16, 1, 0.3, 1); from translateY(-16px) rotate(-2.5deg) to rotate(-0.4deg)",
-        "purpose": "The hero bib settles onto its pins once on load; none under prefers-reduced-motion."
+        "name": "state",
+        "value": "150ms ease-out",
+        "purpose": "Colour, background and shadow changes on tabs, toggles, route thumbnails."
       },
       {
-        "name": "nav-state",
-        "value": "160ms ease-out",
-        "purpose": "Nav background and colour changes."
+        "name": "curve-reveal",
+        "value": "1100ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Home YTD curve and wash draw once left to right (clip-path inset); skipped under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "wide",
-        "value": "720px"
+        "name": "phone",
+        "value": "360px",
+        "note": "minimum supported width"
       },
       {
-        "name": "three-up",
-        "value": "960px"
+        "name": "md",
+        "value": "720px",
+        "note": "tab bar becomes sticky top bar; padding and two-column grids"
+      },
+      {
+        "name": "lg",
+        "value": "960px",
+        "note": "three progression charts per row; run charts share one row; wide charts unmasked"
       }
-    ]
+    ],
+    "constraints": {
+      "thirdPartyRequests": "none",
+      "font": "Inter, self-hosted at public/fonts/inter with OFL.txt",
+      "jsBudget": {
+        "shell": "10 KiB",
+        "perPage": "20 KiB"
+      },
+      "contrast": "WCAG AA in light and dark, enforced by tests/tokens.test.ts",
+      "nav": "one nav, at most 5 tabs",
+      "pinnedSelectors": [
+        "bib",
+        "tile",
+        "years",
+        "pr-strip",
+        "pr-table",
+        "races",
+        "card",
+        "chart heatmap",
+        "chart weekly",
+        "data-streak",
+        "data-ts",
+        "data-countdown"
+      ],
+      "legacyAliases": {
+        "--bib": "var(--surface)",
+        "--bib-ink": "var(--text)",
+        "--bib-muted": "var(--text-muted)",
+        "--ink": "#0e1726 (dark #070c18)",
+        "--on-ink": "#ffffff",
+        "--on-ink-muted": "#b8c1cf",
+        "note": "kept only because tests/tokens.test.ts names them; unused in CSS"
+      }
+    }
   },
   "components": [
     {
-      "name": "Race Bib",
-      "kind": "custom",
-      "refersTo": "bib",
-      "description": "Signature: the headline number printed on a pinned Tyvek bib with band, zone stripe and tear-off.",
-      "html": "<section class=\"ds-bib\"><p class=\"ds-bib-band\"><span>Season 2026</span><span>D. Zhou</span></p><span class=\"ds-bib-num\">2,729</span><span class=\"ds-bib-cap\">km run in 2026</span><div class=\"ds-stripe\"><i style=\"flex:80;background:var(--zone-easy)\"></i><i style=\"flex:7;background:var(--zone-steady)\"></i><i style=\"flex:13;background:var(--zone-race)\"></i></div><p class=\"ds-tear\" style=\"margin:0\">Training for a sub-1:16 half marathon.</p></section>",
-      "css": ".ds-bib{--zone-easy:#138a5e;--zone-steady:#b06e0a;--zone-race:#c8243f;position:relative;max-width:360px;color:var(--bib-ink);border-radius:var(--radius);box-shadow:var(--shadow-bib);overflow:hidden;background:radial-gradient(circle, color-mix(in srgb, var(--bg) 80%, #000) 4px, rgb(11 11 12 / 0.35) 5px, transparent 6px) 8px 38px/14px 14px no-repeat,radial-gradient(circle, color-mix(in srgb, var(--bg) 80%, #000) 4px, rgb(11 11 12 / 0.35) 5px, transparent 6px) calc(100% - 8px) 38px/14px 14px no-repeat,radial-gradient(circle, color-mix(in srgb, var(--bg) 80%, #000) 4px, rgb(11 11 12 / 0.35) 5px, transparent 6px) 8px calc(100% - 8px)/14px 14px no-repeat,radial-gradient(circle, color-mix(in srgb, var(--bg) 80%, #000) 4px, rgb(11 11 12 / 0.35) 5px, transparent 6px) calc(100% - 8px) calc(100% - 8px)/14px 14px no-repeat,var(--bib);transform:rotate(-0.4deg);animation:ds-pin 900ms cubic-bezier(0.16,1,0.3,1) both}@keyframes ds-pin{from{transform:translateY(-16px) rotate(-2.5deg)}}@media (prefers-reduced-motion:reduce){.ds-bib{animation:none}}.ds-bib-band{display:flex;justify-content:space-between;margin:0;background:var(--brand);color:var(--on-brand);padding:10px 28px;font:800 0.75rem/1.1 var(--font-num);font-stretch:90%;letter-spacing:0.14em;text-transform:uppercase}.ds-bib-num{display:block;text-align:center;padding:18px 28px 6px;font:900 6rem/0.85 var(--font-num);font-stretch:62%;letter-spacing:-0.01em}.ds-bib-cap{display:block;text-align:center;padding:8px 28px 18px;font:800 0.8125rem/1.2 var(--font-num);font-stretch:85%;letter-spacing:0.16em;text-transform:uppercase}.ds-stripe{display:flex;height:14px}.ds-stripe i{display:block}.ds-tear{padding:14px 28px 16px;border-top:2px dashed rgb(11 11 12 / 0.45);font:900 1.25rem/1.1 var(--font-num);font-stretch:75%;text-transform:uppercase}"
-    },
-    {
-      "name": "Mini Bib (new record)",
+      "name": "Card",
       "kind": "card",
-      "refersTo": "bib-band-record",
-      "description": "Fastest-times bib; a record from the last 30 days gets the red band.",
-      "html": "<div class=\"ds-mini\"><p class=\"ds-mini-band ds-new\"><span>1500 m</span><span>New record</span></p><span class=\"ds-mini-time\">4:22</span><p class=\"ds-mini-how\">Time trial, 5 Dec 2026</p></div>",
-      "css": ".ds-mini{width:180px;color:var(--bib-ink);background:var(--bib);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.ds-mini-band{display:flex;justify-content:space-between;margin:0;background:var(--brand);color:var(--on-brand);padding:7px 14px;font:800 0.6875rem/1.1 var(--font-num);font-stretch:90%;letter-spacing:0.12em;text-transform:uppercase}.ds-mini-band.ds-new{background:var(--record)}.ds-mini-time{display:block;text-align:center;padding:12px 14px 4px;font:900 3rem/0.9 var(--font-num);font-stretch:62%}.ds-mini-how{margin:0;padding:0 16px 14px;text-align:center;font-size:0.75rem;color:var(--bib-muted)}"
+      "refersTo": "card",
+      "description": "The base container: white on the cool ground, hairline, soft two-layer shadow, title row with an optional all-link.",
+      "html": "<section class=\"ds-card\"><h2 class=\"ds-card-title\">Latest run <a href=\"#\">All runs →</a></h2><p class=\"ds-card-body\">Morning run · 10.02 km in 41:18</p></section>",
+      "css": ".ds-card{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;font-family:var(--font);font-size:var(--step-0);line-height:1.5}.ds-card-title{margin:0 0 16px;display:flex;justify-content:space-between;align-items:baseline;font-size:1rem;font-weight:600;line-height:1.35;letter-spacing:-0.01em}.ds-card-title a{color:var(--accent);font-size:var(--step--1);font-weight:500;text-decoration:none;letter-spacing:0}.ds-card-title a:hover{text-decoration:underline}.ds-card-title a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}.ds-card-body{margin:0;color:var(--text-muted)}"
     },
     {
-      "name": "Sheet",
-      "kind": "card",
-      "refersTo": "sheet",
-      "description": "Flat square-cut panel for everything that is not a bib.",
-      "html": "<section class=\"ds-sheet\"><h2 class=\"ds-sheet-h\">Latest run <a class=\"ds-sheet-link\" href=\"#\">All records →</a></h2><p class=\"ds-sheet-p\">Bars are weeks; the line is the average of the last four.</p></section>",
-      "css": ".ds-sheet{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius-sheet);padding:22px;max-width:420px}.ds-sheet-h{margin:0 0 14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:900 1.25rem/1.1 var(--font-num);font-stretch:75%;text-transform:uppercase;letter-spacing:0.03em}.ds-sheet-link{font:600 var(--step--1) var(--font);text-transform:none;letter-spacing:0;color:var(--accent);text-decoration:none}.ds-sheet-link:hover{text-decoration:underline}.ds-sheet-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}.ds-sheet-p{margin:0;font-size:var(--step--1);color:var(--text-muted)}"
-    },
-    {
-      "name": "Phone Tab Bar",
-      "kind": "nav",
-      "refersTo": "tab-bar",
-      "description": "Ink tab bar; the active tab is a white bib chip.",
-      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab\" aria-current=\"page\" href=\"#\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 11 12 4.5l8 6.5v8.5a1 1 0 0 1-1 1h-4.25v-6h-5.5v6H5a1 1 0 0 1-1-1z\"/></svg>Home</a><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\"><path d=\"M5.5 21V3.5M5.5 4h12l-2.5 4.5 2.5 4.5h-12\"/></svg>Races</a><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 20.5h16M6.5 17v-5M10.5 17V7M14.5 17v-7.5M18.5 17V5\"/></svg>Training</a></nav>",
-      "css": ".ds-tabs{display:flex;height:66px;padding:0 6px;background:var(--ink);max-width:390px}.ds-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:8px 3px;border-radius:var(--radius);text-decoration:none;color:var(--on-ink-muted);font:800 0.6875rem/1 var(--font-num);font-stretch:85%;letter-spacing:0.08em;text-transform:uppercase;transition:background-color 160ms ease-out,color 160ms ease-out}.ds-tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.ds-tab:hover{color:var(--on-ink)}.ds-tab[aria-current=page]{background:var(--bib);color:var(--bib-ink)}.ds-tab:focus-visible{outline:2px solid var(--on-ink);outline-offset:-2px}"
-    },
-    {
-      "name": "Desktop Nav",
-      "kind": "nav",
-      "refersTo": "nav-link-active",
-      "description": "Header links from 720px; the active link inverts to text-on-background.",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Home</a><a href=\"#\">Records</a><a href=\"#\">Races</a></nav>",
-      "css": ".ds-nav{display:flex;gap:4px}.ds-nav a{padding:10px 14px;border-radius:var(--radius);text-decoration:none;color:var(--text-muted);font:800 0.75rem/1 var(--font-num);font-stretch:85%;letter-spacing:0.1em;text-transform:uppercase;transition:background-color 160ms ease-out,color 160ms ease-out}.ds-nav a:hover{color:var(--text)}.ds-nav a[aria-current=page]{background:var(--text);color:var(--bg)}.ds-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
-    },
-    {
-      "name": "Mode Toggle",
-      "kind": "chip",
-      "refersTo": "toggle-active",
-      "description": "Segmented control on a square-cut track.",
-      "html": "<div class=\"ds-toggle\"><button class=\"ds-on\">Races only</button><button>All efforts</button></div>",
-      "css": ".ds-toggle{display:inline-flex;padding:4px;border:1px solid var(--line);border-radius:var(--radius-sheet);background:var(--surface)}.ds-toggle button{border:0;background:none;padding:9px 16px;border-radius:1px;font:800 0.75rem/1 var(--font-num);font-stretch:85%;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);cursor:pointer}.ds-toggle button:hover{color:var(--text)}.ds-toggle .ds-on{background:var(--text);color:var(--bg)}.ds-toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
-    },
-    {
-      "name": "Badges",
-      "kind": "chip",
-      "refersTo": "badge-record",
-      "description": "Neutral badge and the current-record badge in record red.",
-      "html": "<span class=\"ds-badge\">Official</span> <span class=\"ds-badge ds-rec\">PR</span>",
-      "css": ".ds-badge{font-size:var(--step--1);color:var(--text-muted);background:var(--surface-2);border-radius:4px;padding:2px 8px;white-space:nowrap}.ds-badge.ds-rec{background:var(--record);color:#fff;font-weight:700}"
-    },
-    {
-      "name": "Zone Lane",
+      "name": "Overview figure with delta pill",
       "kind": "custom",
-      "refersTo": "zone-race",
-      "description": "Time in a pace zone: name, plain explanation, filled bar, share.",
-      "html": "<div class=\"ds-lane\"><div class=\"ds-lane-h\"><b>Easy</b><span>his comfortable, slower running</span></div><div class=\"ds-lane-r\"><span class=\"ds-bar\"><span style=\"width:80%\"></span></span><span class=\"ds-pct\">80 %</span></div></div>",
-      "css": ".ds-lane{max-width:420px;color:var(--text)}.ds-lane-h{display:flex;justify-content:space-between;gap:8px;font-size:var(--step--1);color:var(--text-muted)}.ds-lane-h b{font-weight:600;color:var(--text);font-size:var(--step-0)}.ds-lane-r{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:4px}.ds-bar{display:block;height:12px;border-radius:2px;background:var(--surface-2);overflow:hidden}.ds-bar>span{display:block;height:100%;border-radius:2px;background:var(--zone-easy)}.ds-pct{font:900 var(--step-1)/1 var(--font-num);font-stretch:70%}"
+      "refersTo": "delta-pill-up",
+      "description": "Home lead: label, display figure with unit, gain pill against last year, then a hairline-divided figure row flush to the card edges.",
+      "html": "<section class=\"ds-ov\"><p class=\"ds-ov-label\">Distance in 2026</p><p class=\"ds-ov-fig\">2,729<span>km</span></p><p class=\"ds-delta\"><span aria-hidden=\"true\">↑</span> 12% <span class=\"ds-vs\">vs 2025 on this date</span></p><dl class=\"ds-ov-row\"><div><dt>Runs in 2026</dt><dd>312</dd></div><div><dt>Best streak</dt><dd>41<span>days in a row</span></dd></div></dl></section>",
+      "css": ".ds-ov{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 24px 0;overflow:hidden;font-family:var(--font);font-variant-numeric:tabular-nums}.ds-ov-label{margin:0;font-size:var(--step--1);font-weight:500;color:var(--text-muted)}.ds-ov-fig{margin:4px 0 0;font-size:3.5rem;font-weight:500;line-height:1.1;letter-spacing:-0.04em}.ds-ov-fig span,.ds-ov-row dd span{font-size:1.125rem;font-weight:500;color:var(--text-muted);margin-left:6px;letter-spacing:0}.ds-delta{display:inline-block;margin:10px 0 20px;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--positive) 12%,transparent);color:var(--positive);font-size:var(--step--1);font-weight:600}.ds-vs{font-weight:400;color:var(--text-muted)}.ds-ov-row{display:grid;grid-template-columns:1fr 1fr;margin:0 -24px;border-top:1px solid var(--line)}.ds-ov-row div{padding:16px 24px 20px}.ds-ov-row div+div{border-left:1px solid var(--line)}.ds-ov-row dt{font-size:var(--step--1);color:var(--text-muted)}.ds-ov-row dd{margin:2px 0 0;font-size:1.5rem;font-weight:500;letter-spacing:-0.03em;line-height:1.3}.ds-ov-row dd span{font-size:var(--step--1);font-weight:400}"
+    },
+    {
+      "name": "Personal-bests grid",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "A flush hairline grid, one cell per distance, times aligned; record badge in indigo.",
+      "html": "<ul class=\"ds-bests\"><li><p class=\"ds-dist\">5K <span class=\"ds-badge\">New</span></p><span class=\"ds-time\">17:42</span><p class=\"ds-how\">Race, 12 Oct</p></li><li><p class=\"ds-dist\">10K</p><span class=\"ds-time\">37:05</span><p class=\"ds-how\">Fastest stretch of a longer run</p></li><li class=\"ds-blank\"><p class=\"ds-dist\">Marathon</p><span class=\"ds-time\">—</span><p class=\"ds-how\">Not run yet</p></li></ul>",
+      "css": ".ds-bests{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-family:var(--font);color:var(--text)}.ds-bests li{background:var(--surface);padding:16px 24px 20px;display:grid;row-gap:2px}.ds-dist{margin:0;display:flex;gap:6px;align-items:baseline;font-size:var(--step--1);font-weight:600}.ds-badge{margin-left:auto;font-size:0.75rem;font-weight:500;line-height:1.5;padding:1px 8px;border-radius:999px;background:var(--record);color:var(--on-brand)}.ds-time{font-size:1.75rem;font-weight:500;letter-spacing:-0.03em;line-height:1.3;font-variant-numeric:tabular-nums}.ds-how{margin:0;font-size:0.75rem;line-height:1.4;color:var(--text-muted)}.ds-blank .ds-time{color:var(--text-muted)}"
+    },
+    {
+      "name": "Segmented toggle",
+      "kind": "chip",
+      "refersTo": "segmented-toggle",
+      "description": "Mode switch and year list: an inset track with a raised white active segment; radio inputs, no JS.",
+      "html": "<fieldset class=\"ds-toggle\"><legend class=\"ds-sr\">Show</legend><input type=\"radio\" name=\"ds-m\" id=\"ds-a\" checked><label for=\"ds-a\">All runs</label><input type=\"radio\" name=\"ds-m\" id=\"ds-r\"><label for=\"ds-r\">Races only</label></fieldset>",
+      "css": ".ds-toggle{border:0;margin:0;display:inline-flex;gap:2px;padding:3px;border-radius:var(--radius-sm);background:var(--surface-2);font-family:var(--font)}.ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ds-toggle input{position:absolute;opacity:0;pointer-events:none}.ds-toggle label{padding:6px 14px;border-radius:6px;font-size:0.875rem;font-weight:500;color:var(--text-muted);cursor:pointer;transition:color 150ms ease-out,background-color 150ms ease-out}.ds-toggle label:hover{color:var(--text)}.ds-toggle input:checked+label{background:var(--surface);color:var(--text);box-shadow:var(--shadow),0 0 0 1px var(--line)}.ds-toggle input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Top navigation",
+      "kind": "nav",
+      "refersTo": "nav-tab-active",
+      "description": "From 720 px: sticky blurred bar, text tabs; the current tab is a raised white segment. Phones use a bottom tab bar with stroke icons, current tab indigo.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#\" aria-current=\"page\">Home</a><a href=\"#\">Records</a><a href=\"#\">Races</a><a href=\"#\">Training</a><a href=\"#\">Routes</a></nav>",
+      "css": ".ds-nav{display:flex;gap:2px;padding:12px 16px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(16px);font-family:var(--font)}.ds-nav a{padding:7px 12px;border-radius:var(--radius-sm);font-size:0.875rem;font-weight:500;color:var(--text-muted);text-decoration:none;transition:background-color 150ms ease-out,color 150ms ease-out}.ds-nav a:hover{color:var(--text);background:var(--surface-2)}.ds-nav a[aria-current=page]{color:var(--text);background:var(--surface);box-shadow:var(--shadow),0 0 0 1px var(--line)}.ds-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Ledger table",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Hairline-ruled rows, muted header, first column left and figures right; a record in indigo.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Distance</th><th>Time</th><th>Pace</th></tr></thead><tbody><tr><th>Half marathon</th><td class=\"ds-pr\">1:18:40</td><td>3:44 /km</td></tr><tr><th>10K</th><td>37:05</td><td>3:42 /km</td></tr></tbody></table>",
+      "css": ".ds-table{width:100%;border-collapse:collapse;font-family:var(--font);font-size:var(--step-0);color:var(--text);font-variant-numeric:tabular-nums}.ds-table thead th{text-align:left;font-size:var(--step--1);font-weight:500;color:var(--text-muted);padding:0 0 8px}.ds-table tbody th{text-align:left;font-weight:400;padding:10px 0;border-top:1px solid var(--line)}.ds-table td{padding:10px 0 10px 12px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.ds-table thead th:not(:first-child){text-align:right}.ds-pr{color:var(--accent);font-weight:600}"
+    },
+    {
+      "name": "Pace zone bar",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Share of running per pace zone: a pill track in surface-2, filled with the zone colour.",
+      "html": "<div class=\"ds-band\"><div class=\"ds-band-head\"><span>Easy</span><span>conversational</span></div><div class=\"ds-band-row\"><span class=\"ds-bar\"><span style=\"width:72%\"></span></span><b>72 %</b></div></div>",
+      "css": ".ds-band{font-family:var(--font);color:var(--text)}.ds-band-head{display:flex;justify-content:space-between;font-weight:500}.ds-band-head span+span{font-size:var(--step--1);font-weight:400;color:var(--text-muted)}.ds-band-row{display:grid;grid-template-columns:1fr 4ch;gap:12px;align-items:center;margin-top:6px;font-variant-numeric:tabular-nums}.ds-bar{display:block;height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden}.ds-bar>span{display:block;height:100%;border-radius:999px;background:var(--zone-easy)}.ds-band-row b{font-weight:600;text-align:right}"
     }
   ],
   "narrative": {
-    "northStar": "The Race Bib",
-    "overview": "**Creative North Star: \"The Race Bib\"**\n\nEvery headline number on the site is printed on a race bib pinned to the page: a Tyvek-white sheet with a coloured top band, a huge condensed black number, four pin holes and, on the home bib, a perforated tear-off. The bib is a real object, so it behaves like one: it stays white in both colour schemes, it casts a soft shadow, and on the home page it settles onto its pins once on load and rests a fraction of a degree off true.\n\nAround the bibs, the page is asphalt: a cool grey ground in daylight, near-black at night. Everything that is not a bib is a square-cut flat sheet with a hairline edge, so the bibs are the only lifted, rounded, shadowed things on screen. Density is moderate; the numbers are huge and the supporting prose is short and plain.\n\nColour carries meaning. Electric blue is the bib band, the distance charts and links. Green, amber and red are the pace zones (easy, steady, race pace), and red also marks a record. Nothing else is coloured.",
+    "northStar": "The Running Ledger",
+    "overview": "**Creative North Star: \"The Running Ledger\"**\n\nThe site is a personal running record built to the craft level of a Stripe or Mercury dashboard. It is calm and precise: one balance-style figure (this year's distance) over its year-to-date curve against last year, then plain tables and divided figure rows. Numbers carry the page. Decoration is limited to hairlines, a soft two-layer card shadow and one indigo accent.\n\nDensity is moderate. White cards sit on a cool off-white ground with generous internal padding (20 px phone, 24 px from 720 px), and figure rows are split by 1 px hairlines that run flush to the card edges, the way a statement divides its columns. Light and dark both follow the OS. Dark keeps the same structure on a deep slate ground with raised slate cards, and the indigo is lifted for text.\n\nThe user rejected themed worlds outright (Night Track, Race Bib): no costume, no bibs or tracks, and no company's branding. The chosen reference is the craft level of Stripe and Mercury, not their look.",
     "keyCharacteristics": [
-      "Numbers in Archivo at 62% width and 900 weight, black on Tyvek white.",
-      "Uppercase tracked Archivo for bands, nav and sheet headings; the system sans for prose.",
-      "Bibs lifted (6px corners, soft shadow, pin holes); sheets flat (2px corners, 1px hairline, no shadow).",
-      "Asphalt ground that darkens at night; the bibs do not.",
-      "Ink-black phone tab bar with a white bib chip on the active tab."
+      "One cool neutral ground, white hairline cards, slate-navy ink.",
+      "One indigo accent for links, the active tab, distance charts and records.",
+      "Inter, self-hosted, with tabular figures on numeric elements only.",
+      "Large numbers in weight 500 with tight negative tracking.",
+      "Flush hairline grids inside cards instead of tile walls.",
+      "Charts are build-time SVG in `currentColor`, coloured by the token of their meaning."
     ],
     "rules": [
       {
-        "name": "The Tyvek Rule",
-        "body": "A bib is white in both schemes. Inside a bib, the zone colours and accent are re-declared to their light values, because the bib is always a light object.",
+        "name": "The One Indigo Rule",
+        "body": "Indigo is the only accent. It marks what is clickable, current, a distance or a record. Never introduce a second brand hue.",
         "section": "colors"
       },
       {
-        "name": "The Signal Rule",
-        "body": "Green, amber and red mean pace zones; red additionally marks a record. Do not use them for decoration, status or emphasis of anything else.",
+        "name": "The Pace Colours Mean Pace Rule",
+        "body": "Teal, amber and rose appear only where a pace zone is being shown. They are never decoration, status or category colour.",
         "section": "colors"
       },
       {
-        "name": "The Blue Is Distance Rule",
-        "body": "Distance charts are always the brand blue; progression, fitness and heart-rate charts use the accent.",
+        "name": "The AA Both Ways Rule",
+        "body": "Every text, accent, brand-fill and zone token reaches WCAG AA against its ground in both light and dark; `tests/tokens.test.ts` enforces it. A new colour token joins that test or does not ship.",
         "section": "colors"
       },
       {
-        "name": "The Printed Number Rule",
-        "body": "Any number a stranger should read first is set in Archivo 900 at 62–75% width. Prose and table cells stay in the system sans.",
+        "name": "The Tabular Where It Counts Rule",
+        "body": "Tabular figures apply only to numeric elements: tables, figures, charts, tiles, deltas, stats, the bests grid, races, zone rows, countdowns and live clock spans. Prose keeps Inter's proportional figures.",
         "section": "typography"
       },
       {
-        "name": "The Only Bibs Lift Rule",
-        "body": "Sheets never take a shadow. If it is lifted, it is a bib.",
+        "name": "The Self-Hosted Only Rule",
+        "body": "Inter is served from the site itself and preloaded. No font CDN, no second family.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Nav Rule",
+        "body": "One navigation, at most five tabs: a fixed bottom tab bar with stroke icons and labels on phones (64 px plus the safe area, blurred translucent surface), a sticky blurred top bar with text tabs from 720 px.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hairline First Rule",
+        "body": "Separation comes from a 1 px hairline before anything else. Shadows stay soft and diffuse; never a hard offset shadow, never a coloured glow.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do put the number a stranger should read first on a bib, in Archivo 900 at 62% width.",
-      "Do keep bibs Tyvek white in dark mode and re-declare light zone colours inside them.",
-      "Do keep sheets flat and square-cut (2px, 1px hairline) so the bibs are the only lifted objects.",
-      "Do colour distance in the brand blue and pace in the zone colours, with steady dashed and race thicker on line keys.",
-      "Do mark a record in red only: race-red text, or a record-red band or badge with white text.",
-      "Do let motion be the one settle of the hero bib, skipped under reduced motion."
+      "Do put one display figure per page and let tables and hairline-divided rows carry the rest.",
+      "Do use the indigo only for links, the current tab, distance, records and focus.",
+      "Do use tabular figures on numeric elements and proportional figures in prose.",
+      "Do keep every colour token at WCAG AA in both themes and add new ones to `tests/tokens.test.ts`.",
+      "Do keep interaction transitions at 150 ms ease-out on colour, background and shadow.",
+      "Do make every page work at 360 px: wide charts scroll inside their card, newest end first.",
+      "Do keep JS within 10 KiB for the shell and 20 KiB per page; render charts as SVG at build time.",
+      "Do keep the class names and data attributes the tests pin (`bib`, `tile`, `years`, `pr-strip`, `pr-table`, `races`, `card`, `chart heatmap` / `chart weekly`, `data-streak`, `data-ts`, `data-countdown`) through any restyle.",
+      "Do pair every celebration (\"New\", record badges) with the true number."
     ],
     "donts": [
-      "Don't use green, amber or red for anything but pace zones and records.",
-      "Don't give a sheet a shadow or the 6px bib corner.",
-      "Don't tint a bib for dark mode or print a bib band in any colour but brand blue or record red.",
-      "Don't set prose or table cells in condensed Archivo.",
-      "Don't mark a record with the blue accent."
+      "Don't make third-party requests: no font CDN, map tiles, analytics or embeds.",
+      "Don't add a second accent hue, or use the zone colours for anything but pace.",
+      "Don't show a drop against last year in red; it uses neutral ink on `surface-2`.",
+      "Don't use themed costume (race bibs, track lanes) or any company's branding.",
+      "Don't build a wall of separate grey stat tiles; divide figures with hairlines inside one card.",
+      "Don't use hard offset shadows, coloured glows or hover lifts.",
+      "Don't add a second navigation or a sixth tab.",
+      "Don't use the legacy aliases (`--bib*`, `--ink`, `--on-ink*`) in new CSS."
     ]
   }
 }
