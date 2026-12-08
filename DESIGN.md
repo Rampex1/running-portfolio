@@ -1,253 +1,321 @@
 ---
 name: David Zhou · Running
-description: A self-updating personal running dashboard, played straight at the category's craft level.
+description: A personal running site set on a floodlit 400 m track, with headline numbers in lanes and every colour carrying a meaning.
 colors:
-  accent: "#c81e5b"
-  accent-dark: "#ff5c93"
-  bg: "#f4f5f7"
+  bg: "#edf1f7"
   surface: "#ffffff"
-  text: "#1b1f24"
-  text-muted: "#5b636e"
-  line: "#e3e6ea"
-  bg-dark: "#0e1013"
-  surface-dark: "#181b20"
-  text-dark: "#e8eaed"
-  text-muted-dark: "#9aa3ad"
-  line-dark: "#262a31"
+  surface-2: "#e3e9f2"
+  text: "#0d1726"
+  text-muted: "#4d5b72"
+  line: "#d9e0ea"
+  accent: "#1d4fc4"
+  brand: "#2458d3"
+  on-brand: "#ffffff"
+  on-brand-muted: "#dbe5ff"
+  lane-line: "rgb(255 255 255 / 0.85)"
+  chart-ink: "#2458d3"
+  zone-easy: "#138a5e"
+  zone-steady: "#b06e0a"
+  zone-race: "#c8243f"
+  bg-dark: "#0a1220"
+  surface-dark: "#132036"
+  surface-2-dark: "#1b2b47"
+  text-dark: "#eaf0fa"
+  text-muted-dark: "#9aa8bf"
+  line-dark: "#22324d"
+  accent-dark: "#8db0ff"
+  brand-dark: "#2558d9"
+  chart-ink-dark: "#6f9bff"
+  zone-easy-dark: "#34c38f"
+  zone-steady-dark: "#f5b83d"
+  zone-race-dark: "#f0554a"
 typography:
-  tile-number-wide:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: "2.5rem"
+  display:
+    fontFamily: "Oswald, Arial Narrow, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+    fontSize: "2.75rem"
     fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: "-0.01em"
-    fontFeature: "tnum"
-  tile-number:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    lineHeight: 1
+    letterSpacing: "0"
+  display-phone:
+    fontFamily: "Oswald, Arial Narrow, sans-serif"
+    fontSize: "clamp(2rem, 10.5vw, 2.5rem)"
+    fontWeight: 700
+    lineHeight: 1
+  numeral:
+    fontFamily: "Oswald, Arial Narrow, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 700
+    lineHeight: 1
+  lane-number:
+    fontFamily: "Oswald, Arial Narrow, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1
+  headline:
+    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
     fontSize: "1.75rem"
-    fontWeight: 700
-    lineHeight: 1.1
+    fontWeight: 800
+    lineHeight: 1.15
     letterSpacing: "-0.01em"
-    fontFeature: "tnum"
-  card-value:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+  title:
+    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 700
-    fontFeature: "tnum"
-  title:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: "0.9375rem"
-    fontWeight: 600
+    lineHeight: 1.2
   body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.45
     fontFeature: "tnum"
   label:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
+    lineHeight: 1.3
+  tab-label:
+    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 600
+    letterSpacing: "0.01em"
 rounded:
-  card: "12px"
+  swatch: "2px"
+  bar: "4px"
+  band: "6px"
+  tooltip: "8px"
+  inset: "10px"
+  card: "14px"
+  pill: "999px"
 spacing:
-  tight: "8px"
   gap: "12px"
   pad: "16px"
-  page-bottom: "32px"
+  gap-wide: "16px"
+  pad-wide: "20px"
+  tabbar: "64px"
+  container: "1040px"
 components:
-  tile:
-    backgroundColor: "{colors.surface}"
+  track:
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.on-brand}"
     rounded: "{rounded.card}"
-    padding: "12px"
+  track-tile:
+    textColor: "{colors.on-brand}"
+    typography: "{typography.display}"
+    padding: "16px 20px 24px"
+  track-tile-phone:
+    typography: "{typography.display-phone}"
+    padding: "12px 10px 18px"
   card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
     rounded: "{rounded.card}"
+    padding: "20px"
+  card-phone:
     padding: "{spacing.pad}"
-  nav-link:
+  nav-tab:
     textColor: "{colors.text-muted}"
-    typography: "{typography.title}"
-    height: "56px"
-  nav-link-hover:
-    textColor: "{colors.text}"
-  nav-link-active:
-    textColor: "{colors.accent}"
-  table-cell-pr:
-    textColor: "{colors.accent}"
-    typography: "{typography.card-value}"
-  unit:
+    typography: "{typography.tab-label}"
+    height: "{spacing.tabbar}"
+  nav-tab-active:
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.on-brand}"
+    rounded: "{rounded.pill}"
+  nav-pill:
+    textColor: "{colors.text-muted}"
+    rounded: "{rounded.pill}"
+    padding: "8px 14px"
+  nav-pill-active:
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.on-brand}"
+    rounded: "{rounded.pill}"
+    padding: "8px 14px"
+  toggle:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.pill}"
+    padding: "4px"
+  toggle-option:
+    textColor: "{colors.text-muted}"
+    rounded: "{rounded.pill}"
+    padding: "7px 16px"
+  toggle-option-checked:
+    backgroundColor: "{colors.brand}"
+    textColor: "{colors.on-brand}"
+    rounded: "{rounded.pill}"
+    padding: "7px 16px"
+  badge:
+    backgroundColor: "{colors.surface-2}"
     textColor: "{colors.text-muted}"
     typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "2px 9px"
+  badge-pr:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.pill}"
+    padding: "2px 9px"
+  speed-bar:
+    backgroundColor: "{colors.surface-2}"
+    rounded: "{rounded.bar}"
+    height: "8px"
+  speed-bar-fill:
+    backgroundColor: "{colors.zone-race}"
+    rounded: "{rounded.bar}"
+  zone-band:
+    backgroundColor: "{colors.surface-2}"
+    rounded: "{rounded.band}"
+    height: "12px"
+  tooltip:
+    backgroundColor: "{colors.text}"
+    textColor: "{colors.surface}"
+    typography: "{typography.label}"
+    rounded: "{rounded.tooltip}"
+    padding: "5px 9px"
 ---
 
 # Design System: David Zhou · Running
 
 ## Overview
 
-**Creative North Star: "The Training Hub, Played Straight"**
+**Creative North Star: "Night Track"**
 
-This is the category-standard running dashboard, built to the polish of Strava, COROS Training Hub and Garmin Connect without borrowing any of their branding. There is no metaphor and no costume: a cool grey ground, calm white cards, the platform's own sans with tabular figures, and one magenta accent that marks a PR. The numbers are the content; the chrome stays out of their way.
+The site is a floodlit 400 m track. The headline numbers of every page sit in lanes on a track-blue field, split by white lane lines, each lane topped by a small Oswald lane number and closed by a dashed start line. Everything else is calm cards on a dark night ground (or a pale infield in light mode), so the track panel is the one loud object on any screen.
 
-Density is that of a phone app read minutes after a run: three headline tiles, then cards of stats and tables, single column at 360 px and two columns from 720 px. Light and dark follow the OS; dark is a near-black ground with raised charcoal cards and the same accent lifted for contrast. There is no manual theme toggle.
+Dark is the scheme designed first; light is its daytime twin with identical roles. Density is moderate: a single column on phones, two columns from 720 px, three for small multiples from 960 px. Colour is never decoration. Each hue answers one question (how far, how hard, how fast compared with before), and a reader who learns the key once can read every page.
+
+The site speaks to non-runners, so every chart has a plain-language heading and a one-sentence note under it. Visual weight follows that: numbers are big and condensed, words are plain system sans.
 
 **Key Characteristics:**
-- Cool grey ground, white (or charcoal) cards, 12 px radius, hairline shadow.
-- System sans only, tabular figures everywhere.
-- One accent, one job: PRs and the active nav item.
-- Numbers bold and large; labels small and muted; units smaller and muted beside the number.
-- No third-party requests of any kind.
+- One track panel per page, at the top, with up to three lanes of headline numbers.
+- Oswald (self-hosted) for numerals only; system sans for all words.
+- Colour by meaning: distance blue, zone green / amber / red, accent for records, trends and links.
+- Flat cards with a soft two-layer shadow and a 14 px radius; pills for every control.
+- Dark-first, with an AA-tested light scheme.
 
 ## Colors
 
-A neutral, cool-grey system with a single saturated magenta; every colour is a CSS custom property in `src/styles/tokens.css`, light in `:root` and dark in `:root` inside `@media (prefers-color-scheme: dark)`.
+A night-blue palette with one saturated field (the track) and four meaning-bearing signal hues. Light values are in the frontmatter as the bare names; dark values carry the `-dark` suffix and override the same CSS custom property under `prefers-color-scheme: dark`.
 
 ### Primary
-- **PR Magenta** (`accent`, light #c81e5b; `accent-dark`, dark #ff5c93): the single accent. It marks personal-record values (the PR time in a table) and the active nav item (text plus a 2 px underline). Both values pass 4.5:1 as text on `--bg` and `--surface` in their scheme, so the accent may be used as bold text. Deliberately not Strava orange.
+- **Track Blue** (`brand` / `brand-dark`): the field of the track panel, the filled pill behind the active nav tab, and the checked toggle option. Text on it is always `on-brand` or `on-brand-muted`.
+- **Record Blue** (`accent` / `accent-dark`): links in card headings, PR results and badges, the Races countdown, focus rings, and the line colour of PR-history, pace-at-same-effort and heart-rate charts.
+
+### Secondary
+- **Chart Ink** (`chart-ink` / `chart-ink-dark`): distance, and only distance. The daily heatmap, weekly bars, monthly bars, legend swatches and the route outline.
+
+### Tertiary
+- **Easy Green** (`zone-easy`): easy pace.
+- **Steady Amber** (`zone-steady`): steady pace (in code the zone key is `tempo`).
+- **Race Red** (`zone-race`): race pace, and the speed bars in Home's Fastest times.
 
 ### Neutral
-- **Cool Paper** (`bg` / `bg-dark`): the page ground.
-- **Card White / Raised Charcoal** (`surface` / `surface-dark`): tiles, cards and the header bar. Also the `theme-color` meta values.
-- **Ink** (`text` / `text-dark`): numbers, headings, body.
-- **Slate Muted** (`text-muted` / `text-muted-dark`): labels, units, dates, table headers, inactive nav, footer.
-- **Hairline** (`line` / `line-dark`): table row rules, header and footer borders.
-
-### Required token names
-Every page uses these names, never raw hex: `--bg`, `--surface`, `--text`, `--text-muted`, `--accent`, and optionally `--accent-text` (an accent variant for small text, if one is ever needed). `tests/tokens.test.ts` parses `tokens.css` and fails CI unless, in both schemes, `--text` and `--text-muted` reach 4.5:1 on `--bg` and `--surface`, `--accent` reaches 3:1 on `--bg`, and `--accent-text` (if declared) reaches 4.5:1 on both grounds. `--line` and `--shadow` are support tokens, not tested.
+- **Night Ground / Pale Infield** (`bg-dark` / `bg`): the page ground. `Base.astro` mirrors both values into the two `theme-color` metas by hand.
+- **Card Surface** (`surface`): cards, the phone tab bar, the toggle track.
+- **Empty Lane** (`surface-2`): the unfilled track under every bar, badges, the route backdrop.
+- **Ink** (`text`) and **Muted Ink** (`text-muted`): body copy and labels, notes, axis text.
+- **Lane Rule** (`line`): table row dividers, chart gridlines, the tab bar's top border.
+- **Lane Line** (`lane-line`): the white rule between track lanes; the start line is `on-brand` mixed to 45%.
 
 ### Named Rules
-**The One Accent, One Job Rule.** The accent marks PRs and the active nav item, and nothing else. Never decoration: no accent backgrounds, borders, icons, headings, charts or highlights. Its only other appearances are interaction affordances the platform expects (focus ring, text selection tint, caret) and the favicon mark. If a later page wants a second emphasis colour, the answer is weight or size, not a new hue.
+**The One Meaning Rule.** A hue means one thing across the whole site: chart ink is distance, the three zone colours are easy / steady / race pace, the accent is records, fitness trends and links. A new chart picks its colour by what it measures, never for variety.
 
-**The Token-Only Rule.** Colours come from the custom properties; no hex literals in components. A new colour token is added to both scheme blocks and to the contrast test.
+**The Red Speed Bar Rule.** The Fastest times bars on Home are race red on purpose (the user asked to keep them): a fastest time is race speed. This is the one place red marks something other than a zone row or zone level.
+
+**The Tested Pair Rule.** `tests/tokens.test.ts` is the contrast contract in both schemes: `text` and `text-muted` reach 4.5:1 on `bg` and `surface`; `accent` reaches 4.5:1 on both; `on-brand` and `on-brand-muted` reach 4.5:1 on `brand`; each zone colour reaches 3:1 on `bg` and `surface`, and the three zones stay at least 90 apart in RGB distance. A new token pair used for text joins this test.
 
 ## Typography
 
-**Display Font:** the platform system sans (`-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif`)
-**Body Font:** the same stack
-**Label/Mono Font:** none; figures are tabular sans, not mono.
+**Display Font:** Oswald 500–700, self-hosted woff2 under `public/fonts/oswald` with `OFL.txt` beside it (fallback Arial Narrow, then the system stack)
+**Body Font:** the system sans stack (-apple-system, Segoe UI, Roboto, Helvetica Neue, Arial)
 
-**Character:** native and neutral, the way the platform apps set numbers: bold for values, regular and muted for everything describing them. No font files are loaded.
+**Character:** Condensed athletic numerals, like the painted lane numbers and a stadium scoreboard, against plain, unbranded words. The body sets `tabular-nums` globally so columns of times line up.
 
-### Hierarchy (the display scale for numbers)
-- **Tile number** (700, `--step-2` 1.75rem below 720 px, `--step-3` 2.5rem from 720 px, line-height 1.1, -0.01em): the three headline numbers.
-- **Card value** (700, `--step-1` 1.125rem): stat values inside cards and PR times in tables. The site name also uses this size.
-- **Title** (600, `--step-0` 0.9375rem): card headings.
-- **Body** (400, `--step-0` 0.9375rem, line-height 1.45): table cells, run names, prose.
-- **Label** (400, `--step--1` 0.8125rem, muted): tile labels, stat labels, table headers, card-heading meta ("2 days ago", "8 of 10"), footer.
+### Hierarchy
+- **Display** (700, `clamp(2rem, 10.5vw, 2.5rem)` on phones, 2.75rem from 720 px, line-height 1): the lane numbers in the track panel and the Races countdown. A lane value longer than five characters drops to 1.75rem on phones.
+- **Numeral** (Oswald 700, 1.375rem): fastest times, race results, run stats, zone percentages (at 1.125rem).
+- **Lane number** (Oswald 600, 0.75rem, `on-brand-muted`): the 1 / 2 / 3 counter at the head of each lane.
+- **Headline** (system 800, 1.75rem, -0.01em): page titles and the run page title.
+- **Title** (system 700, 1.125rem): card headings, with a right-aligned label or link on the same baseline; the site name.
+- **Body** (system 400, 0.9375rem / 1.45): prose. Notes and intros cap at 62–70ch.
+- **Label** (system 400, 0.8125rem, `text-muted`): definitions, axis text, notes, units, badges, tooltips.
 
 ### Named Rules
-**The Tabular Figures Rule.** `font-variant-numeric: tabular-nums` is set on `body` and inherited everywhere. Never turn it off; columns of times and paces must align.
+**The Numbers Wear Oswald Rule.** Oswald is for numerals: lane numbers, times, distances, counts. Words, headings and labels stay in the system sans.
 
-**The Unit Beside the Number Rule.** A unit sits directly after its number in a smaller, muted span (`.unit`: `--step--1`, weight 500, `--text-muted`, 2 px left margin): "1.50 km", "2:56 /km". The number keeps the weight; the unit never matches it. In table columns, put the unit in the column header ("km", "Pace /km") rather than repeating it in each cell.
-
-**The System Stack Rule.** No third-party requests: no Google Fonts, no CDN, no font files. A later self-hosted face is allowed only with its licence file committed beside it.
+**The Self-Hosted Rule.** Fonts load only from the site's own base path, each with its licence file beside it; `tests/shell.test.ts` fails the build on any third-party URL or a font without a licence.
 
 ## Layout
 
-A single centred column, max-width 960 px, side padding 16 px (`--pad`). `main` is a grid with a 12 px gap (`--gap`), 16 px top padding, 32 px bottom.
+A single centred column (max 1040 px, side padding 16 px or the safe-area inset) holding a vertical stack of blocks: page head, track panel, cards. The block gap is 12 px on phones and 16 px from 720 px. From 720 px, card pairs sit in a two-column grid; small multiples (PR progressions, run charts) go to three columns from 960 px. A lone child in a column row spans the full width.
 
-- **Tiles:** always three equal columns. 8 px gap and 12 px padding below 720 px; 12 px gap and 16 px padding from 720 px.
-- **Columns:** `.columns` pairs two cards side by side from 720 px (equal halves, 12 px gap); below 720 px they stack.
-- **Card stats:** three equal columns, 8 px gap.
-- **Breakpoint:** one, at 720 px. The page must work at 360 px.
+The site must work at 360 px. Wide charts (heatmap, weekly and monthly bars) never widen their card: they scroll horizontally inside it, open at the right-hand (newest) end, and fade in from the left over 28 px. Narrow charts (progression, pace, heart rate, pace trend) are drawn at the phone card's inner width (296 px) and never scale up.
+
+The breakpoint is 720 px for everything structural: nav, columns, tile padding, card padding.
 
 ## Elevation & Depth
 
-Flat tonal layering with one hairline shadow. Cards and tiles sit on the grey ground in a lighter (or, in dark, lifted charcoal) surface, with a soft two-layer shadow that is ambient, never structural.
+Flat cards lifted slightly by one soft, two-layer ambient shadow, stronger in dark mode so cards read against the night ground. The track panel, cards, the toggle and the tooltip share it; nothing else casts one. Depth otherwise comes from tone: `surface` on `bg`, `surface-2` lanes inside cards.
 
 ### Shadow Vocabulary
-- **Card hairline** (`--shadow`, light `0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08)`; dark `0 1px 2px rgb(0 0 0 / 0.4)`): every tile and card, at rest. No hover lift.
+- **Ambient lift, light** (`box-shadow: 0 1px 2px rgb(13 23 38 / 0.06), 0 4px 12px rgb(13 23 38 / 0.06)`)
+- **Ambient lift, dark** (`box-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 6px 16px rgb(0 0 0 / 0.25)`)
 
 ### Named Rules
-**The One Shadow Rule.** There is one shadow token and every surface uses it. No larger elevations, no hard offset shadows, no glows.
+**The One Shadow Rule.** There is one shadow token, `--shadow`, and it doesn't change on hover. No hard offsets, no glows.
 
 ## Shapes
 
-Gently rounded cards (12 px, `--radius`) on tiles and cards only. Tables, nav and the header are square. Dividers are 1 px hairlines in `--line`. The focus ring is a 2 px accent outline with 2 px offset and a 4 px radius. Small radii inside cards: heatmap cells and legend swatches 2 px, the tooltip 6 px, the route panel 8 px, the toggle option 9 px (nested in the 12 px track), badges fully round (999 px).
+Softly rounded containers (14 px) and fully rounded controls (999 px pills). Bars are rounded tracks with a rounded fill (8 px speed bars at 4 px radius, 12 px zone bands at 6 px). Lane geometry is drawn with straight rules only: 2 px solid white between lanes and a 2 px dashed start line near the bottom of each lane. Nav icons are line drawings on a 24 px grid in one 1.75 px round-capped stroke.
 
 ## Components
 
-### Cards / Containers
-- **Corner Style:** 12 px.
-- **Background:** `--surface`.
-- **Shadow Strategy:** the card hairline.
-- **Border:** none.
-- **Internal Padding:** 16 px.
-- **Heading:** 600 at body size, 10 px below; optional meta on the right in muted label style (a relative time, a count).
+### Track panel (signature)
+The track-blue field split into up to three equal lanes (`Track.astro`; Home writes the same markup inline). Each lane stacks: the lane number, the big numeral, a muted definition, and an optional sub-line, closed by the dashed start line. Lane padding is 12/10/18 px on phones and 16/20/24 px from 720 px. Every page but Home opens with a page head (title and one plain sentence) above it.
 
-### Headline Tiles
-Three tiles in a `<dl>`. The number sits **above** its label (DOM order is `dt` then `dd`, with the number reordered visually above it), the label in muted label style, and an optional muted sub-line ("Best 36").
-
-### Card Stats
-A three-column `<dl>` inside a card. The label sits **above** the value: muted label, then the bold card-value number with its `.unit`.
-
-### Tables
-Full width, collapsed borders. Header cells are muted label-size, regular weight, left-aligned in the first column. Rows are separated by a 1 px top hairline with 9 px vertical padding. Every column after the first is right-aligned, no-wrap, with 12 px left padding. A PR value takes the accent at card-value size and bold. Secondary lines (dates under a race name) use `.muted`.
+### Cards
+- **Corner Style:** 14 px.
+- **Background:** `surface`, with the ambient shadow.
+- **Internal Padding:** 16 px on phones, 20 px from 720 px.
+- **Heading:** title on the left, a muted label or an accent "→" link on the right, on one baseline.
+- **Footer:** an optional `.note` in label size and muted ink, explaining the chart in plain words.
 
 ### Navigation
-A white (`--surface`) header bar, 56 px tall, hairline bottom border. The site name "David Zhou" on the left (700, card-value size); nav on the right, links 600, muted, 20 px apart. Hover goes to `--text`. The active item (`aria-current="page"`) is accent with a 2 px inset underline. The nav lists only pages that exist; each milestone adds its own link when its page ships.
+One `<nav>`, at most five tabs, each an icon and a text label. Under 720 px it's a fixed bottom tab bar (64 px plus the safe-area inset) on `surface` with a top rule, labels at 0.6875rem 600; the active tab's icon sits in a filled `brand` pill with `on-brand` stroke. From 720 px it moves into the header as pills (8 px 14 px, 20 px icons); the active pill is filled `brand`. Inactive tabs are `text-muted`, `text` on hover. The current page carries `aria-current="page"`.
 
-### Footer
-Hairline top border, muted label-size text: "Data from my COROS watch · Last run: YYYY-MM-DD · build <sha>". Plain text, no COROS logo.
+### Toggle (Records page)
+A segmented pill on `surface` with the ambient shadow; options are visually hidden radios with pill labels, the checked one filled `brand`. It works without JavaScript: the checked radio shows the matching pre-rendered block via `:has()`.
+
+### Bars and zone rows
+- **Speed bar** (Home, Fastest times): 8 px rounded track in `surface-2`, race-red fill scaled to the fastest record's speed.
+- **Zone row** (Home and Training, "Easy or hard?"): three lanes in the order easy, steady, race pace. Each has a name and plain rule above a 12 px bar in its zone colour, then the percentage in Oswald and the hours.
+- In forced-colours mode, fills become `CanvasText`.
 
 ### Charts
-- **Build-time only:** Observable Plot renders each chart to inline SVG at build; no chart code ships to the browser.
-- **Ink, never the accent:** marks are `currentColor` (`--text`) at fixed opacity steps, so one SVG serves both themes. The accent stays on PR times (One Accent, One Job).
-- **Calendar heatmap:** 16 px cells, Monday-first weeks, five opacity steps (rest day 0.07; running days 0.5, 0.65, 0.82, 1 at 16 km+, each at least 3:1 against the card), with a Less→More legend.
-- **Weekly distance:** bars at 0.55 opacity; the 4-week average as a 2 px full-ink line with a 5 px `--surface` halo, ending at the last complete week (the current week's bar is "so far"); the y axis on the right; grid lines in `--line`, axis text in `--text-muted`. Transparent full-height hit areas carry the titles, so empty weeks are still tappable.
-- **Text:** axis and tick labels at `--step--1` in `--text-muted`.
-- **Tooltips:** every mark carries a `<title>`; one delegated pointer handler shows it on hover and on tap (`.tooltip`, inverse colours). A touch tooltip stays until the next tap elsewhere; Esc, scroll or a cancelled pointer hide it.
-- **Narrow screens:** a chart wider than its card scrolls inside it and opens at the newest end.
+Observable Plot SVG coloured through `currentColor`, so a chart takes its hue from its class (distance → chart ink; progression, pace trend, heart rate → accent; run pace → text with zone-coloured km levels). Completed bars at 0.55 opacity, the in-progress period at 0.25. Averages are a 2 px line in `text` over a 5 px `surface` halo. Dots are 3–3.5 px with a 1.5 px `surface` ring. Gridlines use `line`. On the run pace chart each km's average is a level line: easy solid 3 px, steady dashed (5 3) 3 px, race solid 4 px; the zone key below repeats those strokes. The heatmap steps chart ink through five opacities (0.07 to 1) for rest day to long run.
 
-### PR strip
-Six distances (1K · Mile · 5K · 10K · Half · Marathon), three per row on phones and six on wide screens. Each shows the all-efforts PR in the accent, its source (Race, Official, GPS effort) and date, plus the race PR when the PR is a GPS effort. No PR shows "—".
+### Tooltips
+Every data mark carries a title; a transparent full-height or Voronoi hit area makes short and empty marks reachable. The shared script turns titles into a fixed tooltip on hover and on tap: `text` background, `surface` ink, 8 px radius, label size, clamped to the viewport.
 
-### PRs page
-- **Mode toggle:** a two-option segmented control (All efforts | Races only). The checked option is inverse ink (`--text` on `--surface`). It is radio inputs plus CSS `:has()`, so it works with JS off. Both modes are pre-rendered; the toggle switches the table, the progression cards and the equivalence panel together.
-- **PR table:** Distance · Time (accent, with a source badge under it: Race, Official or GPS effort) · Pace (hidden under 720 px) · Date (with the live "since" and the last improvement under it, e.g. "1 month ago · −0:18"). An official result with an event names it under the badge. "—" means no PR at that distance.
-- **Progression charts:** one card per distance; two columns from 720 px, three from 960 px. Drawn at 296 px (the phone card's width) and never scaled up, so their text stays at `--step--1`. A step line with faster at the top ("faster ↑"), ticks on whole clock units, a shared x axis from the first run to today, and the current PR held level to today. Dots carry the tooltips ("16:23 · 10 Oct 2026 · GPS effort · −0:18"). Every PR is listed in a `<details>` underneath.
-- **Equivalence:** Actual · Predicted (Riegel median) · Gap as actual minus predicted, in time and %. "Strongest" and "Weakest" are words under the distance, not colour; the percent sits under the gap time so the table fits 360 px.
+### Tables
+Full width, no outer border; muted label-size headers, 1 px `line` rule above each row, numbers right-aligned and nowrap. PR rows show the time in the numeral style with a badge underneath.
 
-### Races page
-- **Next race:** a card with the race name (step 1, 700), its distance, the goal time and the goal pace, and the days to go as a step-3 number on the right (`data-countdown`; the client clock updates it). After race day the clock marks it `data-past` and CSS `:has([data-past])` hides the card, so it never needs removing by hand.
-- **Results:** one row per race, newest first. On the left, the name (linked to its run page) and the date and distance; on the right, the result (step 1, 700), its pace, and badges; from 720 px those sit on one line (badges · pace · result). The accent marks only a race that is still the races-only PR at its distance; a superseded PR keeps a muted "PR" badge. An official result replaces the watch time and is labelled by its own distance (the 1500 m meet, not the GPS mile). Badges: "Official" in muted ink, "PR" in accent.
-
-### Run page
-- **Header:** the run name (step 2, 700) and its date only, never the start time (with full routes public, start times would publish a routine), plus a muted badge for a non-road sport (Treadmill, Trail, Track). A race adds one unbreakable group: its distance, its result (the official time when there is one, else the watch's elapsed time; accent while it is the current PR), and Race, Official and PR badges.
-- **Summary:** card stats, two columns on phones and four from 720 px; a value is left out when the watch didn't record it, and Elapsed only shows when it differs from Moving.
-- **Route and splits:** side by side from 720 px (3 : 2); the route is the Home outline drawn at 640 × 360. Without a route, the splits card takes the full width.
-- **Pace and heart rate:** the same 296 px chart frame as the PR progression, three columns from 960 px with the best efforts. Pace is a faint 30 s line (a median of three neighbours, so single GPS spikes drop out) with each kilometre's average as a bold level. Slower than 15:00 /km is standing still and faster than 2:00 /km is a GPS spike: both leave gaps. The axis covers the line's 2nd–98th percentile and the km averages, at most 2 min slower than the median, so walking recoveries are clipped rather than flattening the run. A hovered band lightens. Each kilometre is a transparent band carrying its tooltip ("Km 4 · 3:33 /km · 183 bpm").
-- **Best efforts:** what the run counts toward PRs: never a treadmill run's, and a race's own distance is its race time (in the header), not a GPS stretch. An accent "PR" badge marks a row where the run set an all-efforts PR. The HR axis has no direction arrow; higher is not better.
-
-### Training page
-- **Monthly distance:** bars at 0.55 opacity for every month since the first run, with the y axis on the right, like the weekly chart. The chart fills the desktop card and scrolls on phones, opening at the newest month. Ticks fall on each quarter, and January and July carry the year. The current month is drawn at 0.25 opacity, as is the current week on Home, and its tooltip says "so far".
-- **Pace at 140–149 bpm:** the monthly median pace of outdoor runs of 3 km or more at that average heart rate, as a 2 px ink line with dots, faster up, in the 296 px progression frame, aligned with the card text. A month with fewer than 3 such runs is a gap. Each month's tooltip sits on its own Voronoi cell, so a tap never opens a neighbouring month. The heading shows the first and the latest value.
-- **Time by pace:** three HTML bars (Race, Tempo, Easy) in ink at 0.55 on an 8 % ink track, each with its share (step 1, 700) and hours. The cut-offs follow the races-only HM PR pace (race up to + 5 s, tempo up to + 35 s), counted in 30 s stretches of outdoor running (2:00–15:00 /km; treadmill runs are left out) over the last 12 months. The HM pace is rounded to whole seconds first, so the labelled limits hold exactly.
-- **By year:** Year · km · Runs · Hours · km/week. km/week counts only the weeks the log covers.
-- **Header on phones:** the nav gap tightens under 420 px, and the site name never wraps. Four links fit at 360 px with about 5 px to spare; the nav must not become a scroll container, because that clips its focus rings.
-
-### Client-updated values
-The static build renders every value; the small clock script then refreshes these in `TZ_HOME` (America/Toronto) so the page stays true between builds:
-- `data-ts="<ISO>"`: relative time ("2 days ago").
-- `data-streak="<n>"` (with `data-ends`): the live day streak.
-- `data-countdown="<date>"`: days until an upcoming race; when past, emptied and marked `data-past="true"`.
-
-Later pages reuse these attributes rather than writing new client code.
+### Badges
+Label-size pills on `surface-2` in muted ink. A current PR badge is filled `accent` with `surface` text at 700.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use `--bg`, `--surface`, `--text`, `--text-muted`, `--accent` (and optionally `--accent-text`) on every page, and add any new colour token to both schemes and the contrast test.
-- **Do** put PRs, races, training and year-in-review data in cards and tables built from the patterns above.
-- **Do** keep tile numbers above their labels and card-stat labels above their values.
-- **Do** set units in the smaller, muted `.unit` style beside the number, or in the column header.
-- **Do** mark client-refreshed values with `data-ts`, `data-streak` or `data-countdown`.
-- **Do** add a page's nav link only when the page ships.
-- **Do** link every run name, and every date that stands for a run, to its run page (`/runs/<id>/`): the PR strip, the PR table, the step lists, races and recent runs.
+- **Do** open every page with one track panel of at most three lanes, on `brand`, with lane numbers and lane lines.
+- **Do** pick a chart's colour by what it measures: chart ink for distance, zone colours for pace zones, accent for records and trends.
+- **Do** set numbers in Oswald and words in the system sans, with tabular figures.
+- **Do** give every chart a plain-language heading, a one-sentence note, and tooltips that also work on tap.
+- **Do** keep wide charts scrolling inside their card, opening at the newest end with the left fade.
+- **Do** add any new text-colour pair to `tests/tokens.test.ts` and keep it at AA in both schemes.
+- **Do** check every layout at 360 px and at the 720 px switch.
 
 ### Don't:
-- **Don't** use the accent for anything but PRs and the active nav item: no decoration.
-- **Don't** use Strava orange, or any Strava, COROS or Garmin logo or branding.
-- **Don't** make any third-party request: no web fonts from a CDN, no analytics. (The planned map tiles on Routes are the one exception named in PRODUCT.md.)
-- **Don't** switch off tabular figures or set numbers in a mono face.
-- **Don't** add a second shadow, a second radius or a second accent hue.
+- **Don't** load anything from a third party: no web-font CDN, no analytics, no remote images.
+- **Don't** add a sixth nav tab or a second `<nav>`.
+- **Don't** use a zone colour, chart ink or the accent for decoration or variety. Red outside zones belongs only to Home's speed bars.
+- **Don't** put `brand` behind anything except the track panel, the active nav tab and the checked toggle option.
+- **Don't** add shadow variants, hover lifts or hard offsets; there is one shadow.
+- **Don't** scale narrow charts up past their drawn width.

@@ -127,7 +127,7 @@ main > .columns:first-of-type { align-items: stretch; }
 .route path { fill: none; stroke: var(--chart-ink); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .splits { margin-top: 12px; max-width: 420px; }
 .splits td, .splits tbody th { padding: 5px 0; }
-.scroll { display: flex; flex-direction: row-reverse; overflow-x: auto; scrollbar-width: thin; mask-image: linear-gradient(to right, transparent, #000 28px); } /* opens at the right end: the newest weeks */
+.scroll { display: flex; flex-direction: row-reverse; overflow-x: auto; scrollbar-width: thin; mask-image: linear-gradient(to right, transparent, var(--text) 28px); /* a mask reads only alpha */ } /* opens at the right end: the newest weeks */
 .chart { margin: 0; color: var(--text); flex: none; }
 .chart.heatmap, .chart.weekly, .chart.monthly { color: var(--chart-ink); } /* distance is always the brand blue */
 .chart svg { display: block; }
