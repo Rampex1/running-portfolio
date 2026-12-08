@@ -29,7 +29,7 @@ function reps(part: string): Rep | null {
   const s = dur ? Number(dur[1]) * (dur[2] === 's' || dur[2] === 'sec' ? 1 : 60) : undefined;
   if (m !== undefined && (m < 100 || m > 10_000)) return null; // "200m track", "21k" in prose
   const at = rest.match(/@\s*(\d{1,2}:\d{2})/);
-  const took = rest.match(/\bin\s*(\d{1,2}:\d{2}|\d{2,3})\b/);
+  const took = rest.match(/\b(?:in|avg)\s*(\d{1,2}:\d{2}|\d{2,3})\b/);
   const pace = at ? clock(at[1]!) : took && m ? (clock(took[1]!) / m) * 1000 : undefined;
   return { n, m, s, pace };
 }
@@ -43,8 +43,8 @@ export function classify(description: string | null | undefined): Kind {
     if (!r) continue;
     const long = (r.m ?? 0) >= LONG_M || (r.s ?? 0) >= LONG_S;
     if (r.pace !== undefined && r.pace >= FAST) continue; // slower than 4:00 /km: not a workout rep
-    if (long && r.pace === undefined && r.s === undefined) continue; // "2k" with no pace or time: too vague
-    const each = r.s ?? ((r.m ?? 0) * (r.pace ?? 210)) / 1000; // seconds of work per rep
+    if (r.pace === undefined) continue; // "30 min jog", "2k warmup": no pace or time, so not a rep
+    const each = r.s ?? ((r.m ?? 0) * r.pace) / 1000; // seconds of work per rep
     work[long ? 'threshold' : 'interval'] += r.n * each;
   }
   if (!work.interval && !work.threshold) return 'easy';
@@ -64,3 +64,78 @@ export const KINDS = [
   { key: 'threshold', label: 'Threshold', what: 'reps of 1 km or 4 min and up, under 4:00 /km' },
   { key: 'interval', label: 'Interval', what: 'shorter, faster reps' },
 ] as const;
+
+// ---- Classifier for runs with no notes (new COROS runs), trained on the note labels (scripts/label-workouts.ts) ----
+// Softmax regression over rep features from the 30 s pace buckets. 2026-12-08: 88% in 5-fold CV on 667 labelled runs,
+// 86% trained before March 2026 and tested after; the misses are mostly threshold vs interval.
+type Series = { pace_series: [number, number][]; hr_series: [number, number][]; moving_s: number; distance_m: number; sport: string };
+export type Model = { mu: number[]; sd: number[]; W: number[][] }; // W: one row per KINDS entry, bias last
+const ORDER = ['easy', 'threshold', 'interval'] as const;
+
+// Reps: runs of consecutive buckets under `lim` s/km, bridging one stray bucket under lim + 30 (GPS noise).
+export function segments(ps: [number, number][], lim: number): number[] {
+  const out: number[] = [];
+  let cur = 0, gap = 0, prev = -Infinity;
+  for (const [t, p] of ps) {
+    if (t - prev > 30 && cur) { out.push(cur); cur = 0; gap = 0; }
+    prev = t;
+    if (p < lim) { cur += 30 + gap; gap = 0; }
+    else if (cur && !gap && p < lim + 30) gap = 30;
+    else { if (cur) out.push(cur); cur = 0; gap = 0; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+export function features(r: Series): number[] {
+  const ps = [...r.pace_series].sort((a, b) => a[0] - b[0]).filter(([, p]) => p >= 120 && p <= 900);
+  const n = ps.length || 1;
+  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  const bin = (a: number[], lo: number, hi: number) => a.filter((s) => s >= lo && s < hi);
+  const segs = segments(ps, FAST), loose = segments(ps, FAST + 10);
+  const paces = ps.map(([, p]) => p);
+  const mean = sum(paces) / n;
+  const reps = segs.filter((s) => s >= 60).sort((a, b) => a - b);
+  const hrs = r.hr_series.map(([, h]) => h).filter((h) => h > 60);
+  const hmax = Math.max(...hrs, 1);
+  return [
+    sum(segs) / (n * 30), sum(segs) / 60, Math.max(0, ...segs) / 60, Math.max(0, ...loose) / 60,
+    Math.log1p(bin(segs, 30, 120).length), Math.log1p(bin(segs, 120, LONG_S).length), Math.log1p(bin(segs, LONG_S, 600).length), Math.log1p(bin(segs, 600, Infinity).length),
+    sum(bin(segs, 30, LONG_S)) / 60, sum(bin(segs, LONG_S, Infinity)) / 60, sum(bin(loose, LONG_S, Infinity)) / 60,
+    (reps[reps.length >> 1] ?? 0) / 60, Math.log1p(reps.length),
+    paces.filter((p) => p < 210).length / 2, Math.sqrt(sum(paces.map((p) => (p - mean) ** 2)) / n), r.moving_s / 3600, r.distance_m / 1000,
+    hrs.length ? hrs.filter((h) => h >= hmax * 0.92).length / hrs.length : 0, r.sport === 'treadmill' ? 1 : 0,
+  ];
+}
+
+export const predict = (m: Model, r: Series): Kind => kindOf(m, features(r));
+export function kindOf(m: Model, x: number[]): Kind {
+  const z = x.map((v, j) => (v - m.mu[j]!) / m.sd[j]!);
+  const logits = m.W.map((w) => w[z.length]! + z.reduce((a, v, j) => a + v * w[j]!, 0));
+  return ORDER[logits.indexOf(Math.max(...logits))]!;
+}
+
+// Class-weighted softmax regression by full-batch gradient descent: deterministic, no dependencies.
+export function train(X: number[][], y: Kind[], { l2 = 1e-3, iters = 3000, rate = 0.3 } = {}): Model {
+  const f = X[0]!.length;
+  const mu = Array.from({ length: f }, (_, j) => X.reduce((a, x) => a + x[j]!, 0) / X.length);
+  const sd = mu.map((m, j) => Math.sqrt(X.reduce((a, x) => a + (x[j]! - m) ** 2, 0) / X.length) || 1);
+  const Z = X.map((x) => x.map((v, j) => (v - mu[j]!) / sd[j]!));
+  const Y = y.map((k) => ORDER.indexOf(k));
+  const weight = ORDER.map((_, c) => X.length / (ORDER.length * Math.max(1, Y.filter((v) => v === c).length)));
+  const W = ORDER.map(() => Array<number>(f + 1).fill(0));
+  for (let it = 0; it < iters; it++) {
+    const G = W.map(() => Array<number>(f + 1).fill(0));
+    Z.forEach((z, i) => {
+      const lo = W.map((w) => w[f]! + z.reduce((a, v, j) => a + v * w[j]!, 0));
+      const top = Math.max(...lo), e = lo.map((v) => Math.exp(v - top)), t = e.reduce((a, v) => a + v);
+      e.forEach((v, c) => {
+        const g = (v / t - (Y[i] === c ? 1 : 0)) * weight[Y[i]!]!;
+        z.forEach((zv, j) => (G[c]![j]! += g * zv));
+        G[c]![f]! += g;
+      });
+    });
+    W.forEach((w, c) => w.forEach((_, j) => (w[j]! -= rate * (G[c]![j]! / Z.length + (j < f ? l2 * w[j]! : 0)))));
+  }
+  return { mu, sd, W };
+}

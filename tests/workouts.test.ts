@@ -2,7 +2,8 @@
 // shorter faster reps are intervals, anything else is easy. Descriptions below are made up in his usual shapes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, kindTime } from '../lib/workouts.ts';
+import { readFileSync } from 'node:fs';
+import { classify, features, kindTime, predict, segments, train, type Kind, type Model } from '../lib/workouts.ts';
 
 test('long reps under 4:00 /km are threshold', () => {
   assert.equal(classify('3x 10min @3:35 r: 2min'), 'threshold');
@@ -31,7 +32,7 @@ test('a mixed session goes to the kind with more work', () => {
 });
 
 test('easy: no reps, slow reps, notes, mentions, strides, nothing', () => {
-  for (const d of [null, '', '64 training load\n-- from COROS', 'so cold', 'with [strava://athletes/1/2]Someone', 'including 6x strides', '3x 2k @4:30', '2k warmup', 'accidental 5k pb', '150 bpm'])
+  for (const d of [null, '', '64 training load\n-- from COROS', 'so cold', 'with [strava://athletes/1/2]Someone', 'including 6x strides', '3x 2k @4:30', '2k warmup', 'accidental 5k pb', '150 bpm', '30 min jog\n12x 90m stride', '20 min warmup\n20 min sprints'])
     assert.equal(classify(d), 'easy', String(d));
 });
 
@@ -44,4 +45,44 @@ test('kindTime adds running time per kind since a date and leaves races out', ()
     { id: 'race', start: '2026-05-04T08:00:00Z', moving_s: 4000 },
   ];
   assert.deepEqual(kindTime(runs, { b: 'interval', c: 'threshold' }, '2026-01-01', (id) => id === 'race'), { easy: 3600, interval: 1800, threshold: 1200 });
+});
+
+// ---- classifier (2026-12-08): rep features from 30 s pace buckets, softmax regression trained on note labels ----
+
+test('segments: runs of buckets under the limit, one stray bucket bridged, a time gap splits', () => {
+  const at = (paces: number[], from = 0) => paces.map((p, i) => [from + 30 * i, p] as [number, number]);
+  assert.deepEqual(segments(at([300, 220, 220, 300, 300]), 240), [60]);
+  assert.deepEqual(segments(at([220, 220, 255, 220, 300]), 240), [120]); // 255 is GPS noise inside the rep
+  assert.deepEqual(segments(at([220, 220, 300, 300, 220]), 240), [60, 30]);
+  assert.deepEqual(segments([...at([220, 220]), ...at([220], 600)], 240), [60, 30]); // a pause ends the rep
+});
+
+// Made-up runs: easy at ~5:00, threshold as 3 x 10 min at ~3:40, intervals as 10 x 1 min at ~3:10, 1 min jog between.
+function run(kind: Kind, seed: number) {
+  const wobble = (i: number) => ((seed * 31 + i * 17) % 11) - 5;
+  const paces: number[] = [];
+  const jog = (n: number) => { for (let i = 0; i < n; i++) paces.push(300 + wobble(paces.length)); };
+  jog(20);
+  if (kind === 'threshold') for (let r = 0; r < 3; r++) { for (let i = 0; i < 20; i++) paces.push(220 + wobble(paces.length)); jog(4); }
+  if (kind === 'interval') for (let r = 0; r < 10; r++) { paces.push(190 + wobble(paces.length), 190 + wobble(paces.length)); jog(2); }
+  if (kind === 'easy') jog(60);
+  jog(20);
+  const series = paces.map((p, i) => [30 * i, p] as [number, number]);
+  return { pace_series: series, hr_series: series.map(([t, p]) => [t, Math.round(400 - p / 2)] as [number, number]), moving_s: 30 * paces.length, distance_m: series.reduce((a, [, p]) => a + 30000 / p, 0), sport: 'run' };
+}
+
+test('train then predict tells made-up easy, threshold and interval runs apart', () => {
+  const kinds: Kind[] = ['easy', 'threshold', 'interval'];
+  const seen = kinds.flatMap((k) => [1, 2, 3, 4, 5, 6].map((s) => ({ k, r: run(k, s) })));
+  const m = train(seen.map((d) => features(d.r)), seen.map((d) => d.k), { iters: 500 });
+  for (const k of kinds) for (const s of [7, 8]) assert.equal(predict(m, run(k, s)), k, `${k} #${s}`);
+});
+
+test('the committed model has one weight per feature and one row per kind', () => {
+  const m = JSON.parse(readFileSync(new URL('../data/workout-model.json', import.meta.url), 'utf8')) as Model;
+  const f = features(run('easy', 1)).length;
+  assert.equal(m.mu.length, f, 'features changed: rerun scripts/label-workouts.ts');
+  assert.equal(m.sd.length, f);
+  assert.equal(m.W.length, 3);
+  for (const w of m.W) assert.equal(w.length, f + 1);
 });
