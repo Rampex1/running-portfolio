@@ -9,10 +9,10 @@ export function getStaticPaths() {
 }
 const { year } = Astro.params as { year: string };
 ---
-<Base title={`Routes ${year} · David Zhou`} description={`Every outdoor run David Zhou recorded in ${year}, each route drawn from his watch's GPS, by month.`}>
+<Base title={`Routes ${year} · David Zhou`} description={`Every outdoor run I recorded in ${year}, each route drawn from my watch's GPS, by month.`}>
   <div class="page-head">
     <h1 class="page-title">Routes in {year}</h1>
-    <p class="intro">Every run that year his watch tracked by GPS. Treadmill runs have no GPS, so no route.</p>
+    <p class="intro">Every run that year my watch tracked by GPS. Treadmill runs have no GPS, so no route.</p>
   </div>
   <RouteYear year={year} />
 </Base>

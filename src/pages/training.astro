@@ -26,10 +26,10 @@ const years = [...site.years].reverse().map((y) => {
 // Time in each kind of run over the last 365 days (lib/workouts.ts, from his notes on each run), as on Home.
 const total = site.kinds.easy + site.kinds.interval + site.kinds.threshold;
 ---
-<Base title="Training · David Zhou" description="David Zhou's training: distance by month and year, whether he gets faster at the same effort, and how much running is easy or hard.">
+<Base title="Training · David Zhou" description="My training: distance by month and year, whether I get faster at the same effort, and how much of my running is easy or hard.">
   <div class="page-head">
     <h1 class="page-title">Training</h1>
-    <p class="intro">How much he runs, whether the same effort is getting faster, and how much of it is easy or hard.</p>
+    <p class="intro">How much I run, whether the same effort is getting faster, and how much of it is easy or hard.</p>
   </div>
   <Bib label="Training totals" lanes={[
     { num: km(site.totals.allTime.distance_m, 0), label: `km since ${first.slice(0, 4)}` },
@@ -49,7 +49,7 @@ const total = site.kinds.easy + site.kinds.interval + site.kinds.threshold;
       <section class="card" aria-labelledby="pace-hr">
         <h2 id="pace-hr">Pace at the same effort <span class="label">{time(trend[0]!.pace_s)} → {time(trend.at(-1)!.pace_s)}&nbsp;/km</span></h2>
         <figure class="chart pace-hr" aria-label="Monthly median pace of outdoor runs averaging 140–149 bpm"><Fragment set:html={paceTrend(trend)} /></figure>
-        <p class="note">Each dot is a month: his typical pace on outdoor runs of 3 km or more where his heart rate averaged 140–149 beats a minute (months with at least 3 such runs). Same effort, higher dot: fitter.</p>
+        <p class="note">Each dot is a month: my typical pace on outdoor runs of 3 km or more where my heart rate averaged 140–149 beats a minute (months with at least 3 such runs). Same effort, higher dot: fitter.</p>
       </section>
     )}
     {total > 0 && (

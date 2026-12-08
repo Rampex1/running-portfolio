@@ -31,10 +31,10 @@ const raceRun = (date: string) => site.races.find((r) => r.start.slice(0, 10) ==
 // The race's name: an official result's event, else the race run's name without a time tacked on ("Beneva 5km - 16:34").
 const runName = (id: string | null | undefined) => site.runs.find((r) => r.id === id)?.name?.replace(/\s*-\s*\d+(:\d\d)+\s*$/, '') ?? null;
 ---
-<Base title="Records · David Zhou" description="David Zhou's personal records: his fastest race at 1500 m, 5K, 10K and the half marathon, and what each record predicts for the others.">
+<Base title="Records · David Zhou" description="My personal records: my fastest race at 1500 m, 5K, 10K and the half marathon, and what each record predicts for the others.">
   <div class="page-head">
     <h1 class="page-title">Personal records</h1>
-    <p class="intro">His fastest race at each distance: the official result where there is one, otherwise his watch's time.</p>
+    <p class="intro">My fastest race at each distance: the official result where there is one, otherwise my watch's time.</p>
   </div>
 
   <div data-mode="races" class="mode">
@@ -62,7 +62,7 @@ const runName = (id: string | null | undefined) => site.runs.find((r) => r.id ==
     </div>
 
     <section class="card" aria-label="Predicted times">
-      <h2>Predicted times <span class="label">from his other records</span></h2>
+      <h2>Predicted times <span class="label">from my other records</span></h2>
       <table class="equivalence">
         <thead><tr><th scope="col">Distance</th><th scope="col">Record</th><th scope="col">Predicted</th><th scope="col">Gap</th></tr></thead>
         <tbody>

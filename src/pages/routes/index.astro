@@ -11,15 +11,15 @@ const W = 640;
 // ponytail: the all-time place pictures grow ~0.6 KB per run in a place (tol 1 px); /routes/ stays under its 1 MB
 // test until ~400 more runs. Upgrade path: move "Where he runs" to its own page.
 ---
-<Base title="Routes · David Zhou" description="Every outdoor run David Zhou has recorded, drawn from his watch's GPS: all routes together for each place he runs, and each run's route by month.">
+<Base title="Routes · David Zhou" description="Every outdoor run I have recorded, drawn from my watch's GPS: all routes together for each place I run, and each run's route by month.">
   <div class="page-head">
     <h1 class="page-title">Routes</h1>
-    <p class="intro">Every run his watch tracked by GPS, drawn from that track. Treadmill runs have no GPS, so no route.</p>
+    <p class="intro">Every run my watch tracked by GPS, drawn from that track. Treadmill runs have no GPS, so no route.</p>
   </div>
   <RouteYear year={newestYear}>
     {pl.places.length > 0 && (
       <section class="card places" aria-labelledby="places" slot="places">
-        <h2 id="places">Where he runs</h2>
+        <h2 id="places">Where I run</h2>
         <div class="place-list">
           {pl.places.map((p) => {
             const shape = placeShape(p.runs.map((r) => r.route), W, 8, 1);

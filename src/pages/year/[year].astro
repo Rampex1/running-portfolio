@@ -36,10 +36,10 @@ const records = DISTANCES.filter((d) => SHOWN.includes(d.key)).flatMap((d) => { 
 const races = site.races.filter((r) => y.races.includes(r.id));
 const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.races)?.current);
 ---
-<Base title={`${title} · David Zhou`} description={`David Zhou's running in ${year}: distance, runs, the biggest month, the longest run, the records he set and the races he ran.`}>
+<Base title={`${title} · David Zhou`} description={`My running in ${year}: distance, runs, the biggest month, the longest run, the records I set and the races I ran.`}>
   <div class="page-head">
     <h1 class="page-title">{title}</h1>
-    <p class="intro">{now ? `His running this year, through ${day(site.today)}.` : `His running in ${year}.`}</p>
+    <p class="intro">{now ? `My running this year, through ${day(site.today)}.` : `My running in ${year}.`}</p>
   </div>
   <Bib label="Year totals" lanes={[
     { num: km(y.totals.distance_m, 0), label: `km in ${year}` },
@@ -67,7 +67,7 @@ const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.ra
           </tbody>
         </table>
       ) : <p class="note">No new records in {year}.</p>}
-      {records.some((x) => x.current) && <p class="note">A filled PR is still his fastest race; a grey one was his record when he ran it.</p>}
+      {records.some((x) => x.current) && <p class="note">A filled PR is still my fastest race; a grey one was my record when I ran it.</p>}
     </section>
 
     <section class="card highlights" aria-labelledby="highlights">
@@ -82,6 +82,6 @@ const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.ra
   <section class="card" aria-labelledby="races">
     <h2 id="races">Races <span class="label">{races.length} in {year}</span></h2>
     {races.length ? <RaceList runs={races} /> : <p class="note">No races in {year}.</p>}
-    {racePR && <p class="note">A filled PR is still his fastest race; a grey one was his record when he ran it.</p>}
+    {racePR && <p class="note">A filled PR is still my fastest race; a grey one was my record when I ran it.</p>}
   </section>
 </Base>
