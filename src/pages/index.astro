@@ -1,6 +1,6 @@
 ---
 // Home (R3): bio, headline tiles, last run, PR strip, 12-month calendar and weekly distance. The cards below them are
-// stopgaps until their own pages ship (years → M11, recent runs → M13).
+// stopgaps until their own pages ship (recent runs → M13).
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
 import { SOURCE, day, km, pace, time } from '../format.ts';
@@ -120,20 +120,7 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
     </div>
   </section>
 
-  <div class="columns">
-    <section class="card" aria-labelledby="years">
-      <h2 id="years">By year</h2>
-      <table>
-        <thead><tr><th scope="col">Year</th><th scope="col">km</th><th scope="col">Runs</th></tr></thead>
-        <tbody>
-          {[...site.years].reverse().map((y) => (
-            <tr><td>{y}</td><td>{km(site.totals.byYear[y]!.distance_m)}</td><td>{site.totals.byYear[y]!.runs}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-
-    <section class="card" aria-labelledby="recent">
+  <section class="card" aria-labelledby="recent">
     <h2 id="recent">Recent runs</h2>
     <table>
       <thead><tr><th scope="col">Date</th><th scope="col">km</th><th scope="col">Pace /km</th></tr></thead>
@@ -143,6 +130,5 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
         ))}
       </tbody>
     </table>
-    </section>
-  </div>
+  </section>
 </Base>

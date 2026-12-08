@@ -219,6 +219,13 @@ Six distances (1K · Mile · 5K · 10K · Half · Marathon), three per row on ph
 - **Pace and heart rate:** the same 296 px chart frame as the PR progression, three columns from 960 px with the best efforts. Pace is a faint 30 s line (a median of three neighbours, so single GPS spikes drop out) with each kilometre's average as a bold level. Slower than 15:00 /km is standing still and faster than 2:00 /km is a GPS spike: both leave gaps. The axis covers the line's 2nd–98th percentile and the km averages, at most 2 min slower than the median, so walking recoveries are clipped rather than flattening the run. A hovered band lightens. Each kilometre is a transparent band carrying its tooltip ("Km 4 · 3:33 /km · 183 bpm").
 - **Best efforts:** what the run counts toward PRs: never a treadmill run's, and a race's own distance is its race time (in the header), not a GPS stretch. An accent "PR" badge marks a row where the run set an all-efforts PR. The HR axis has no direction arrow; higher is not better.
 
+### Training page
+- **Monthly distance:** bars at 0.55 opacity for every month since the first run, with the y axis on the right, like the weekly chart. The chart fills the desktop card and scrolls on phones, opening at the newest month. The current month's tooltip says "so far".
+- **Pace at 140–149 bpm:** the monthly median pace of outdoor runs of 3 km or more at that average heart rate, as a 2 px ink line with dots, faster up, in the 296 px progression frame. A month with fewer than 3 such runs is a gap. The heading shows the first and the latest value.
+- **Time by pace:** three HTML bars (Race, Tempo, Easy) in ink at 0.55 on an 8 % ink track, each with its share (step 1, 700) and hours. The cut-offs follow the races-only HM PR pace (race up to + 5 s, tempo up to + 35 s), counted in 30 s stretches of running (2:00–15:00 /km) over the last 12 months.
+- **By year:** Year · km · Runs · Hours · km/week. km/week counts only the weeks the log covers.
+- **Header on phones:** the nav gap tightens under 420 px. The site name never wraps; if there are more pages than fit, the nav scrolls sideways.
+
 ### Client-updated values
 The static build renders every value; the small clock script then refreshes these in `TZ_HOME` (America/Toronto) so the page stays true between builds:
 - `data-ts="<ISO>"`: relative time ("2 days ago").

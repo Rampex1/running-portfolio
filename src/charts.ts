@@ -4,6 +4,7 @@ import * as Plot from '@observablehq/plot';
 import { JSDOM } from 'jsdom';
 import type { Day } from '../lib/home.ts';
 import { splitKm, type Split } from '../lib/efforts.ts';
+import { isRunning } from '../lib/training.ts';
 import { SOURCE, delta, time } from './format.ts';
 
 const { document } = new JSDOM('').window;
@@ -146,13 +147,9 @@ function runFrame(end: number, y: Record<string, unknown>, marks: Plot.Markish[]
 
 // Pace: the 30 s series as a faint line (stops leave gaps), each split's average as a bold level, and one transparent
 // band per split carrying its tooltip.
-// Slower than 15:00 /km is standing still (GPS drift) and faster than 2:00 /km (beyond the 1000 m world record) is a GPS
-// spike: either way a gap in the line, and outside the axis range.
-const STOPPED = 900;
-const SPIKE = 120;
 
 export function paceChart(series: [number, number][], splits: Split[]): string {
-  const running = (p: number) => p >= SPIKE && p <= STOPPED;
+  const running = isRunning; // lib/training.ts: 2:00–15:00 /km; slower is standing still, faster a GPS spike
   // A median of three neighbours takes out single-bucket GPS spikes; a bucket that isn't running stays a gap.
   const raw = series.map(([, p]) => (running(p) ? p : NaN));
   const line = series.map(([t], i) => {
@@ -192,4 +189,65 @@ export function hrChart(series: [number, number][]): string {
   return runFrame(series.at(-1)![0], { domain: [y0, y1], ticks, label: 'bpm', labelArrow: 'none' }, [
     Plot.line(series, { x: '0', y: '1', stroke: 'currentColor', strokeWidth: 1.5, clip: true, ariaHidden: true }),
   ], 36);
+}
+
+// ---- Training (M11) ----
+type Month = { month: string; km: number; runs: number };
+const monthName = (month: string, year = true) => dateLabel(`${month}-15`, year ? { month: 'short', year: 'numeric' } : { month: 'short' });
+
+// Distance per month, every month since the first run; the current month is "so far". Same grammar as weeklyBars.
+export function monthlyBars(months: Month[]): string {
+  const last = months.length - 1;
+  const ticks = months.filter((m) => m.month.endsWith('-01') || m.month.endsWith('-07')).map((m) => m.month);
+  const top = Math.max(...months.map((m) => m.km), 1);
+  const title = (m: Month, i: number) => `${monthName(m.month)}${i === last ? ' so far' : ''} · ${km1(m.km)} km · ${m.runs} ${m.runs === 1 ? 'run' : 'runs'}`;
+  return Plot.plot({
+    document,
+    width: Math.max(months.length * 22 + 40, 864), // fills the desktop card; phones scroll, opening at the newest month
+    height: 180,
+    marginLeft: 4,
+    marginRight: 40,
+    marginBottom: 22,
+    style: STYLE,
+    x: { type: 'band', domain: months.map((m) => m.month), ticks, tickFormat: (m: string) => monthName(m, m.endsWith('-01')), tickSize: 0, label: null, padding: 0.25 },
+    y: { axis: 'right', grid: true, label: 'km', ticks: 4, tickSize: 0 },
+    marks: [
+      Plot.barY(months, { x: 'month', y: 'km', fill: 'currentColor', fillOpacity: 0.55, ariaHidden: true }),
+      Plot.barY(months, { x: 'month', y: () => top, fill: 'currentColor', fillOpacity: 0, title }),
+    ],
+  }).outerHTML;
+}
+
+type TrendPoint = { month: string; pace_s: number; runs: number };
+
+// Monthly median pace at a fixed heart rate, faster at the top; a month without enough runs is a gap in the line.
+export function paceTrend(points: TrendPoint[]): string {
+  const at = (month: string) => date(`${month}-15`);
+  const byMonth = new Map(points.map((p) => [p.month, p]));
+  const line: { d: Date; p: number }[] = [];
+  for (let y = +points[0]!.month.slice(0, 4), m = +points[0]!.month.slice(5, 7); ; m === 12 ? (y++, (m = 1)) : m++) {
+    const month = `${y}-${String(m).padStart(2, '0')}`;
+    line.push({ d: at(month), p: byMonth.get(month)?.pace_s ?? NaN });
+    if (month >= points.at(-1)!.month) break;
+  }
+  const ps = points.map((p) => p.pace_s);
+  const { y0, y1, ticks } = clockTicks(Math.min(...ps), Math.max(...ps), [5, 10, 15, 30, 60]);
+  const title = (p: TrendPoint) => `${monthName(p.month)} · ${time(p.pace_s)} /km · ${p.runs} runs`;
+  return Plot.plot({
+    document,
+    width: 296,
+    height: 170,
+    marginLeft: 40,
+    marginRight: 10,
+    marginTop: 26,
+    marginBottom: 22,
+    style: { ...STYLE, maxWidth: '100%' },
+    x: { type: 'utc', domain: [at(points[0]!.month), at(points.at(-1)!.month)], ticks: 4, tickSize: 0, label: null, inset: 6 },
+    y: { reverse: true, domain: [y0, y1], grid: true, ticks, tickSize: 0, tickFormat: time, label: '/km, faster ↑', labelAnchor: 'top' },
+    marks: [
+      Plot.line(line, { x: 'd', y: 'p', stroke: 'currentColor', strokeWidth: 2, ariaHidden: true }),
+      Plot.dot(points, { x: (p: TrendPoint) => at(p.month), y: 'pace_s', r: 3, fill: 'currentColor', stroke: 'var(--surface)', strokeWidth: 1.5, ariaHidden: true }),
+      Plot.dot(points, { x: (p: TrendPoint) => at(p.month), y: 'pace_s', r: 9, fill: 'currentColor', fillOpacity: 0, title }),
+    ],
+  }).outerHTML;
 }
