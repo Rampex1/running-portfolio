@@ -29,7 +29,8 @@ export function loadSite(root: string, opts: { tz: string; now?: Date }) {
   const model = json<Model | null>('data/workout-model.json', null);
   if (model) for (const r of runs) if (r.source !== 'import') { const k = predict(model, r); if (k !== 'easy') workouts[r.id] = k; }
   const since = new Date(Date.parse(`${today}T00:00:00Z`) - 364 * 86_400_000).toISOString().slice(0, 10);
-  const raceIds = new Set(runs.filter((r) => isRace(r, overrides)).map((r) => r.id));
+  const hand = json<Record<string, string>>('data/workout-labels.json', {}); // hand labels; 'race' keeps a run off the card
+  const raceIds = new Set(runs.filter((r) => isRace(r, overrides) || hand[r.id] === 'race').map((r) => r.id));
   return {
     today,
     runs,
