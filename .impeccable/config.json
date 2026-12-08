@@ -8,6 +8,15 @@
         "value": "oswald",
         "createdAt": "2026-12-08T04:10:36.640Z",
         "reason": "user confirmed 2026-12-07: Night Track direction and Oswald download approved; DESIGN.md is rewritten at finish"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles/global.css"
+        ],
+        "createdAt": "2026-12-08T04:30:57.513Z",
+        "reason": "agent: the only match is the white lane line between Night Track lanes (direction chosen by the user 2026-12-07), not a card accent"
       }
     ]
   }
