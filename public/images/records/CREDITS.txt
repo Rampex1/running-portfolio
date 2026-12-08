@@ -1,15 +1,9 @@
-Photos on the Records page, from Wikimedia Commons, resized and cropped to 16:9 (960 or 1200 px wide) and converted to WebP.
-The cropped versions are shared under the same licences.
+Photos on the Records page, cropped to 16:9 and converted to WebP.
 
-1500m.webp  "Cornell Community Centre indoor running track 2025.jpg" by Canmenwalker, CC BY 4.0
-            https://commons.wikimedia.org/wiki/File:Cornell_Community_Centre_indoor_running_track_2025.jpg
-            https://creativecommons.org/licenses/by/4.0
-5k.webp     "Marathon Montreal - 29.JPG" by Jeangagnon, CC BY-SA 3.0
-            https://commons.wikimedia.org/wiki/File:Marathon_Montreal_-_29.JPG
-            https://creativecommons.org/licenses/by-sa/3.0
-10k.webp    "Salut Gilles 2012.jpg" by Nic Redhead, CC BY-SA 2.0
-            https://commons.wikimedia.org/wiki/File:Salut_Gilles_2012.jpg
+1500m.webp  "2018 World Indoor Championships IMG 6224 (45485263982).jpg" by Simon Cope, CC BY-SA 2.0,
+            via Wikimedia Commons. The cropped version is shared under the same licence.
+            https://commons.wikimedia.org/wiki/File:2018_World_Indoor_Championships_IMG_6224_(45485263982).jpg
             https://creativecommons.org/licenses/by-sa/2.0
-hm.webp     "Jean Drapeau Parc (6873310964).jpg" by Artur Staszewski, CC BY-SA 2.0
-            https://commons.wikimedia.org/wiki/File:Jean_Drapeau_Parc_(6873310964).jpg
-            https://creativecommons.org/licenses/by-sa/2.0
+5k.webp     Photo: Gary Yee (garyphoto.ca). Used with permission.
+10k.webp    Photo: Canada Running Series, Inc. Used with permission.
+hm.webp     Photo: 21K de Montréal, 2025. Used with permission.

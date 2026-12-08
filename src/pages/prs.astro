@@ -1,7 +1,7 @@
 ---
 // Records (R4): one card per record with a photo of its race's setting, then the predicted times (Riegel equivalence).
-// Race results only (his choice, 2026-12-08). Photos: public/images/records/; their licences ask for credit, which
-// CREDITS.txt there gives, linked once at the foot of the page (no credit on the cards, his choice).
+// Race results only (his choice, 2026-12-08). Photos: public/images/records/ (race photos used with permission he
+// confirmed, 2026-12-08); CREDITS.txt there credits them, linked once at the foot of the page (no credit on the cards).
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
 import { BASE, TZ, site } from '../site.ts';
@@ -12,10 +12,10 @@ import { LABEL, SOURCE, day, delta, pace, pct, time } from '../format.ts';
 // Only the distances he wants shown (lib/distances.ts SHOWN).
 const DISTANCES = ALL.filter((d) => SHOWN.includes(d.key));
 const PHOTOS: Partial<Record<DistanceKey, { file: string; alt: string }>> = {
-  '1500m': { file: '1500m.webp', alt: 'An empty indoor running track curving under a skylit roof' },
-  '5k': { file: '5k.webp', alt: 'Runners at the start arch of the Montreal marathon' },
-  '10k': { file: '10k.webp', alt: 'The painted start line of the Circuit Gilles-Villeneuve, Parc Jean-Drapeau' },
-  HM: { file: 'hm.webp', alt: 'The Biosphère on Île Sainte-Hélène, Parc Jean-Drapeau' },
+  '1500m': { file: '1500m.webp', alt: 'An indoor banked track lit up in a dark arena, 2018 World Indoor Championships' },
+  '5k': { file: '5k.webp', alt: 'Runners leaving the Beneva start arch beside the Olympic Stadium' },
+  '10k': { file: '10k.webp', alt: 'Runners rounding a corner on the Circuit Gilles-Villeneuve, the Biosphère behind them' },
+  HM: { file: 'hm.webp', alt: 'The start of the 2025 21K de Montréal' },
 };
 
 const now = new Date();
