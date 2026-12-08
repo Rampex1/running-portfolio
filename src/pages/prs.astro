@@ -2,6 +2,7 @@
 // PRs (R4): current PR per distance, its progression, each step's improvement and the Riegel equivalence panel.
 // Both modes are pre-rendered; the radio toggle switches them with CSS only (design §5.5), so it works without JS.
 import Base from '../layouts/Base.astro';
+import Track from '../components/Track.astro';
 import { relative } from '../scripts/clock.ts';
 import { BASE, TZ, site } from '../site.ts';
 import { progression } from '../charts.ts';
@@ -22,9 +23,22 @@ const eventOf = (key: DistanceKey, s: Step) => site.overrides.prs?.find((p) => p
 // What a step was: the race or run it came from, or the official result's event.
 const what = (key: DistanceKey, s: Step) =>
   s.run_id ? names.get(s.run_id) ?? 'Run' : eventOf(key, s) ?? 'Official result';
+
+// The lanes: the two headline race records and how many records fell this year (all efforts).
+const year = site.today.slice(0, 4);
+const thisYear = Object.values(site.progression.all).reduce((n, st) => n + st!.filter((x) => x.date.startsWith(year)).length, 0);
+const lanes = [
+  site.prs.races.HM && { num: time(site.prs.races.HM.time_s), label: 'half marathon (21.1 km)', sub: day(site.prs.races.HM.date) },
+  site.prs.races['5k'] && { num: time(site.prs.races['5k'].time_s), label: '5 km', sub: day(site.prs.races['5k'].date) },
+  { num: String(thisYear), label: `records broken in ${year}` },
+].filter((l) => !!l) as { num: string; label: string; sub?: string }[];
 ---
-<Base title="PRs · David Zhou" description="David Zhou's personal records: current PRs, PR progression per distance and race equivalence, computed from his COROS runs.">
-  <h1 class="page-title">Personal records</h1>
+<Base title="Records · David Zhou" description="David Zhou's personal records: his fastest time at each distance, how each record fell over time, and which distance is his strongest.">
+  <div class="page-head">
+    <h1 class="page-title">Personal records</h1>
+    <p class="intro">A personal record (PR) is the fastest he has ever run a distance. Each one below came from his watch or an official race result.</p>
+  </div>
+  <Track label="Headline records" lanes={lanes} />
 
   <fieldset class="toggle">
     <legend class="sr-only">Which results count</legend>
@@ -35,6 +49,7 @@ const what = (key: DistanceKey, s: Step) =>
       </>
     ))}
   </fieldset>
+  <p class="toggle-note"><b>All efforts</b> also counts the fastest stretch inside a longer run, measured by GPS. <b>Races only</b> counts whole races.</p>
 
   {MODES.map((m) => {
     const prs = site.prs[m.key];
@@ -44,7 +59,7 @@ const what = (key: DistanceKey, s: Step) =>
     return (
       <div data-mode={m.key} class="mode">
         <section class="card" aria-label={`Current PRs, ${m.label.toLowerCase()}`}>
-          <h2>Current PRs <span class="label">{m.key === 'all' ? 'Races, official results and GPS best efforts' : 'Whole-race times and official results'}</span></h2>
+          <h2>Fastest times <span class="label">{m.key === 'all' ? 'races and the fastest stretch of any run' : 'whole races only'}</span></h2>
           <table class="pr-table">
               <thead><tr><th scope="col">Distance</th><th scope="col">Time</th><th scope="col" class="pace">Pace</th><th scope="col">Date</th></tr></thead>
               <tbody>
@@ -70,10 +85,10 @@ const what = (key: DistanceKey, s: Step) =>
             const steps = prog[d.key]!;
             return (
               <section class="card" aria-labelledby={`p-${m.key}-${d.key}`}>
-                <h2 id={`p-${m.key}-${d.key}`}>{LABEL[d.key]} <span class="label">{steps.length} {steps.length === 1 ? 'PR' : 'PRs'} · {time(steps[0]!.time_s)} → {time(steps.at(-1)!.time_s)}</span></h2>
+                <h2 id={`p-${m.key}-${d.key}`}>{LABEL[d.key]} <span class="label">{time(steps[0]!.time_s)} → {time(steps.at(-1)!.time_s)} · {steps.length} {steps.length === 1 ? 'record' : 'records'}</span></h2>
                 <figure class="chart progression" data-distance={d.key} aria-label={`${LABEL[d.key]} PR progression`}><Fragment set:html={progression(steps, { from, today: site.today })} /></figure>
                 <details class="steps" data-distance={d.key}>
-                  <summary>Every PR</summary>
+                  <summary>Every record, in order</summary>
                   <table>
                     <thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Δ</th><th scope="col">From</th></tr></thead>
                     <tbody>
@@ -89,7 +104,7 @@ const what = (key: DistanceKey, s: Step) =>
         </div>
 
         <section class="card" aria-label={`Race equivalence, ${m.label.toLowerCase()}`}>
-          <h2>Race equivalence <span class="label">Riegel, median of the other PRs</span></h2>
+          <h2>Which distance is strongest? <span class="label">compared with his other records</span></h2>
           <table class="equivalence">
               <thead><tr><th scope="col">Distance</th><th scope="col">Actual</th><th scope="col">Predicted</th><th scope="col">Gap</th></tr></thead>
               <tbody>
@@ -106,7 +121,7 @@ const what = (key: DistanceKey, s: Step) =>
                 })}
               </tbody>
           </table>
-          <p class="note">Gap: actual minus predicted. Negative means faster than the other PRs predict, a relative strength.</p>
+          <p class="note">“Predicted” is what his other records suggest he could run at each distance (the Riegel formula, middle value). A minus gap means he ran faster than predicted: a strength.</p>
         </section>
       </div>
     );

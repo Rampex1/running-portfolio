@@ -80,7 +80,7 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
     </dl>
   </section>
 
-  <div class="goal">
+  <div class="goal-line">
     <p class="bio">Training for a sub-1:16 half marathon.</p>
     {up && up.goal_s && (
       <p class="goal-note">That's {up.distance ? `${km(metres(up.distance), 1)} km` : 'the race'} in under {spoken(up.goal_s)}, at the {up.name} on {day(up.date)}: <span data-countdown={up.date}>{Math.round((Date.parse(up.date) - Date.parse(site.today)) / 86_400_000)}</span> days away.</p>

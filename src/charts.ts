@@ -149,7 +149,7 @@ function runFrame(end: number, y: Record<string, unknown>, marks: Plot.Markish[]
 // Pace: the 30 s series as a faint line (stops leave gaps), each split's average as a bold level, and one transparent
 // band per split carrying its tooltip.
 
-export function paceChart(series: [number, number][], splits: Split[]): string {
+export function paceChart(series: [number, number][], splits: Split[], hmPace: number | null = null): string {
   // A median of three neighbours takes out single-bucket GPS spikes; a bucket that isn't running stays a gap.
   const raw = series.map(([, p]) => (isRunning(p) ? p : NaN));
   const line = series.map(([t], i) => {
@@ -163,7 +163,10 @@ export function paceChart(series: [number, number][], splits: Split[]): string {
     const a = t;
     t += sp.s;
     const label = sp.km >= 1 ? `Km ${++full}` : `Last ${sp.km.toFixed(2)} km`;
-    return { a, b: t, p: sp.s / splitKm(sp), title: [label, `${time(sp.s / splitKm(sp))} /km`, sp.hr ? `${sp.hr} bpm` : ''].filter(Boolean).join(' · ') };
+    const p = sp.s / splitKm(sp);
+    const zone = hmPace === null ? null : Math.round(p) <= hmPace + 5 ? 'race' : Math.round(p) <= hmPace + 35 ? 'tempo' : 'easy';
+    const word = zone && { race: 'race pace', tempo: 'steady', easy: 'easy' }[zone];
+    return { a, b: t, p, zone, title: [label, `${time(p)} /km`, word, sp.hr ? `${sp.hr} bpm` : ''].filter(Boolean).join(' · ') };
   });
   // The range is the smoothed line's 2nd–98th percentile and the km averages, at most 2 min slower than its median:
   // walking recoveries and a km with a stop in it are clipped (each band's tooltip still gives the true pace).
@@ -178,7 +181,11 @@ export function paceChart(series: [number, number][], splits: Split[]): string {
   const end = Math.max(series.at(-1)?.[0] ?? 0, t);
   return runFrame(end, { reverse: true, domain: [y0, y1], ticks, tickFormat: time, label: '/km, faster ↑' }, [
     Plot.line(line, { x: '0', y: '1', stroke: 'currentColor', strokeOpacity: 0.45, strokeWidth: 1.25, clip: true, ariaHidden: true }),
-    Plot.ruleY(bands, { x1: 'a', x2: 'b', y: 'p', stroke: 'currentColor', strokeWidth: 2.5, clip: true, ariaHidden: true }),
+    ...(hmPace === null
+      ? [Plot.ruleY(bands, { x1: 'a', x2: 'b', y: 'p', stroke: 'currentColor', strokeWidth: 2.5, clip: true, ariaHidden: true })]
+      : (['easy', 'tempo', 'race'] as const).map((z) =>
+          Plot.ruleY(bands.filter((b) => b.zone === z), { x1: 'a', x2: 'b', y: 'p', stroke: `var(--zone-${z === 'tempo' ? 'steady' : z})`, strokeWidth: 3, clip: true, ariaHidden: true }),
+        )),
     Plot.rect(bands, { x1: 'a', x2: 'b', y1: y0, y2: y1, fill: 'currentColor', fillOpacity: 0, title: 'title' }),
   ]);
 }

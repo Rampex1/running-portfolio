@@ -1,0 +1,18 @@
+---
+// The Night Track panel: up to three lanes of headline numbers on the brand field, split by white lane lines.
+interface Lane { num: string; label: string; sub?: string }
+interface Props { lanes: Lane[]; label: string }
+const { lanes, label } = Astro.props;
+---
+<section class="track" aria-label={label}>
+  <dl class="tiles" style={`grid-template-columns:repeat(${lanes.length},minmax(0,1fr))`}>
+    {lanes.map((l, i) => (
+      <div class="tile">
+        <span class="lane-no" aria-hidden="true">{i + 1}</span>
+        <dt>{l.label}</dt>
+        <dd class="num">{l.num}</dd>
+        {l.sub && <dd class="sub">{l.sub}</dd>}
+      </div>
+    ))}
+  </dl>
+</section>

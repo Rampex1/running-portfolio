@@ -2,6 +2,7 @@
 // Run detail (R5, design §5.5): one page per visible run; a race uses the same page with its result in the header.
 // Date only, never the start time: with full routes public (D15), start times would publish a daily routine.
 import Base from '../../layouts/Base.astro';
+import Track from '../../components/Track.astro';
 import { site } from '../../site.ts';
 import { hrChart, paceChart } from '../../charts.ts';
 import { LABEL, day, km, pace, signed, time } from '../../format.ts';
@@ -32,16 +33,21 @@ const efforts = countedEfforts(run, site.overrides);
 const effortRows = DISTANCES.filter((d) => efforts[d.key] !== undefined);
 const setPR = (key: string) => site.progression.all[key as keyof typeof site.progression.all]?.some((s) => s.run_id === run.id) ?? false;
 
+const kmh = run.moving_s > 0 ? ((run.distance_m / run.moving_s) * 3.6).toFixed(1) : null;
+const lanes = [
+  { num: km(run.distance_m, 2), label: 'km' },
+  { num: time(run.moving_s), label: 'time running' },
+  { num: pace(run.moving_s, run.distance_m), label: 'pace', sub: `/km${kmh ? ` · ${kmh} km/h` : ''}` },
+];
 const stats = [
-  { label: 'Distance', value: km(run.distance_m, 2), unit: 'km' },
-  { label: 'Moving', value: time(run.moving_s) },
-  run.elapsed_s - run.moving_s > 2 && { label: 'Elapsed', value: time(run.elapsed_s) },
-  { label: 'Pace', value: pace(run.moving_s, run.distance_m), unit: '/km' },
-  run.avg_hr !== null && { label: 'Avg HR', value: String(run.avg_hr), unit: 'bpm' },
-  run.max_hr !== null && { label: 'Max HR', value: String(run.max_hr), unit: 'bpm' },
-  run.elev_gain_m !== null && run.sport !== 'treadmill' && { label: 'Elev gain', value: String(Math.round(run.elev_gain_m)), unit: 'm' },
-  run.avg_cadence !== null && { label: 'Cadence', value: String(run.avg_cadence), unit: 'spm' },
+  run.elapsed_s - run.moving_s > 2 && { label: 'Time incl. stops', value: time(run.elapsed_s) },
+  run.avg_hr !== null && { label: 'Average heart rate', value: String(run.avg_hr), unit: 'bpm' },
+  run.max_hr !== null && { label: 'Highest heart rate', value: String(run.max_hr), unit: 'bpm' },
+  run.elev_gain_m !== null && run.sport !== 'treadmill' && { label: 'Climbing', value: String(Math.round(run.elev_gain_m)), unit: 'm' },
+  run.avg_cadence !== null && { label: 'Steps a minute', value: String(run.avg_cadence) },
 ].filter((s) => s !== false);
+// Pace zones, as on Home and /training: relative to the races-only half-marathon pace, whole seconds.
+const hmPace = site.prs.races.HM ? Math.round(site.prs.races.HM.time_s / 21.0975) : null;
 ---
 <Base title={`${name} · ${day(run.start)} · David Zhou`} description={`${name}, ${day(run.start)}: ${km(run.distance_m, 2)} km at ${pace(run.moving_s, run.distance_m)} /km.`}>
   <div class="run-head">
@@ -62,11 +68,14 @@ const stats = [
     </p>
   </div>
 
-  <section class="card" aria-label="Run summary">
-    <dl class="stats run-stats">
-      {stats.map((s) => <div><dt class="label">{s.label}</dt><dd>{s.value}{s.unit && <span class="unit">{s.unit}</span>}</dd></div>)}
-    </dl>
-  </section>
+  <Track label="Run summary" lanes={lanes} />
+  {stats.length > 0 && (
+    <section class="card" aria-label="More about this run">
+      <dl class="stats run-stats">
+        {stats.map((s) => <div><dt class="label">{s.label}</dt><dd>{s.value}{s.unit && <span class="unit">{s.unit}</span>}</dd></div>)}
+      </dl>
+    </section>
+  )}
 
   <div class="run-pair">
     {route && (
@@ -93,19 +102,20 @@ const stats = [
   <div class="run-charts">
     {run.pace_series.length > 0 && (
       <section class="card" aria-labelledby="pace">
-        <h2 id="pace">Pace <span class="label">Bold: each km's average</span></h2>
-        <figure class="chart pace" aria-label="Pace over the run, with each kilometre's average"><Fragment set:html={paceChart(run.pace_series, run.splits)} /></figure>
+        <h2 id="pace">Pace <span class="label">each km coloured by effort</span></h2>
+        <figure class="chart pace" aria-label="Pace over the run, with each kilometre's average coloured by effort"><Fragment set:html={paceChart(run.pace_series, run.splits, hmPace)} /></figure>
+        {hmPace && <p class="zone-key label" aria-hidden="true"><span><i class="z-easy"></i>Easy</span><span><i class="z-tempo"></i>Steady</span><span><i class="z-race"></i>Race pace</span></p>}
       </section>
     )}
     {run.hr_series.length > 0 && (
       <section class="card" aria-labelledby="hr">
-        <h2 id="hr">Heart rate <span class="label">{run.avg_hr !== null && `Avg ${run.avg_hr} · max ${run.max_hr ?? '—'}`}</span></h2>
+        <h2 id="hr">Heart rate <span class="label">{run.avg_hr !== null && `average ${run.avg_hr} · highest ${run.max_hr ?? '—'}`}</span></h2>
         <figure class="chart hr" aria-label="Heart rate over the run"><Fragment set:html={hrChart(run.hr_series)} /></figure>
       </section>
     )}
     {effortRows.length > 0 && (
       <section class="card" aria-labelledby="efforts">
-        <h2 id="efforts">Best efforts <span class="label">Fastest stretch in this run</span></h2>
+        <h2 id="efforts">Fastest stretches <span class="label">inside this run</span></h2>
         <table class="efforts">
           <thead><tr><th scope="col">Distance</th><th scope="col">Time</th><th scope="col">Pace</th></tr></thead>
           <tbody>

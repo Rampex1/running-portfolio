@@ -1,6 +1,7 @@
 ---
 // Training (R6): distance by month and year, pace at a fixed heart rate over time, and time per pace band (D23).
 import Base from '../layouts/Base.astro';
+import Track from '../components/Track.astro';
 import { site } from '../site.ts';
 import { monthlyBars, paceTrend } from '../charts.ts';
 import { day } from '../format.ts';
@@ -29,17 +30,25 @@ const b = hmPace ? paceBands(site.runs, hmPace, since) : null;
 const total = b ? b.race + b.tempo + b.easy : 0;
 const BANDS = hmPace
   ? ([
-      { key: 'race', label: 'Race', rule: `≤ ${time(hmPace + 5)} /km` },
-      { key: 'tempo', label: 'Tempo', rule: `${time(hmPace + 6)}–${time(hmPace + 35)} /km` },
-      { key: 'easy', label: 'Easy', rule: `≥ ${time(hmPace + 36)} /km` },
+      { key: 'race', label: 'Race pace', rule: `${time(hmPace + 5)} /km or faster` },
+      { key: 'tempo', label: 'Steady', rule: `${time(hmPace + 6)}–${time(hmPace + 35)} /km` },
+      { key: 'easy', label: 'Easy', rule: `${time(hmPace + 36)} /km or slower` },
     ] as const)
   : [];
 ---
-<Base title="Training · David Zhou" description="David Zhou's training: distance by month and year, pace at the same heart rate over time, and time at easy, tempo and race pace.">
-  <h1 class="page-title">Training</h1>
+<Base title="Training · David Zhou" description="David Zhou's training: distance by month and year, whether he gets faster at the same effort, and how much running is easy or hard.">
+  <div class="page-head">
+    <h1 class="page-title">Training</h1>
+    <p class="intro">How much he runs, whether the same effort is getting faster, and how much of it is easy or hard.</p>
+  </div>
+  <Track label="Training numbers" lanes={[
+    { num: km(site.totals.allTime.distance_m, 0), label: `km since ${first.slice(0, 4)}` },
+    { num: (years.find((x) => x.y === site.today.slice(0, 4))?.perWeek ?? 0).toFixed(0), label: `km a week in ${site.today.slice(0, 4)}` },
+    { num: months.at(-1) ? months.at(-1)!.km.toFixed(0) : '0', label: 'km this month so far' },
+  ]} />
 
   <section class="card" aria-labelledby="monthly">
-    <h2 id="monthly">Monthly distance <span class="label">{months.length} months since {months[0] && day(`${months[0].month}-15`).replace(/^\d+ /, '')}</span></h2>
+    <h2 id="monthly">Distance per month <span class="label">{months.length} months since {months[0] && day(`${months[0].month}-15`).replace(/^\d+ /, '')}</span></h2>
     <div class="scroll" tabindex="0" aria-label="Monthly distance chart, scrollable">
       <figure class="chart monthly" aria-label="Kilometres per month"><Fragment set:html={monthlyBars(months)} /></figure>
     </div>
@@ -48,14 +57,14 @@ const BANDS = hmPace
   <div class="columns">
     {trend.length > 0 && (
       <section class="card" aria-labelledby="pace-hr">
-        <h2 id="pace-hr">Pace at 140–149 bpm <span class="label">{time(trend[0]!.pace_s)} → {time(trend.at(-1)!.pace_s)} /km</span></h2>
+        <h2 id="pace-hr">Faster at the same effort <span class="label">{time(trend[0]!.pace_s)} → {time(trend.at(-1)!.pace_s)} /km</span></h2>
         <figure class="chart pace-hr" aria-label="Monthly median pace of outdoor runs averaging 140–149 bpm"><Fragment set:html={paceTrend(trend)} /></figure>
-        <p class="note">Median pace of outdoor runs of 3 km or more averaging 140–149 bpm, per month with at least 3 of them. Same effort, higher line: fitter.</p>
+        <p class="note">Each dot is a month: his typical pace on outdoor runs of 3 km or more where his heart rate averaged 140–149 beats a minute (months with at least 3 such runs). Same effort, higher dot: fitter.</p>
       </section>
     )}
     {b && total > 0 && (
       <section class="card bands" aria-labelledby="bands">
-        <h2 id="bands">Time by pace <span class="label">Last 12 months · {(total / 3600).toFixed(0)} h</span></h2>
+        <h2 id="bands">Easy or hard? <span class="label">last 12 months · {(total / 3600).toFixed(0)} h</span></h2>
         <div class="band-list">
           {BANDS.map((x) => (
             <div class="band" data-band={x.key}>
@@ -68,7 +77,7 @@ const BANDS = hmPace
             </div>
           ))}
         </div>
-        <p class="note">Bands follow the half-marathon PR pace ({time(hmPace!)} /km): race up to 5 s slower, tempo up to 35 s slower. Counted in 30 s stretches of outdoor running (treadmill pace comes from the watch's accelerometer, not GPS).</p>
+        <p class="note">The zones follow his best half-marathon pace ({time(hmPace!)} per km): race pace is up to 5 seconds per km slower than that, steady up to 35 seconds slower, and easy is anything slower still. Counted every 30 seconds of outdoor running; treadmill runs are left out because their pace is only estimated.</p>
       </section>
     )}
   </div>

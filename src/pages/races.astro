@@ -2,6 +2,7 @@
 // Races (R5, R9): the next race with a live countdown, then every detected race, newest first.
 // An official result replaces the watch time on its date (overrides win, as in prProgression).
 import Base from '../layouts/Base.astro';
+import Track from '../components/Track.astro';
 import { daysUntil } from '../scripts/clock.ts';
 import { BASE, site } from '../site.ts';
 import { LABEL, day, km, pace, time } from '../format.ts';
@@ -26,9 +27,19 @@ const rows = site.races.map((r) => {
   };
 });
 const prCount = rows.filter((x) => x.pr).length;
+const firstYear = rows.at(-1)?.date.slice(0, 4);
+const lanes = [
+  { num: String(rows.length), label: `races${firstYear ? ` since ${firstYear}` : ''}` },
+  { num: String(prCount), label: 'set a personal record' },
+  { num: String(rows.filter((x) => x.date.startsWith(site.today.slice(0, 4))).length), label: `races in ${site.today.slice(0, 4)}` },
+];
 ---
-<Base title="Races · David Zhou" description="David Zhou's races: every result with its PRs, and the countdown to the next one.">
-  <h1 class="page-title">Races</h1>
+<Base title="Races · David Zhou" description="David Zhou's races: every result, the ones that set a personal record, and the countdown to the next one.">
+  <div class="page-head">
+    <h1 class="page-title">Races</h1>
+    <p class="intro">Every race he has run, newest first. Where an official result exists it replaces the watch's time.</p>
+  </div>
+  <Track label="Race numbers" lanes={lanes} />
 
   {u && (
     <section class="card upcoming" aria-labelledby="next">
@@ -44,7 +55,7 @@ const prCount = rows.filter((x) => x.pr).length;
   )}
 
   <section class="card" aria-labelledby="results">
-    <h2 id="results">Results <span class="label">{rows.length} races · {prCount} set a PR · accent: still the PR</span></h2>
+    <h2 id="results">Results <span class="label">a blue PR is still his record</span></h2>
     <ol class="races">
       {rows.map((x) => (
         <li data-run={x.r.id}>
