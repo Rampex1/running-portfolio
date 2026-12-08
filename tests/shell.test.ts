@@ -121,3 +121,22 @@ test('every self-hosted font has a licence file beside it', () => {
     assert.ok(licence, `${font} has no licence file in ${dir}`);
   }
 });
+
+// ---- Review fixes (M7) ----
+const inlineScripts = () => [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
+
+test('the client clock script ships on the page and rewrites the streak', () => {
+  assert.ok(inlineScripts().some((s) => s.includes('data-streak')) || files().some((f) => f.endsWith('.js') && readFileSync(path.join(out, f), 'utf8').includes('data-streak')));
+});
+
+test('inline and external JavaScript together total at most 10 KiB', () => {
+  const external = files().filter((f) => f.endsWith('.js')).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
+  const inline = inlineScripts().reduce((n, s) => n + Buffer.byteLength(s), 0);
+  assert.ok(external + inline <= 10240, `${external + inline} bytes of JS`);
+});
+
+test('the records card keeps race results and best efforts apart', () => {
+  const card = html.slice(html.indexOf('id="prs"'));
+  assert.match(card, /<th[^>]*>Race<\/th>/);
+  assert.match(card, /<th[^>]*>Best effort<\/th>/);
+});

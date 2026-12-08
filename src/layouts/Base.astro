@@ -2,11 +2,11 @@
 import '../styles/global.css';
 import { BASE, BUILD_SHA, TZ, site } from '../site.ts';
 
-interface Props { title: string; description: string; path: string }
-const { title, description, path } = Astro.props;
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
 // Built pages only (D19): each milestone adds its link here.
 const NAV = [{ href: BASE, label: 'Home' }];
-const current = BASE + path.replace(/^\//, '');
+const current = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 <!doctype html>
 <html lang="en" data-tz={TZ}>
@@ -16,6 +16,7 @@ const current = BASE + path.replace(/^\//, '');
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={`${BASE}favicon.svg`} type="image/svg+xml" />
+    <!-- theme-color mirrors the header (--surface); meta tags cannot read CSS tokens -->
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#181b20" media="(prefers-color-scheme: dark)" />
   </head>

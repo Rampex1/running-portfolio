@@ -169,3 +169,15 @@ for (const [scheme, tokens] of Object.entries(SCHEMES)) {
   pair('--accent', '--bg', 3);
   if (light && dark && '--accent-text' in tokens()) for (const bg of ['--bg', '--surface']) pair('--accent-text', bg, 4.5);
 }
+
+// ---- Review fixes (M7) ----
+// The accent is used as small text (PR times, the active nav item), so it needs text contrast, not just 3:1.
+for (const [scheme, tokens] of Object.entries(SCHEMES)) {
+  test(`${scheme}: --accent is text-contrast (≥ 4.5) on --bg and --surface`, () => {
+    const t = tokens();
+    for (const bg of ['--bg', '--surface']) {
+      const ratio = contrast(resolve(t, '--accent'), resolve(t, bg));
+      assert.ok(ratio >= 4.5, `${scheme} --accent on ${bg} is ${ratio.toFixed(2)}`);
+    }
+  });
+}

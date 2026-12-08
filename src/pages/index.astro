@@ -19,15 +19,18 @@ const day = (iso: string) =>
 
 const now = new Date();
 const last = site.lastRun;
-// Home lists the race distances; the 1k and marathon "efforts" are not real performances yet (PRODUCT.md).
+// Race results and GPS best efforts stay in separate columns (PRODUCT.md). The 1k and marathon
+// "efforts" are left out: they are a GPS glitch and a long run with stops, not real performances.
 const PR_ROWS: { key: DistanceKey; label: string }[] = [
+  { key: '1500m', label: '1500 m' },
+  { key: '1mi', label: 'Mile' },
   { key: '5k', label: '5K' },
   { key: '10k', label: '10K' },
   { key: 'HM', label: 'Half marathon' },
 ];
 const year = site.today.slice(0, 4);
 ---
-<Base title="David Zhou · Running" description="David Zhou's running log: PRs, mileage and races, synced hourly from his COROS watch." path="/">
+<Base title="David Zhou · Running" description="David Zhou's running log: PRs, mileage and races, synced hourly from his COROS watch.">
   <h1 class="sr-only">Running overview</h1>
 
   <section aria-label="Headline numbers">
@@ -49,7 +52,7 @@ const year = site.today.slice(0, 4);
         <p class="run-name">{last.name ?? 'Run'} · {day(last.start)}</p>
         <dl class="stats">
           <div><dt class="label">Distance</dt><dd>{km(last.distance_m, 2)}<span class="unit">km</span></dd></div>
-          <div><dt class="label">Time</dt><dd>{time(last.moving_s)}</dd></div>
+          <div><dt class="label">Moving</dt><dd>{time(last.moving_s)}</dd></div>
           <div><dt class="label">Pace</dt><dd>{pace(last.moving_s, last.distance_m)}<span class="unit">/km</span></dd></div>
         </dl>
       </section>
@@ -58,19 +61,24 @@ const year = site.today.slice(0, 4);
     <section class="card" aria-labelledby="prs">
       <h2 id="prs">Personal records</h2>
       <table>
-        <thead><tr><th scope="col">Distance</th><th scope="col">Time</th><th scope="col">Date</th></tr></thead>
+        <thead><tr><th scope="col">Distance</th><th scope="col">Race</th><th scope="col">Best effort</th></tr></thead>
         <tbody>
-          {PR_ROWS.filter((r) => site.prs.all[r.key]).map((r) => (
-            <tr><td>{r.label}</td><td class="pr">{time(site.prs.all[r.key]!.time_s)}</td><td class="muted">{day(site.prs.all[r.key]!.date)}</td></tr>
+          {PR_ROWS.filter((r) => site.prs.races[r.key] || site.prs.all[r.key]).map((r) => (
+            <tr>
+              <th scope="row">{r.label}</th>
+              <td class="pr">{site.prs.races[r.key] ? time(site.prs.races[r.key]!.time_s) : <span class="muted">—</span>}</td>
+              <td>{site.prs.all[r.key] ? time(site.prs.all[r.key]!.time_s) : '—'}</td>
+            </tr>
           ))}
         </tbody>
       </table>
+      <p class="note">Race: an official or race result. Best effort: the fastest stretch inside any run, measured by GPS.</p>
     </section>
   </div>
 
   <div class="columns">
     <section class="card" aria-labelledby="races">
-      <h2 id="races">Races <span class="label">{Math.min(8, site.races.length)} of {site.races.length}</span></h2>
+      <h2 id="races">Races <span class="label">Latest {Math.min(8, site.races.length)} of {site.races.length}</span></h2>
       <table>
         <thead><tr><th scope="col">Race</th><th scope="col">km</th><th scope="col">Time</th></tr></thead>
         <tbody>

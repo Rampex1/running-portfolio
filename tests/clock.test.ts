@@ -256,3 +256,8 @@ test('apply leaves elements without these data attributes alone', () => {
   assert.equal(other.textContent, 'keep');
   assert.deepEqual(other.dataset, { foo: 'bar' });
 });
+
+// ---- Review fixes (M7) ----
+test('relative: a timestamp later than now (clock skew) is "today", never negative', () => {
+  assert.equal(relative('2026-12-08T12:00:00-05:00', NOW, TZ), 'today');
+});
