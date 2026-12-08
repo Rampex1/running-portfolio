@@ -163,7 +163,7 @@ Flat tonal layering with one hairline shadow. Cards and tiles sit on the grey gr
 
 ## Shapes
 
-Gently rounded cards (12 px, `--radius`) on tiles and cards only. Tables, nav and the header are square. Dividers are 1 px hairlines in `--line`. The focus ring is a 2 px accent outline with 2 px offset and a 4 px radius. Small radii inside cards: heatmap cells and legend swatches 2 px, the tooltip 6 px, the route panel 8 px.
+Gently rounded cards (12 px, `--radius`) on tiles and cards only. Tables, nav and the header are square. Dividers are 1 px hairlines in `--line`. The focus ring is a 2 px accent outline with 2 px offset and a 4 px radius. Small radii inside cards: heatmap cells and legend swatches 2 px, the tooltip 6 px, the route panel 8 px, the toggle option 9 px (nested in the 12 px track), badges fully round (999 px).
 
 ## Components
 
@@ -201,6 +201,12 @@ Hairline top border, muted label-size text: "Data from my COROS watch · Last ru
 
 ### PR strip
 Six distances (1K · Mile · 5K · 10K · Half · Marathon), three per row on phones and six on wide screens. Each shows the all-efforts PR in the accent, its source (Race, Official, GPS effort) and date, plus the race PR when the PR is a GPS effort. No PR shows "—".
+
+### PRs page
+- **Mode toggle:** a two-option segmented control (All efforts | Races only). The checked option is inverse ink (`--text` on `--surface`). It is radio inputs plus CSS `:has()`, so it works with JS off. Both modes are pre-rendered; the toggle switches the table, the progression cards and the equivalence panel together.
+- **PR table:** Distance · Time (accent, with a source badge under it: Race, Official or GPS effort) · Pace (hidden under 720 px) · Date (with the live "since" under it). "—" means no PR at that distance.
+- **Progression charts:** one card per distance, two columns from 720 px. A step line with faster at the top ("faster ↑"), ticks on whole clock units, a shared x axis from the first run to today, and the current PR held level to today. Dots carry the tooltips ("16:23 · 10 Oct 2026 · GPS effort · −0:18"). Every PR is listed in a `<details>` underneath.
+- **Equivalence:** Actual · Predicted (Riegel median) · Gap as actual minus predicted, in time and %. "Strongest" and "Weakest" are words, not colour.
 
 ### Client-updated values
 The static build renders every value; the small clock script then refreshes these in `TZ_HOME` (America/Toronto) so the page stays true between builds:

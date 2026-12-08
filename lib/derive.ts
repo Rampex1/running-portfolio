@@ -128,7 +128,7 @@ const median = (xs: number[]) => {
 
 export function equivalence(prs: Partial<Record<DistanceKey, { time_s: number }>>) {
   const have = DISTANCES.filter((d) => prs[d.key]);
-  const byDistance: Partial<Record<DistanceKey, { actual_s: number; predicted_s: number | null; gap_s: number | null }>> = {};
+  const byDistance: Partial<Record<DistanceKey, { actual_s: number; predicted_s: number | null; gap_s: number | null; gap_pct: number | null }>> = {};
   let strongest: DistanceKey | null = null;
   let weakest: DistanceKey | null = null;
   for (const d of have) {
@@ -136,10 +136,11 @@ export function equivalence(prs: Partial<Record<DistanceKey, { time_s: number }>
     const others = have.filter((x) => x !== d).map((x) => riegel(prs[x.key]!.time_s, x.m, d.m));
     const predicted_s = others.length ? median(others) : null;
     const gap_s = predicted_s === null ? null : predicted_s - actual_s;
-    byDistance[d.key] = { actual_s, predicted_s, gap_s };
-    if (gap_s === null) continue;
-    if (strongest === null || gap_s > byDistance[strongest]!.gap_s!) strongest = d.key;
-    if (weakest === null || gap_s < byDistance[weakest]!.gap_s!) weakest = d.key;
+    const gap_pct = gap_s === null ? null : gap_s / actual_s; // ranked by percent, so a long race doesn't win on seconds alone
+    byDistance[d.key] = { actual_s, predicted_s, gap_s, gap_pct };
+    if (gap_pct === null) continue;
+    if (strongest === null || gap_pct > byDistance[strongest]!.gap_pct!) strongest = d.key;
+    if (weakest === null || gap_pct < byDistance[weakest]!.gap_pct!) weakest = d.key;
   }
   return { byDistance, strongest, weakest };
 }

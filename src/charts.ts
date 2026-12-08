@@ -3,6 +3,7 @@
 import * as Plot from '@observablehq/plot';
 import { JSDOM } from 'jsdom';
 import type { Day } from '../lib/home.ts';
+import { delta, time } from './format.ts';
 
 const { document } = new JSDOM('').window;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -80,6 +81,39 @@ export function weeklyBars(weeks: Week[]): string {
       Plot.lineY(weeks.slice(0, -1), { x: 'monday', y: 'avg4', stroke: 'currentColor', strokeWidth: 2, className: 'avg', ariaHidden: true }),
       // Full-height transparent hit areas carry the titles, so a short or empty week can still be hovered or tapped.
       Plot.barY(weeks, { x: 'monday', y: () => top, fill: 'currentColor', fillOpacity: 0, title }),
+    ],
+  }).outerHTML;
+}
+
+type ProgStep = { date: string; time_s: number; source: 'effort' | 'race' | 'official'; delta_s: number | null };
+const SOURCE = { race: 'Race', official: 'Official', effort: 'GPS effort' } as const;
+const date = (d: string) => new Date(`${d}T12:00:00Z`);
+
+// One distance's PR history as a step line, faster at the top, held level from the last PR to today.
+export function progression(steps: ProgStep[], opts: { from: string; today: string }): string {
+  const line = [...steps.map((s) => ({ d: date(s.date), t: s.time_s })), { d: date(opts.today), t: steps.at(-1)!.time_s }];
+  const title = (s: ProgStep) => [time(s.time_s), dateLabel(s.date, { day: 'numeric', month: 'short', year: 'numeric' }), SOURCE[s.source], delta(s.delta_s)].filter(Boolean).join(' · ');
+  const ts = steps.map((s) => s.time_s);
+  const [lo, hi] = [Math.min(...ts), Math.max(...ts)];
+  // Ticks on whole clock units (10 s … 30 min), at most five, so an axis reads 16:00 / 18:00, never 16:40 / 20:00.
+  const step = [10, 15, 30, 60, 120, 300, 600, 900, 1800].find((u) => Math.ceil(hi / u) - Math.floor(lo / u) <= 4) ?? 3600;
+  const y0 = Math.floor(lo / step) * step;
+  const y1 = Math.max(Math.ceil(hi / step) * step, y0 + step);
+  return Plot.plot({
+    document,
+    width: 360,
+    height: 160,
+    marginLeft: hi >= 3600 ? 56 : 44,
+    marginRight: 10,
+    marginTop: 26,
+    marginBottom: 22,
+    style: STYLE,
+    x: { type: 'utc', domain: [date(opts.from), date(opts.today)], ticks: 4, tickSize: 0, label: null },
+    y: { reverse: true, domain: [y0, y1], grid: true, ticks: Array.from({ length: Math.round((y1 - y0) / step) + 1 }, (_, i) => y0 + i * step), tickSize: 0, tickFormat: time, label: 'faster ↑', labelAnchor: 'top' },
+    marks: [
+      Plot.line(line, { x: 'd', y: 't', curve: 'step-after', stroke: 'currentColor', strokeWidth: 2, ariaHidden: true }),
+      Plot.dot(steps, { x: (s: ProgStep) => date(s.date), y: 'time_s', r: 3.5, fill: 'currentColor', stroke: 'var(--surface)', strokeWidth: 1.5, ariaHidden: true }),
+      Plot.dot(steps, { x: (s: ProgStep) => date(s.date), y: 'time_s', r: 10, fill: 'currentColor', fillOpacity: 0, title }),
     ],
   }).outerHTML;
 }

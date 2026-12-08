@@ -1,35 +1,16 @@
 ---
 // Home (R3): bio, headline tiles, last run, PR strip, 12-month calendar and weekly distance. The cards below them are
-// stopgaps until their own pages ship (records → /prs M9, races → M10, years → M11, recent runs → M13).
+// stopgaps until their own pages ship (races → M10, years → M11, recent runs → M13).
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
-import { TZ, site } from '../site.ts';
+import { day, km, pace, time } from '../format.ts';
+import { BASE, TZ, site } from '../site.ts';
 import { LEVELS, heatmap, weeklyBars } from '../charts.ts';
 import { calendar, routeShape, weekly } from '../../lib/home.ts';
 import type { DistanceKey } from '../../lib/distances.ts';
 
-const km = (m: number, digits = 1) =>
-  (m / 1000).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-const time = (s: number) => {
-  const t = Math.round(s);
-  const h = Math.floor(t / 3600);
-  const mm = String(Math.floor((t % 3600) / 60)).padStart(h ? 2 : 1, '0');
-  return `${h ? `${h}:` : ''}${mm}:${String(t % 60).padStart(2, '0')}`;
-};
-const pace = (s: number, m: number) => (m > 0 ? time((s / m) * 1000) : '—');
-const day = (iso: string) =>
-  new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-
 const now = new Date();
 const last = site.lastRun;
-// Stopgap records table until /prs (M9): race results and GPS best efforts stay in separate columns (PRODUCT.md).
-const PR_ROWS: { key: DistanceKey; label: string }[] = [
-  { key: '1500m', label: '1500 m' },
-  { key: '1mi', label: 'Mile' },
-  { key: '5k', label: '5K' },
-  { key: '10k', label: '10K' },
-  { key: 'HM', label: 'Half marathon' },
-];
 const year = site.today.slice(0, 4);
 
 // The strip leads with the all-efforts PR, labelled by where it came from; a GPS effort also shows the race PR.
@@ -73,7 +54,7 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
   </section>
 
   <section class="card" aria-labelledby="pr-strip">
-    <h2 id="pr-strip">Current PRs</h2>
+    <h2 id="pr-strip">Current PRs <a class="label" href={`${BASE}prs/`}>All PRs →</a></h2>
     <ul class="pr-strip">
       {STRIP.map(({ key, label }) => {
         const pr = site.prs.all[key];
@@ -140,22 +121,6 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
   </section>
 
   <div class="columns">
-    <section class="card" aria-labelledby="prs">
-      <h2 id="prs">All records</h2>
-      <table>
-        <thead><tr><th scope="col">Distance</th><th scope="col">Race</th><th scope="col">Best effort</th></tr></thead>
-        <tbody>
-          {PR_ROWS.filter((r) => site.prs.races[r.key] || site.prs.all[r.key]).map((r) => (
-            <tr>
-              <th scope="row">{r.label}</th>
-              <td class="pr">{site.prs.races[r.key] ? time(site.prs.races[r.key]!.time_s) : <span class="muted">—</span>}</td>
-              <td>{site.prs.all[r.key] ? time(site.prs.all[r.key]!.time_s) : '—'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p class="note">Race: an official or race result. Best effort: the fastest stretch inside any run, measured by GPS.</p>
-    </section>
     <section class="card" aria-labelledby="races">
       <h2 id="races">Races <span class="label">Latest {Math.min(8, site.races.length)} of {site.races.length}</span></h2>
       <table>

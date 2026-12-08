@@ -96,3 +96,31 @@ main > .columns:first-of-type { align-items: stretch; }
   .last-run:not(:has(.route)) .stats.four { grid-template-columns: repeat(2, 1fr); }
   .last-run:not(:has(.route)) .splits { margin-top: 0; }
 }
+
+/* M9 PRs page */
+.page-title { font-size: var(--step-1); font-weight: 700; }
+.card h2 a.label { text-decoration: none; }
+.card h2 a.label:hover { color: var(--text); }
+.toggle { display: inline-flex; margin: 0; padding: 3px; border: 0; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); justify-self: start; }
+.toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.toggle label { padding: 6px 14px; border-radius: 9px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.toggle input:checked + label { background: var(--text); color: var(--surface); }
+.toggle input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* No JS: the checked radio picks which pre-rendered mode shows (design §5.5). */
+main:has(#mode-races:checked) [data-mode='all'], main:has(#mode-all:checked) [data-mode='races'] { display: none; }
+.mode { display: grid; gap: var(--gap); }
+.mode > *, .progressions > * { min-width: 0; }
+.table-scroll { overflow-x: auto; }
+.since { display: block; }
+@media (max-width: 719px) { .pr-table .pace { display: none; } }
+.pr-table .pr-time { display: block; }
+.pr-table .badge { display: inline-block; margin-top: 2px; }
+.badge { font-size: var(--step--1); color: var(--text-muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.tag { margin-left: 8px; font-size: var(--step--1); font-weight: 600; color: var(--text-muted); }
+.progressions { display: grid; gap: var(--gap); }
+.chart.progression svg { width: 100%; height: auto; }
+.steps { margin-top: 8px; }
+.steps summary { cursor: pointer; font-size: var(--step--1); color: var(--text-muted); padding: 4px 0; }
+.steps td { padding: 6px 0; }
+.steps td.from { white-space: normal; color: var(--text-muted); }
+@media (min-width: 720px) { .progressions { grid-template-columns: 1fr 1fr; } }
