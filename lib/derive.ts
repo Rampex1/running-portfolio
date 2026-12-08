@@ -170,31 +170,31 @@ export function equivalence(prs: Partial<Record<DistanceKey, { time_s: number }>
   return { byDistance, strongest, weakest };
 }
 
-// Predicted times on the Records page (2026-12-08, replaces Riegel there): his own speed–distance curve.
-// log(time) = a + b·log(distance) is fitted by least squares to his best time at every other distance: the current records
-// (`prog`) and the GPS best efforts of every counted run. The distance being predicted is left out, and so is every run on a
-// day that set a record at it, so a record never predicts itself (a time trial's own 1 km split, say). On his records
-// (2026-12-08) it misses by 3.3% on average, against 6.5% for Riegel, which put his 4:22 1500 m at 4:49.
+// Predicted times on the Records page (2026-12-08, replaces Riegel there): his potential at each distance if it were as
+// strong as his best one. His own speed–distance curve, log(time) = a + b·log(distance): the slope b is fitted by least
+// squares to his best time at every distance (the current records in `prog` and the GPS best efforts of every counted run,
+// so workout speed counts), then the curve is moved down until it touches his strongest performance. So a prediction is
+// never slower than its record, and equals it at his strongest distance (his choice: "surely my predicted is faster").
 export function predictedTimes(all: RunRecord[], o: Overrides, prog: Progression, keys: readonly DistanceKey[]) {
-  const runs = visibleRuns(all, o);
+  const best = new Map<DistanceKey, number>();
+  const add = (k: DistanceKey, t: number | undefined) => {
+    if (t && t < (best.get(k) ?? Infinity)) best.set(k, t);
+  };
+  for (const r of visibleRuns(all, o)) for (const [k, t] of Object.entries(countedEfforts(r, o))) add(k as DistanceKey, t);
+  for (const x of DISTANCES) add(x.key, prog[x.key]?.at(-1)?.time_s);
+  const pts = DISTANCES.filter((x) => best.has(x.key)).map((x) => [Math.log(x.m), Math.log(best.get(x.key)!)] as const);
+  let curve: ((m: number) => number) | null = null;
+  if (pts.length >= 2) {
+    const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const b = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
+    const a = Math.min(...pts.map(([x, y]) => y - b * x)); // through the strongest point; every other point sits on or above
+    curve = (m) => Math.exp(a + b * Math.log(m));
+  }
   const byDistance: Partial<Record<DistanceKey, { actual_s: number; predicted_s: number | null; gap_s: number | null; gap_pct: number | null }>> = {};
   for (const d of DISTANCES.filter((x) => keys.includes(x.key) && prog[x.key]?.length)) {
-    const own = new Set(prog[d.key]!.map((s) => s.date));
-    const best = new Map<DistanceKey, number>();
-    const add = (k: DistanceKey, t: number | undefined) => {
-      if (k !== d.key && t && t < (best.get(k) ?? Infinity)) best.set(k, t);
-    };
-    for (const r of runs) if (!own.has(localDate(r))) for (const [k, t] of Object.entries(countedEfforts(r, o))) add(k as DistanceKey, t);
-    for (const x of DISTANCES) add(x.key, prog[x.key]?.at(-1)?.time_s);
-    const pts = DISTANCES.filter((x) => best.has(x.key)).map((x) => [Math.log(x.m), Math.log(best.get(x.key)!)] as const);
     const actual_s = prog[d.key]!.at(-1)!.time_s;
-    let predicted_s: number | null = null;
-    if (pts.length >= 2) {
-      const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
-      const my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
-      const b = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0);
-      predicted_s = Math.exp(my + b * (Math.log(d.m) - mx));
-    }
+    const predicted_s = curve && curve(d.m);
     const gap_s = predicted_s === null ? null : predicted_s - actual_s;
     byDistance[d.key] = { actual_s, predicted_s, gap_s, gap_pct: gap_s === null ? null : gap_s / actual_s };
   }

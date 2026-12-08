@@ -870,7 +870,7 @@ test('raceStep: the races-mode step a race set, and whether it is still current'
   assert.equal(derive.raceStep(c, o, prProgression([c], o, 'races'))!.step.source, 'official');
 });
 
-// ---- predictedTimes (2026-12-08, user: "train an actual model", replaces Riegel on the Records page) ----
+// ---- predictedTimes (2026-12-08, user: "train an actual model", then "surely my predicted is faster than my PB") ----
 {
   const law = (m: number) => 180 * (m / 1000) ** 1.08; // a runner whose bests follow one power law exactly
   const rec = (date: string, time_s: number) => [{ date, time_s, run_id: null, source: 'race' as const, delta_s: null }];
@@ -884,22 +884,25 @@ test('raceStep: the races-mode step a race set, and whether it is still current'
     assert.ok(Math.abs(e['5k']!.gap_s!) < 0.5 && Math.abs(e['5k']!.gap_pct!) < 0.001);
   });
 
-  test("predictedTimes: a run on a record's own day never feeds that record's prediction", () => {
-    const prog = { '5k': rec('2026-05-01', law(5000)) };
-    const leak = on('2026-05-01', { best_efforts: { '1k': 100 } }); // the record run's own (absurd) 1 km split
-    const a = derive.predictedTimes(efforts, {}, prog, ['5k']).byDistance['5k']!.predicted_s;
-    const b = derive.predictedTimes([...efforts, leak], {}, prog, ['5k']).byDistance['5k']!.predicted_s;
-    assert.equal(b, a);
+  // 2026-12-08 (user): a prediction is his potential, so it is never slower than the record it sits beside.
+  test('predictedTimes: never slower than a record, and equal to it at the strongest distance', () => {
+    const prog = { '5k': rec('2026-05-01', law(5000) * 1.04), '10k': rec('2026-05-02', law(10000) * 0.98), HM: rec('2026-06-01', law(21097.5) * 1.03) };
+    const e = derive.predictedTimes([], {}, prog, ['5k', '10k', 'HM']).byDistance;
+    for (const v of Object.values(e)) assert.ok(v!.predicted_s! <= v!.actual_s + 1e-9, JSON.stringify(v));
+    assert.ok(Math.abs(e['10k']!.gap_s!) < 1e-6, 'the strongest record is its own prediction');
+    assert.ok(e['5k']!.gap_s! < 0 && e.HM!.gap_s! < 0);
   });
 
-  test('predictedTimes: efforts at the predicted distance are left out', () => {
-    const prog = { '5k': rec('2026-05-01', law(5000)) };
-    const fast5k = on('2026-04-01', { best_efforts: { '5k': 600 } });
-    assert.equal(derive.predictedTimes([...efforts, fast5k], {}, prog, ['5k']).byDistance['5k']!.predicted_s, derive.predictedTimes(efforts, {}, prog, ['5k']).byDistance['5k']!.predicted_s);
+  test('predictedTimes: a faster GPS effort pulls the predictions down', () => {
+    const prog = { '5k': rec('2026-05-01', law(5000)), HM: rec('2026-06-01', law(21097.5)) };
+    const fast = on('2026-04-01', { best_efforts: { '1k': law(1000) * 0.9 } });
+    const a = derive.predictedTimes(efforts, {}, prog, ['5k']).byDistance['5k']!.predicted_s!;
+    const b = derive.predictedTimes([...efforts, fast], {}, prog, ['5k']).byDistance['5k']!.predicted_s!;
+    assert.ok(b < a, `${b} !< ${a}`);
   });
 
-  test('predictedTimes: with fewer than two other distances there is no prediction; only the asked distances appear', () => {
-    const prog = { '5k': rec('2026-05-01', 1000), '10k': rec('2026-05-02', 2100) };
+  test('predictedTimes: with fewer than two distances there is no prediction; only the asked distances appear', () => {
+    const prog = { '5k': rec('2026-05-01', 1000) };
     const e = derive.predictedTimes([], {}, prog, ['5k']).byDistance;
     assert.deepEqual(Object.keys(e), ['5k']);
     assert.deepEqual(e['5k'], { actual_s: 1000, predicted_s: null, gap_s: null, gap_pct: null });
