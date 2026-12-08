@@ -9,7 +9,7 @@ import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { equivalence } from '../lib/derive.ts';
+import { predictedTimes } from '../lib/derive.ts';
 import { DISTANCES as ALL, SHOWN, shown, type DistanceKey } from '../lib/distances.ts';
 import { loadSite } from '../lib/site.ts';
 import { day, delta, pace, pct, time } from '../src/format.ts';
@@ -201,7 +201,8 @@ test('the page has no progression chart and no step list', () => {
 // ---- predicted times (equivalence) ----
 
 for (const mode of MODES) {
-  const eq = () => equivalence(shown(site.prs[mode]));
+  // 2026-12-08 (user): predictions come from his own fitted curve, not Riegel.
+  const eq = () => predictedTimes(site.runs, site.overrides, site.progression[mode], SHOWN);
 
   test(`${mode}: the equivalence table has one row per distance with a PR, in DISTANCES order`, () => {
     const keys = tags(eqTable(mode), 'tr').filter((t) => 'data-distance' in t).map((t) => t['data-distance']);
@@ -271,7 +272,7 @@ const cell = (row: string, cls: string) => text(row.match(new RegExp(`<td\\b[^>]
 
 for (const mode of MODES) {
   test(`${mode}: each equivalence gap cell is actual minus predicted, as time and percent`, () => {
-    const eq = equivalence(shown(site.prs[mode]));
+    const eq = predictedTimes(site.runs, site.overrides, site.progression[mode], SHOWN);
     for (const d of DISTANCES) {
       const e = eq.byDistance[d.key];
       if (!e) continue;
@@ -279,7 +280,6 @@ for (const mode of MODES) {
       const want = e.gap_s === null ? '—' : `${delta(-e.gap_s)} ${pct(-e.gap_pct!)}`;
       assert.equal(cell(row, 'gap'), want, `${mode} ${d.key}`);
     }
-    if (eq.strongest) assert.ok(cell(block(eqTable(mode), 'tr', dist(eq.strongest))!, 'gap').startsWith('−'), 'the strongest distance beats its prediction');
   });
 
   test(`${mode}: an official PR shows its override event only when it has one`, () => {

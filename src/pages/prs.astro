@@ -1,11 +1,11 @@
 ---
-// Records (R4): one card per record with its progression chart, then the predicted times (Riegel equivalence).
+// Records (R4): one card per record with its progression chart, then the predicted times (his own fitted curve, lib/derive.ts).
 // Race results only; the chart replaced the race photo (his choice, 2026-12-08).
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
 import { BASE, TZ, site } from '../site.ts';
-import { DISTANCES as ALL, SHOWN, shown, type DistanceKey } from '../../lib/distances.ts';
-import { equivalence } from '../../lib/derive.ts';
+import { DISTANCES as ALL, SHOWN, type DistanceKey } from '../../lib/distances.ts';
+import { predictedTimes } from '../../lib/derive.ts';
 import { LABEL, SOURCE, day, delta, pace, pct, time } from '../format.ts';
 import { progressionSteps } from '../charts.ts';
 
@@ -14,7 +14,7 @@ const DISTANCES = ALL.filter((d) => SHOWN.includes(d.key));
 
 const now = new Date();
 const prs = site.prs.races;
-const eq = equivalence(shown(prs));
+const eq = predictedTimes(site.runs, site.overrides, site.progression.races, SHOWN);
 const eventOf = (key: DistanceKey, date: string, t: number) => site.overrides.prs?.find((p) => p.distance === key && p.date === date && p.time_s === t)?.event;
 const raceRun = (date: string) => site.races.find((r) => r.start.slice(0, 10) === date);
 // The race's name: an official result's event, else the race run's name without a time tacked on ("Beneva 5km - 16:34").
