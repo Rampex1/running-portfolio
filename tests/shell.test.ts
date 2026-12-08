@@ -81,11 +81,10 @@ test('every root-relative href and src in the page is under the base path and re
   urls.forEach(assertResolves);
 });
 
-test('the footer credits the COROS watch and shows the build commit', () => {
-  const f = element('footer');
-  assert.ok(f, 'no <footer>');
-  assert.ok(text(f).includes('Data from my COROS watch'));
-  assert.match(text(f), /build [0-9a-f]{7,}/);
+// The footer left every page at the user's request (2026-12-08); the build commit stays in the head for deploy checks.
+test('there is no footer, and the head names the build commit', () => {
+  assert.equal(element('footer'), undefined);
+  assert.ok(tags(html, 'meta').some((t) => t.name === 'build' && /^[0-9a-f]{7,}$|^unknown$/.test(t.content ?? '')), 'no <meta name="build">');
 });
 
 // The streak (data-streak, data-ends) left Home at the user's request (2026-12-08).
