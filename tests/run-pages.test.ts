@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as derive from '../lib/derive.ts';
 import { DISTANCES } from '../lib/distances.ts';
+import { splitKm } from '../lib/efforts.ts';
 import { routeShape } from '../lib/home.ts';
 import type { RunRecord } from '../lib/run.ts';
 import { loadSite } from '../lib/site.ts';
@@ -241,4 +242,13 @@ test('/races: inline and external JavaScript together total at most 20 KiB', () 
   assert.ok(existsSync(f), 'races/index.html was not built');
   const n = jsBytes(readFileSync(f, 'utf8'));
   assert.ok(n <= 20480, `${n} bytes of JS`);
+});
+
+// ---- M10 implementation: split paces (a full split's km is its index, not its length) ----
+test('2026-04-18 race: every splits row shows that kilometre\'s own pace', () => {
+  const r = site.races.find((x) => x.start.startsWith('2026-04-18'))!;
+  const tbody = block(block(read(r.id), 'table', classes('splits'))!, 'tbody', /./)!;
+  const rows = blocks(tbody, 'tr', /./).map((tr) => text(tr));
+  assert.equal(rows.length, r.splits.length);
+  r.splits.forEach((s, i) => assert.ok(hasTime(rows[i]!, pace(s.s, splitKm(s) * 1000)), `row ${i + 1}: ${rows[i]}`));
 });

@@ -1,12 +1,13 @@
 ---
 // Home (R3): bio, headline tiles, last run, PR strip, 12-month calendar and weekly distance. The cards below them are
-// stopgaps until their own pages ship (races → M10, years → M11, recent runs → M13).
+// stopgaps until their own pages ship (years → M11, recent runs → M13).
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
 import { SOURCE, day, km, pace, time } from '../format.ts';
 import { BASE, TZ, site } from '../site.ts';
 import { LEVELS, heatmap, weeklyBars } from '../charts.ts';
 import { calendar, routeShape, weekly } from '../../lib/home.ts';
+import { splitKm } from '../../lib/efforts.ts';
 import type { DistanceKey } from '../../lib/distances.ts';
 
 const now = new Date();
@@ -73,7 +74,7 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
   {last && (
     <section class="card" aria-labelledby="last-run">
       <h2 id="last-run">Last run <span class="label" data-ts={last.start}>{relative(last.start, now, TZ)}</span></h2>
-      <p class="run-name">{last.name ?? 'Run'} · {day(last.start)}</p>
+      <p class="run-name"><a href={`${BASE}runs/${last.id}/`}>{last.name ?? 'Run'}</a> · {day(last.start)}</p>
       <div class="last-run">
         {route && (
           <svg class="route" viewBox={`0 0 ${ROUTE_W} ${ROUTE_H}`} role="img" aria-label="Route outline">
@@ -92,7 +93,7 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
               <thead><tr><th scope="col">Km</th><th scope="col">Pace /km</th><th scope="col">HR</th></tr></thead>
               <tbody>
                 {splits.map((s) => (
-                  <tr><th scope="row">{s.label}</th><td>{pace(s.s, s.km * 1000)}</td><td>{s.hr ?? '—'}</td></tr>
+                  <tr><th scope="row">{s.label}</th><td>{pace(s.s, splitKm(s) * 1000)}</td><td>{s.hr ?? '—'}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -120,18 +121,6 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
   </section>
 
   <div class="columns">
-    <section class="card" aria-labelledby="races">
-      <h2 id="races">Races <span class="label">Latest {Math.min(8, site.races.length)} of {site.races.length}</span></h2>
-      <table>
-        <thead><tr><th scope="col">Race</th><th scope="col">km</th><th scope="col">Time</th></tr></thead>
-        <tbody>
-          {site.races.slice(0, 8).map((r) => (
-            <tr><td>{r.name ?? 'Race'}<br /><span class="muted">{day(r.start)}</span></td><td>{km(r.distance_m)}</td><td>{time(r.elapsed_s)}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-
     <section class="card" aria-labelledby="years">
       <h2 id="years">By year</h2>
       <table>
@@ -150,7 +139,7 @@ const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is
       <thead><tr><th scope="col">Date</th><th scope="col">km</th><th scope="col">Pace /km</th></tr></thead>
       <tbody>
         {site.runs.slice(0, 10).map((r) => (
-          <tr><td>{day(r.start)}</td><td>{km(r.distance_m, 2)}</td><td>{pace(r.moving_s, r.distance_m)}</td></tr>
+          <tr><td><a href={`${BASE}runs/${r.id}/`}>{day(r.start)}</a></td><td>{km(r.distance_m, 2)}</td><td>{pace(r.moving_s, r.distance_m)}</td></tr>
         ))}
       </tbody>
     </table>

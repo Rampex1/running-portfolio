@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bestEfforts, splits } from '../lib/efforts.ts';
+import { bestEfforts, splitKm, splits } from '../lib/efforts.ts';
 import { pacedPoints } from './helpers/fit.ts';
 
 const close = (actual: number | undefined, expected: number, tol: number, what: string) =>
@@ -129,4 +129,9 @@ test('splits without HR data have no hr', () => {
 test('a run under 50 m gives no splits; no points gives no splits', () => {
   assert.deepEqual(splits(pacedPoints([{ m: 40, s: 10 }])), []);
   assert.deepEqual(splits([]), []);
+});
+
+// M10 implementation: a full split's km is its index, so its length is 1 km; the last partial split's km is its length.
+test('splitKm: full splits are 1 km whatever their index; a partial split is its own length', () => {
+  assert.deepEqual([{ km: 1 }, { km: 2 }, { km: 21 }, { km: 0.49 }, { km: 0.05 }].map(splitKm), [1, 1, 1, 0.49, 0.05]);
 });

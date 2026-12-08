@@ -8,6 +8,7 @@ const { title, description } = Astro.props;
 const NAV = [
   { href: BASE, label: 'Home' },
   { href: `${BASE}prs/`, label: 'PRs' },
+  { href: `${BASE}races/`, label: 'Races' },
 ];
 const current = Astro.url.pathname.replace(/\/?$/, '/');
 ---

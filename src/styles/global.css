@@ -130,3 +130,43 @@ main:has(#mode-races:checked) [data-mode='all'], main:has(#mode-all:checked) [da
 .equivalence .tag { display: block; margin-left: 0; font-weight: 400; }
 .gap-pct { display: block; font-size: var(--step--1); color: var(--text-muted); }
 @media (forced-colors: active) { .toggle input:checked + label { outline: 2px solid CanvasText; } }
+
+/* M10 Races and run pages */
+.upcoming-body { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+.race-name { font-size: var(--step-1); font-weight: 700; line-height: 1.25; }
+.upcoming .goal { color: var(--text); font-weight: 600; }
+.countdown { display: flex; flex-direction: column; align-items: end; text-align: right; }
+.countdown .num { font-size: var(--step-3); font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
+.upcoming:has([data-past]) { display: none; } /* the client clock marks it once the race day has passed (R22) */
+.races { margin: 0; padding: 0; list-style: none; }
+.races li { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.races li:first-child { border-top: 0; padding-top: 0; }
+.race-what { display: flex; flex-direction: column; min-width: 0; }
+.race-what a { font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.race-what a:hover { text-decoration: underline; }
+.race-result { display: flex; flex-direction: column; align-items: end; text-align: right; flex: none; }
+.race-result .result { font-size: var(--step-1); font-weight: 700; line-height: 1.25; }
+.race-result .result.pr, .badge.pr { color: var(--accent); }
+.badge.pr { border-color: currentColor; font-weight: 600; }
+.badges { display: flex; gap: 4px; margin-top: 2px; }
+.badges:empty { display: none; }
+
+.run-head h1 { font-size: var(--step-2); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.run-head .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; color: var(--text-muted); }
+.run-head .result { color: var(--text); font-weight: 700; }
+.run-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
+.run-pair, .run-charts { display: grid; gap: var(--gap); }
+.run-pair > *, .run-charts > * { min-width: 0; }
+.run-pair .route { max-width: 100%; display: block; }
+.run-pair .splits { margin-top: 0; max-width: none; }
+.run-pair:not(:has(> :nth-child(2))) .splits { max-width: 520px; }
+.chart.pace svg, .chart.hr svg { display: block; max-width: 100%; height: auto; margin-inline: auto; } /* drawn at phone width, never scaled up */
+.efforts .badge { margin-right: 8px; }
+.from a { color: inherit; }
+.run-name a { color: var(--text); }
+@media (min-width: 720px) {
+  .run-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .run-pair:has(> :nth-child(2)) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .run-charts { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+@media (min-width: 960px) { .run-charts { grid-template-columns: repeat(3, 1fr); } }

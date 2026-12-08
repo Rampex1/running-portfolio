@@ -82,18 +82,25 @@ export function isRace(run: RunRecord, o: Overrides): boolean {
   return Boolean(o.races?.add?.includes(run.id)) || namedRace(run);
 }
 
+// The efforts a run counts: minus ignored GPS glitches, and minus a race's own distance (its result is the race time).
+export function countedEfforts(run: RunRecord, o: Overrides): Partial<Record<DistanceKey, number>> {
+  const ignored = new Set((o.ignore_efforts ?? []).filter((e) => e.run === run.id).map((e) => e.distance));
+  const target = isRace(run, o) ? raceTarget(run) : null;
+  return Object.fromEntries(Object.entries(run.best_efforts).filter(([k]) => !ignored.has(k as DistanceKey) && k !== target)) as Partial<Record<DistanceKey, number>>;
+}
+
 export function prProgression(all: RunRecord[], o: Overrides, mode: 'all' | 'races'): Progression {
   type Cand = Omit<Step, 'delta_s'> & { distance: DistanceKey };
   const cands: Cand[] = [];
   const officialDates = new Set((o.prs ?? []).map((p) => p.date)); // that day's race is recorded by its official time
-  const ignored = new Set((o.ignore_efforts ?? []).map((e) => `${e.run} ${e.distance}`)); // GPS glitches (overrides.json)
   for (const r of visibleRuns(all, o)) {
     const target = isRace(r, o) && !officialDates.has(localDate(r)) ? raceTarget(r) : null;
     if (target) cands.push({ distance: target, date: localDate(r), time_s: r.elapsed_s, run_id: r.id, source: 'race' });
     if (mode === 'all' && r.sport !== 'treadmill') {
+      const counted = countedEfforts(r, o);
       for (const d of DISTANCES) {
-        const t = r.best_efforts[d.key];
-        if (d.bestEffort && t !== undefined && !ignored.has(`${r.id} ${d.key}`)) cands.push({ distance: d.key, date: localDate(r), time_s: t, run_id: r.id, source: 'effort' });
+        const t = counted[d.key];
+        if (d.bestEffort && t !== undefined) cands.push({ distance: d.key, date: localDate(r), time_s: t, run_id: r.id, source: 'effort' });
       }
     }
   }

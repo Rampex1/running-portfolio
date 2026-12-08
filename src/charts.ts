@@ -3,6 +3,7 @@
 import * as Plot from '@observablehq/plot';
 import { JSDOM } from 'jsdom';
 import type { Day } from '../lib/home.ts';
+import { splitKm } from '../lib/efforts.ts';
 import { SOURCE, delta, time } from './format.ts';
 
 const { document } = new JSDOM('').window;
@@ -85,6 +86,14 @@ export function weeklyBars(weeks: Week[]): string {
   }).outerHTML;
 }
 
+// An axis on whole units (by default clock units, 10 s … 30 min), at most five ticks, so it reads 16:00 / 18:00, never 16:40 / 20:00.
+function clockTicks(lo: number, hi: number, units = [10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600]) {
+  const step = units.find((u) => Math.ceil(hi / u) - Math.floor(lo / u) <= 4) ?? units.at(-1)!;
+  const y0 = Math.floor(lo / step) * step;
+  const y1 = Math.max(Math.ceil(hi / step) * step, y0 + step);
+  return { y0, y1, ticks: Array.from({ length: Math.round((y1 - y0) / step) + 1 }, (_, i) => y0 + i * step) };
+}
+
 type ProgStep = { date: string; time_s: number; source: 'effort' | 'race' | 'official'; delta_s: number | null };
 const date = (d: string) => new Date(`${d}T12:00:00Z`);
 
@@ -93,11 +102,7 @@ export function progression(steps: ProgStep[], opts: { from: string; today: stri
   const line = [...steps.map((s) => ({ d: date(s.date), t: s.time_s })), { d: date(opts.today), t: steps.at(-1)!.time_s }];
   const title = (s: ProgStep) => [time(s.time_s), dateLabel(s.date, { day: 'numeric', month: 'short', year: 'numeric' }), SOURCE[s.source], delta(s.delta_s)].filter(Boolean).join(' · ');
   const ts = steps.map((s) => s.time_s);
-  const [lo, hi] = [Math.min(...ts), Math.max(...ts)];
-  // Ticks on whole clock units (10 s … 30 min), at most five, so an axis reads 16:00 / 18:00, never 16:40 / 20:00.
-  const step = [10, 15, 30, 60, 120, 300, 600, 900, 1800].find((u) => Math.ceil(hi / u) - Math.floor(lo / u) <= 4) ?? 3600;
-  const y0 = Math.floor(lo / step) * step;
-  const y1 = Math.max(Math.ceil(hi / step) * step, y0 + step);
+  const { y0, y1, ticks } = clockTicks(Math.min(...ts), Math.max(...ts));
   return Plot.plot({
     document,
     width: 296, // the phone card's inner width: drawn 1:1 there and never scaled up (CSS max-width), so text stays at --step--1
@@ -108,11 +113,78 @@ export function progression(steps: ProgStep[], opts: { from: string; today: stri
     marginBottom: 22,
     style: { ...STYLE, maxWidth: '100%' }, // shrinks in a narrow card, never grows
     x: { type: 'utc', domain: [date(opts.from), date(opts.today)], ticks: 4, tickSize: 0, label: null },
-    y: { reverse: true, domain: [y0, y1], grid: true, ticks: Array.from({ length: Math.round((y1 - y0) / step) + 1 }, (_, i) => y0 + i * step), tickSize: 0, tickFormat: time, label: 'faster ↑', labelAnchor: 'top' },
+    y: { reverse: true, domain: [y0, y1], grid: true, ticks, tickSize: 0, tickFormat: time, label: 'faster ↑', labelAnchor: 'top' },
     marks: [
       Plot.line(line, { x: 'd', y: 't', curve: 'step-after', stroke: 'currentColor', strokeWidth: 2, ariaHidden: true }),
       Plot.dot(steps, { x: (s: ProgStep) => date(s.date), y: 'time_s', r: 3.5, fill: 'currentColor', stroke: 'var(--surface)', strokeWidth: 1.5, ariaHidden: true }),
       Plot.dot(steps, { x: (s: ProgStep) => date(s.date), y: 'time_s', r: 12, fill: 'currentColor', fillOpacity: 0, title }),
     ],
   }).outerHTML;
+}
+
+// ---- Run page (M10): pace and heart rate over the run's elapsed time, drawn at the phone card's width like progression().
+type Split = { km: number; s: number; hr?: number };
+const RUN_W = 296;
+const RUN_H = 170;
+const quantile = (sorted: number[], f: number) => sorted[Math.round(f * (sorted.length - 1))]!;
+
+function runFrame(end: number, y: Record<string, unknown>, marks: Plot.Markish[], marginLeft = 44): string {
+  const { ticks } = clockTicks(0, end, [60, 120, 300, 600, 900, 1200, 1800, 3600, 7200]);
+  return Plot.plot({
+    document,
+    width: RUN_W,
+    height: RUN_H,
+    marginLeft,
+    marginRight: 10,
+    marginTop: 26,
+    marginBottom: 22,
+    style: { ...STYLE, maxWidth: '100%' },
+    x: { domain: [0, end], ticks: ticks.filter((t) => t <= end), tickFormat: time, tickSize: 0, label: null },
+    y: { grid: true, tickSize: 0, labelAnchor: 'top', ...y },
+    marks,
+  }).outerHTML;
+}
+
+// Pace: the 30 s series as a faint line (stops leave gaps), each split's average as a bold level, and one transparent
+// band per split carrying its tooltip.
+// Slower than 15:00 /km is standing still (GPS drift) and faster than 2:00 /km (beyond the 1000 m world record) is a GPS
+// spike: either way a gap in the line, and outside the axis range.
+const STOPPED = 900;
+const SPIKE = 120;
+
+export function paceChart(series: [number, number][], splits: Split[]): string {
+  const running = (p: number) => p >= SPIKE && p <= STOPPED;
+  const moving = series.map(([, p]) => p).filter(running).sort((a, b) => a - b);
+  let t = 0;
+  let full = 0;
+  const bands = splits.map((sp) => {
+    const a = t;
+    t += sp.s;
+    const label = sp.km >= 1 ? `Km ${++full}` : `Last ${sp.km.toFixed(2)} km`;
+    return { a, b: t, p: sp.s / splitKm(sp), title: [label, `${time(sp.s / splitKm(sp))} /km`, sp.hr ? `${sp.hr} bpm` : ''].filter(Boolean).join(' · ') };
+  });
+  // The range covers the bulk of the 30 s line and the km averages, up to 2 min slower than the line's 95th percentile:
+  // a km with a long stop in it is clipped off the chart (its band's tooltip still gives its true pace).
+  const sp = bands.map((b) => b.p).filter(running);
+  const vals = moving.length ? moving : sp.length ? [...sp].sort((a, b) => a - b) : [300];
+  const q95 = quantile(vals, 0.95);
+  const lo = Math.min(quantile(vals, 0.05), ...sp);
+  const hi = Math.min(Math.max(q95, ...sp), q95 + 120);
+  const { y0: floor, y1, ticks: all } = clockTicks(lo, hi, [10, 15, 30, 60, 120, 300, 600]);
+  const y0 = Math.max(floor, Math.floor(lo / 30) * 30); // a coarse step must not stretch the axis up to 0:00 /km
+  const ticks = all.filter((v) => v >= y0);
+  const end = Math.max(series.at(-1)?.[0] ?? 0, t);
+  return runFrame(end, { reverse: true, domain: [y0, y1], ticks, tickFormat: time, label: '/km, faster ↑' }, [
+    Plot.line(series, { x: '0', y: (d: [number, number]) => (running(d[1]) ? d[1] : NaN), stroke: 'currentColor', strokeOpacity: 0.45, strokeWidth: 1.25, clip: true, ariaHidden: true }),
+    Plot.ruleY(bands, { x1: 'a', x2: 'b', y: 'p', stroke: 'currentColor', strokeWidth: 2.5, clip: true, ariaHidden: true }),
+    Plot.rect(bands, { x1: 'a', x2: 'b', y1: y0, y2: y1, fill: 'currentColor', fillOpacity: 0, title: 'title' }),
+  ]);
+}
+
+export function hrChart(series: [number, number][]): string {
+  const hr = series.map(([, h]) => h).sort((a, b) => a - b);
+  const { y0, y1, ticks } = clockTicks(quantile(hr, 0.01), quantile(hr, 1), [10, 20, 30, 40]);
+  return runFrame(series.at(-1)![0], { domain: [y0, y1], ticks, label: 'bpm' }, [
+    Plot.line(series, { x: '0', y: '1', stroke: 'currentColor', strokeWidth: 1.5, clip: true, ariaHidden: true }),
+  ], 36);
 }

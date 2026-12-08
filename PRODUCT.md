@@ -39,7 +39,7 @@ A personal running site that updates itself from a COROS watch, with no manual i
   - non-commercial: no ads, no sponsorships.
 - **Routes:** routes are shown in full, including starts and ends near home (an accepted decision). Runs listed in `hidden` never appear anywhere.
 - **Time:** "today", streaks and relative times are computed in America/Toronto (`TZ_HOME`), so every visitor sees the same answer.
-- **Pages:** the pages planned are Home, PRs, Races and run detail, Training, Routes, and Year in review. Only Home exists today, and the nav lists only pages that exist.
+- **Pages:** the pages planned are Home, PRs, Races and run detail, Training, Routes, and Year in review. Home, PRs, Races and a page per run exist today, and the nav lists only pages that exist.
 
 ## Brand Commitments
 - **Name:** the header shows "David Zhou".
@@ -48,17 +48,18 @@ A personal running site that updates itself from a COROS watch, with no manual i
 
 ## Evidence on Hand
 - **Runs:** 724 runs from 2024-01 to now, in `data/runs/<year>/*.json`, with splits, best efforts, HR and pace series, and the encoded route.
-- **Current all-effort PRs:**
-  - 5k: 16:23
-  - 10k: 36:58
-  - HM: 1:18:46
+- **Current all-effort PRs** (since M10 a race's own distance counts its race time, not the GPS stretch inside it):
+  - 5k: 16:34 (race)
+  - 10k: 37:09 (GPS effort, the first 10 km of the 2025 Montreal half)
+  - HM: 1:19:28 (race)
 - **Races-only PRs:**
   - 5k: 16:34
-  - 10k: 37:17
+  - 10k: 37:14 (official, Jean Drapeau)
   - HM: 1:19:28
+- **Next race:** BMO Vancouver Half Marathon, 2 May 2027, goal 1:16:00.
 - **Official PRs:** 1500 m, 4:22 (2026-12-05) and 4:40.51 earlier.
 - **Known data quirks:** the 1k all-effort "PR" (2:44) is a suspected GPS glitch, and the marathon-distance figure comes from a long run with stops. Neither may be presented as a real performance.
-- **Missing, and not to be invented:** there is no bio line yet (it comes with Home in M8), no photos, and no race-result links beyond the overrides.
+- **Missing, and not to be invented:** no photos, and no race-result links beyond the overrides. The bio is the one line on Home (M8).
 
 ## Product Principles
 1. **Progress leads.** The PR history and its trend are the headline; consistency is the supporting evidence.

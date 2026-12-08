@@ -65,6 +65,8 @@ export function bestEfforts(points: Point[], distances: Distance[] = DISTANCES):
 }
 
 export type Split = { km: number; s: number; hr?: number; elev_m?: number };
+// A full split's `km` is its index (1, 2, 3 …); only the last, partial split's is its length (0.05–0.99).
+export const splitKm = (s: { km: number }): number => (s.km >= 1 ? 1 : s.km);
 
 // Value of `key` at time t, linearly interpolated between the samples that have it.
 function valueAt(points: Point[], key: 'alt', t: number): number | undefined {

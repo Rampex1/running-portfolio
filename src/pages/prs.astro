@@ -3,7 +3,7 @@
 // Both modes are pre-rendered; the radio toggle switches them with CSS only (design §5.5), so it works without JS.
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
-import { TZ, site } from '../site.ts';
+import { BASE, TZ, site } from '../site.ts';
 import { progression } from '../charts.ts';
 import { DISTANCES, type DistanceKey } from '../../lib/distances.ts';
 import { equivalence, type Step } from '../../lib/derive.ts';
@@ -78,7 +78,7 @@ const what = (key: DistanceKey, s: Step) =>
                     <thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Δ</th><th scope="col">From</th></tr></thead>
                     <tbody>
                       {steps.map((s) => (
-                        <tr><td>{day(s.date)}</td><td>{time(s.time_s)}</td><td class="delta">{delta(s.delta_s) || 'first'}</td><td class="from">{what(d.key, s)}</td></tr>
+                        <tr><td>{day(s.date)}</td><td>{time(s.time_s)}</td><td class="delta">{delta(s.delta_s) || 'first'}</td><td class="from">{s.run_id ? <a href={`${BASE}runs/${s.run_id}/`}>{what(d.key, s)}</a> : what(d.key, s)}</td></tr>
                       ))}
                     </tbody>
                   </table>

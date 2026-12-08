@@ -1,0 +1,115 @@
+---
+// Run detail (R5, design §5.5): one page per visible run; a race uses the same page with its result in the header.
+// Date only, never the start time: with full routes public (D15), start times would publish a daily routine.
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.ts';
+import { hrChart, paceChart } from '../../charts.ts';
+import { LABEL, day, km, pace, time } from '../../format.ts';
+import { countedEfforts, isRace } from '../../../lib/derive.ts';
+import { DISTANCES } from '../../../lib/distances.ts';
+import { routeShape } from '../../../lib/home.ts';
+import { splitKm } from '../../../lib/efforts.ts';
+import type { RunRecord } from '../../../lib/run.ts';
+
+export function getStaticPaths() {
+  return site.runs.map((run) => ({ params: { id: run.id }, props: { run } }));
+}
+
+const { run } = Astro.props as { run: RunRecord };
+const name = run.name ?? 'Run';
+const race = isRace(run, site.overrides);
+const official = race ? site.overrides.prs?.find((p) => p.date === run.start.slice(0, 10)) : undefined;
+const SPORT = { run: null, trail: 'Trail', track: 'Track', treadmill: 'Treadmill' } as const;
+
+const ROUTE_W = 640;
+const ROUTE_H = 360;
+const route = routeShape(run.route ?? null, ROUTE_W, ROUTE_H);
+let full = 0;
+const splits = run.splits.map((s) => ({ ...s, label: s.km >= 1 ? String(++full) : s.km.toFixed(2) }));
+const efforts = countedEfforts(run, site.overrides);
+const effortRows = DISTANCES.filter((d) => efforts[d.key] !== undefined);
+const setPR = (key: string) => site.progression.all[key as keyof typeof site.progression.all]?.some((s) => s.run_id === run.id) ?? false;
+const signed = (m: number) => (m > 0 ? `+${m}` : m < 0 ? `−${-m}` : '0');
+
+const stats = [
+  { label: 'Distance', value: km(run.distance_m, 2), unit: 'km' },
+  { label: 'Moving', value: time(run.moving_s) },
+  { label: 'Elapsed', value: time(run.elapsed_s) },
+  { label: 'Pace', value: pace(run.moving_s, run.distance_m), unit: '/km' },
+  run.avg_hr !== null && { label: 'Avg HR', value: String(run.avg_hr), unit: 'bpm' },
+  run.max_hr !== null && { label: 'Max HR', value: String(run.max_hr), unit: 'bpm' },
+  run.elev_gain_m !== null && run.sport !== 'treadmill' && { label: 'Elev gain', value: String(Math.round(run.elev_gain_m)), unit: 'm' },
+  run.avg_cadence !== null && { label: 'Cadence', value: String(run.avg_cadence), unit: 'spm' },
+].filter((s) => s !== false);
+---
+<Base title={`${name} · ${day(run.start)} · David Zhou`} description={`${name}, ${day(run.start)}: ${km(run.distance_m, 2)} km at ${pace(run.moving_s, run.distance_m)} /km.`}>
+  <div class="run-head">
+    <h1>{name}</h1>
+    <p class="meta">
+      <span>{day(run.start)}</span>
+      {SPORT[run.sport] && <span class="badge">{SPORT[run.sport]}</span>}
+      {race && <span class="badge">Race</span>}
+      {official && <><span class="result">{time(official.time_s)}</span><span class="badge">Official</span></>}
+    </p>
+  </div>
+
+  <section class="card" aria-label="Run summary">
+    <dl class="stats run-stats">
+      {stats.map((s) => <div><dt class="label">{s.label}</dt><dd>{s.value}{s.unit && <span class="unit">{s.unit}</span>}</dd></div>)}
+    </dl>
+  </section>
+
+  <div class="run-pair">
+    {route && (
+      <section class="card" aria-labelledby="route">
+        <h2 id="route">Route</h2>
+        <svg class="route" viewBox={`0 0 ${ROUTE_W} ${ROUTE_H}`} role="img" aria-label="Route outline"><path d={route} /></svg>
+      </section>
+    )}
+    {splits.length > 0 && (
+      <section class="card" aria-labelledby="splits">
+        <h2 id="splits">Splits <span class="label">{splits.length} {splits.length === 1 ? 'split' : 'splits'}</span></h2>
+        <table class="splits">
+          <thead><tr><th scope="col">Km</th><th scope="col">Pace /km</th><th scope="col">HR</th><th scope="col">Elev m</th></tr></thead>
+          <tbody>
+            {splits.map((s) => (
+              <tr><th scope="row">{s.label}</th><td>{pace(s.s, splitKm(s) * 1000)}</td><td>{s.hr ?? '—'}</td><td>{s.elev_m === undefined ? '—' : signed(s.elev_m)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )}
+  </div>
+
+  <div class="run-charts">
+    {run.pace_series.length > 0 && (
+      <section class="card" aria-labelledby="pace">
+        <h2 id="pace">Pace <span class="label">Bold: each km's average</span></h2>
+        <figure class="chart pace" aria-label="Pace over the run, with each kilometre's average"><Fragment set:html={paceChart(run.pace_series, run.splits)} /></figure>
+      </section>
+    )}
+    {run.hr_series.length > 0 && (
+      <section class="card" aria-labelledby="hr">
+        <h2 id="hr">Heart rate <span class="label">{run.avg_hr !== null && `Avg ${run.avg_hr} · max ${run.max_hr ?? '—'}`}</span></h2>
+        <figure class="chart hr" aria-label="Heart rate over the run"><Fragment set:html={hrChart(run.hr_series)} /></figure>
+      </section>
+    )}
+    {effortRows.length > 0 && (
+      <section class="card" aria-labelledby="efforts">
+        <h2 id="efforts">Best efforts <span class="label">Fastest stretch in this run</span></h2>
+        <table class="efforts">
+          <thead><tr><th scope="col">Distance</th><th scope="col">Time</th><th scope="col">Pace</th></tr></thead>
+          <tbody>
+            {effortRows.map((d) => (
+              <tr data-distance={d.key}>
+                <th scope="row">{LABEL[d.key]}</th>
+                <td>{setPR(d.key) && <span class="badge pr">PR</span>}{time(efforts[d.key]!)}</td>
+                <td>{pace(efforts[d.key]!, d.m)}<span class="unit">/km</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )}
+  </div>
+</Base>

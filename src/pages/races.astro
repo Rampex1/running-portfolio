@@ -1,0 +1,65 @@
+---
+// Races (R5, R9): the next race with a live countdown, then every detected race, newest first.
+// An official result replaces the watch time on its date (overrides win, as in prProgression).
+import Base from '../layouts/Base.astro';
+import { daysUntil } from '../scripts/clock.ts';
+import { BASE, site } from '../site.ts';
+import { LABEL, day, km, pace, time } from '../format.ts';
+import { raceTarget } from '../../lib/derive.ts';
+import { DISTANCES } from '../../lib/distances.ts';
+
+const u = site.upcoming;
+const goalM = u?.distance && DISTANCES.find((d) => d.key === u.distance)!.m;
+const steps = Object.values(site.progression.races).flatMap((s) => s!);
+const rows = site.races.map((r) => {
+  const date = r.start.slice(0, 10);
+  const official = site.overrides.prs?.find((p) => p.date === date);
+  const target = official?.distance ?? raceTarget(r); // an official result is for its own distance (a 1500 m, not the GPS mile)
+  const t = official ? official.time_s : r.elapsed_s;
+  return {
+    r,
+    date,
+    official,
+    t,
+    distance: target ? LABEL[target] : `${km(r.distance_m)} km`,
+    pace: pace(t, target ? DISTANCES.find((d) => d.key === target)!.m : r.distance_m),
+    pr: steps.some((s) => s.run_id === r.id || (s.source === 'official' && s.date === date)),
+  };
+});
+const prCount = rows.filter((x) => x.pr).length;
+---
+<Base title="Races · David Zhou" description="David Zhou's races: every result with its PRs, and the countdown to the next one.">
+  <h1 class="page-title">Races</h1>
+
+  {u && (
+    <section class="card upcoming" aria-labelledby="next">
+      <h2 id="next">Next race <span class="label">{day(u.date)}</span></h2>
+      <div class="upcoming-body">
+        <div>
+          <p class="race-name">{u.name}</p>
+          <p class="label">{u.distance && LABEL[u.distance]}{u.goal_s && <> · Goal <span class="goal">{time(u.goal_s)}</span>{goalM && <> · {pace(u.goal_s, goalM)} /km</>}</>}</p>
+        </div>
+        <p class="countdown"><span class="num" data-countdown={u.date}>{daysUntil(u.date, site.today)}</span><span class="label">days to go</span></p>
+      </div>
+    </section>
+  )}
+
+  <section class="card" aria-labelledby="results">
+    <h2 id="results">Results <span class="label">{rows.length} races · {prCount} set a PR</span></h2>
+    <ol class="races">
+      {rows.map((x) => (
+        <li data-run={x.r.id}>
+          <div class="race-what">
+            <a href={`${BASE}runs/${x.r.id}/`}>{x.r.name ?? 'Race'}</a>
+            <span class="label">{day(x.date)} · {x.distance}</span>
+          </div>
+          <div class="race-result">
+            <span class:list={['result', { pr: x.pr }]}>{time(x.t)}</span>
+            <span class="label">{x.pace} /km</span>
+            <span class="badges">{x.official && <span class="badge">Official</span>}{x.pr && <span class="badge pr">PR</span>}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
