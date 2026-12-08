@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { predictedTimes } from '../lib/derive.ts';
 import { DISTANCES as ALL, SHOWN, shown, type DistanceKey } from '../lib/distances.ts';
 import { loadSite } from '../lib/site.ts';
-import { day, delta, pace, pct, time } from '../src/format.ts';
+import { day, pace, time } from '../src/format.ts';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const site = loadSite(repo, { tz: 'America/Toronto' });
@@ -277,7 +277,8 @@ for (const mode of MODES) {
       const e = eq.byDistance[d.key];
       if (!e) continue;
       const row = block(eqTable(mode), 'tr', dist(d.key))!;
-      const want = e.gap_s === null ? '—' : `${delta(-e.gap_s)} ${pct(-e.gap_pct!)}`;
+      // 2026-12-08 (user): no sign; the gap is the time still to gain, never negative.
+      const want = e.gap_s === null ? '—' : `${time(Math.max(0, -e.gap_s))} ${(Math.max(0, -e.gap_pct!) * 100).toFixed(1)} %`;
       assert.equal(cell(row, 'gap'), want, `${mode} ${d.key}`);
     }
   });

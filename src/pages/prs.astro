@@ -6,7 +6,7 @@ import { relative } from '../scripts/clock.ts';
 import { BASE, TZ, site } from '../site.ts';
 import { DISTANCES as ALL, SHOWN, type DistanceKey } from '../../lib/distances.ts';
 import { predictedTimes } from '../../lib/derive.ts';
-import { LABEL, SOURCE, day, delta, pace, pct, time } from '../format.ts';
+import { LABEL, SOURCE, day, pace, time } from '../format.ts';
 import { progressionSteps } from '../charts.ts';
 
 // Only the distances he wants shown (lib/distances.ts SHOWN).
@@ -62,7 +62,7 @@ const runName = (id: string | null | undefined) => site.runs.find((r) => r.id ==
                 <th scope="row">{LABEL[d.key]}</th>
                 <td>{time(e.actual_s)}</td>
                 <td class="predicted">{e.predicted_s === null ? '—' : time(e.predicted_s)}</td>
-                <td class="gap">{e.gap_s === null ? '—' : <>{delta(-e.gap_s)}<span class="gap-pct">{pct(-e.gap_pct!)}</span></>}</td>
+                <td class="gap">{e.gap_s === null ? '—' : <>{time(Math.max(0, -e.gap_s))}<span class="gap-pct">{`${(Math.max(0, -e.gap_pct!) * 100).toFixed(1)} %`}</span></>}</td>
               </tr>
             );
           })}
