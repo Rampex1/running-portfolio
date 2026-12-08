@@ -34,7 +34,7 @@ const runName = (id: string | null | undefined) => site.runs.find((r) => r.id ==
 <Base title="Records · David Zhou" description="My personal records: my fastest race at 1500 m, 5K, 10K and the half marathon, and what each record predicts for the others.">
   <div class="page-head">
     <h1 class="page-title">Personal records</h1>
-    <p class="intro">My fastest race at each distance: the official result where there is one, otherwise my watch's time.</p>
+    <p class="intro">My fastest race at each distance.</p>
   </div>
 
   <div data-mode="races" class="mode">
@@ -70,7 +70,7 @@ const runName = (id: string | null | undefined) => site.runs.find((r) => r.id ==
             const e = eq.byDistance[d.key]!;
             return (
               <tr data-distance={d.key}>
-                <th scope="row">{LABEL[d.key]}{eq.strongest === d.key && <span class="tag">Strongest</span>}{eq.weakest === d.key && <span class="tag">Weakest</span>}</th>
+                <th scope="row">{LABEL[d.key]}</th>
                 <td>{time(e.actual_s)}</td>
                 <td class="predicted">{e.predicted_s === null ? '—' : time(e.predicted_s)}</td>
                 <td class="gap">{e.gap_s === null ? '—' : <>{delta(-e.gap_s)}<span class="gap-pct">{pct(-e.gap_pct!)}</span></>}</td>

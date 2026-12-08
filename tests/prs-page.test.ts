@@ -218,13 +218,10 @@ for (const mode of MODES) {
     }
   });
 
-  test(`${mode}: only the strongest row says "Strongest" and only the weakest says "Weakest"`, () => {
-    const { byDistance, strongest, weakest } = eq();
-    for (const k of Object.keys(byDistance)) {
-      const r = text(block(eqTable(mode), 'tr', dist(k)) ?? '');
-      assert.equal(r.includes('Strongest'), k === strongest, `${k}: ${r}`);
-      assert.equal(r.includes('Weakest'), k === weakest, `${k}: ${r}`);
-    }
+  // 2026-12-08 (user): the predicted times carry no Strongest / Weakest labels.
+  test(`${mode}: no predicted-times row says "Strongest" or "Weakest"`, () => {
+    const t = text(eqTable(mode));
+    assert.ok(!/Strongest|Weakest/.test(t), t);
   });
 }
 

@@ -237,7 +237,6 @@ ul.years a[aria-current='page'] { background: var(--surface); color: var(--text)
 .record-when { margin: 0; }
 .pr-table .event { display: block; }
 .equivalence tbody th { white-space: nowrap; }
-.equivalence .tag { display: block; margin-left: 0; font-weight: 400; }
 .gap-pct { display: block; font-size: var(--step--1); color: var(--text-muted); }
 @media (forced-colors: active) { ul.years a[aria-current='page'] { outline: 2px solid CanvasText; } }
 
