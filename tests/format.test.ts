@@ -40,3 +40,84 @@ test('callTool rejects when the tool result has isError true, without echoing it
   const bin = fileURLToPath(new URL('./fixtures/is-error.mjs', import.meta.url));
   await assert.rejects(callTool('downloadActivityFitFiles', {}, { bin }), (e: Error) => /isError/.test(e.message) && !/anomalies/.test(e.message));
 });
+
+// ---- M9 ----
+// src/format.ts: the display helpers shared by Home and /prs. Imported per test so the spike tests above don't depend on it.
+const fmt = () => import('../src/format.ts');
+
+test('time rounds to whole seconds and shows m:ss under an hour', async () => {
+  const { time } = await fmt();
+  assert.equal(time(59), '0:59');
+  assert.equal(time(262), '4:22');
+  assert.equal(time(0), '0:00');
+});
+
+test('time shows h:mm:ss from an hour up', async () => {
+  const { time } = await fmt();
+  assert.equal(time(4726), '1:18:46');
+  assert.equal(time(3600), '1:00:00');
+  assert.equal(time(100000), '27:46:40');
+});
+
+test('time rounds 3599.6 up to 1:00:00', async () => {
+  const { time } = await fmt();
+  assert.equal(time(3599.6), '1:00:00');
+});
+
+test('pace is the time per km', async () => {
+  const { pace } = await fmt();
+  assert.equal(pace(983, 5000), '3:17');
+  assert.equal(pace(4726, 21097.5), '3:44');
+});
+
+test('pace of a zero or negative distance is —', async () => {
+  const { pace } = await fmt();
+  assert.equal(pace(983, 0), '—');
+  assert.equal(pace(983, -1), '—');
+});
+
+test('day formats the date part as en-GB "5 Dec 2026"', async () => {
+  const { day } = await fmt();
+  assert.equal(day('2026-12-05'), '5 Dec 2026');
+  assert.equal(day('2025-04-26'), '26 Apr 2025');
+});
+
+test('day ignores the time and offset after the date', async () => {
+  const { day } = await fmt();
+  assert.equal(day('2026-12-05T23:30:00-05:00'), '5 Dec 2026');
+  assert.equal(day('2026-12-05T00:10:00+14:00'), '5 Dec 2026');
+});
+
+test('km groups thousands en-US with 1 digit by default', async () => {
+  const { km } = await fmt();
+  assert.equal(km(2728600), '2,728.6');
+  assert.equal(km(0), '0.0');
+});
+
+test('km takes a digit count', async () => {
+  const { km } = await fmt();
+  assert.equal(km(2728600, 0), '2,729');
+  assert.equal(km(5012, 2), '5.01');
+});
+
+test('delta shows a negative as U+2212 and m:ss', async () => {
+  const { delta } = await fmt();
+  assert.equal(delta(-11), '−0:11');
+  assert.equal(delta(-95), '−1:35');
+  assert.ok(!delta(-11).includes('-'), 'ASCII hyphen-minus');
+});
+
+test('delta shows a positive with +', async () => {
+  const { delta } = await fmt();
+  assert.equal(delta(5), '+0:05');
+});
+
+test('delta of an hour or more is h:mm:ss', async () => {
+  const { delta } = await fmt();
+  assert.equal(delta(-3725), '−1:02:05');
+});
+
+test('delta of null is empty', async () => {
+  const { delta } = await fmt();
+  assert.equal(delta(null), '');
+});

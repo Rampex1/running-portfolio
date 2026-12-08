@@ -489,7 +489,7 @@ test('equivalence: strongest has the largest gap, weakest the smallest', () => {
 
 test('equivalence with a single PR has null prediction, gap, strongest and weakest', () => {
   assert.deepEqual(equivalence({ '5k': { time_s: 1200 } }), {
-    byDistance: { '5k': { actual_s: 1200, predicted_s: null, gap_s: null } },
+    byDistance: { '5k': { actual_s: 1200, predicted_s: null, gap_s: null, gap_pct: null } },
     strongest: null,
     weakest: null,
   });
@@ -710,4 +710,53 @@ test("prProgression 'races' is identical with and without an ignore list", () =>
   const ignored = prProgression(runs, { races, ignore_efforts: [{ run: 'A', distance: '1k' }, { run: 'A', distance: '5k' }] }, 'races');
   assert.deepEqual(ignored, prProgression(runs, { races }, 'races'));
   assert.equal(ignored['5k']![0]!.run_id, 'A'); // the race is really there
+});
+
+// ---- M9 ----
+// gap_pct = gap_s / actual_s; strongest and weakest now rank by gap_pct, so a long race no longer wins on seconds alone.
+const eqOracle = (prs: Partial<Record<'5k' | '10k' | 'HM', number>>) => {
+  const keys = Object.keys(prs) as ('5k' | '10k' | 'HM')[];
+  return Object.fromEntries(
+    keys.map((k) => {
+      const others = keys.filter((x) => x !== k).map((x) => rg(prs[x]!, M[x], M[k]));
+      const gap = others.reduce((a, b) => a + b, 0) / others.length - prs[k]!;
+      return [k, { gap_s: gap, gap_pct: gap / prs[k]! }];
+    }),
+  ) as Record<'5k' | '10k' | 'HM', { gap_s: number; gap_pct: number }>;
+};
+const argBy = (o: Record<string, { gap_s: number; gap_pct: number }>, f: 'gap_s' | 'gap_pct', sign: 1 | -1) =>
+  Object.entries(o).reduce((a, b) => (sign * (b[1][f] - a[1][f]) > 0 ? b : a))[0];
+
+test('equivalence gap_pct is gap_s / actual_s for each distance with a gap', () => {
+  const prs = { '5k': { time_s: 1200 }, '10k': { time_s: 2500 }, HM: { time_s: 5600 } };
+  const e = equivalence(prs);
+  for (const k of ['5k', '10k', 'HM'] as const) {
+    const d = e.byDistance[k]!;
+    assert.ok(Math.abs(d.gap_pct! - d.gap_s! / d.actual_s) < 1e-12, `${k}: ${d.gap_pct}`);
+    assert.ok(Math.abs(d.gap_pct! - eqOracle({ '5k': 1200, '10k': 2500, HM: 5600 })[k].gap_pct) < 1e-9, `${k} vs oracle`);
+  }
+});
+
+test('equivalence with a single PR has gap_pct null', () => {
+  assert.equal(equivalence({ '5k': { time_s: 1200 } }).byDistance['5k']!.gap_pct, null);
+});
+
+test('weakest is the most negative gap_pct, not the most negative gap_s (10k, not HM)', () => {
+  const t = { '5k': 1100, '10k': 2360, HM: 5200 };
+  const o = eqOracle(t);
+  // Precondition from the oracle: HM loses most seconds (~-66.3 s), the 10k most percent (~-1.48% vs HM ~-1.28%).
+  assert.equal(argBy(o, 'gap_s', -1), 'HM');
+  assert.equal(argBy(o, 'gap_pct', -1), '10k');
+  const e = equivalence({ '5k': { time_s: t['5k'] }, '10k': { time_s: t['10k'] }, HM: { time_s: t.HM } });
+  assert.equal(e.weakest, '10k');
+});
+
+test('strongest is the largest gap_pct, not the largest gap_s (10k, not HM)', () => {
+  const t = { '5k': 1160, '10k': 2300, HM: 5100 };
+  const o = eqOracle(t);
+  // Precondition from the oracle: HM gains most seconds (~+105.5 s), the 10k most percent (~+2.83% vs HM ~+2.07%).
+  assert.equal(argBy(o, 'gap_s', 1), 'HM');
+  assert.equal(argBy(o, 'gap_pct', 1), '10k');
+  const e = equivalence({ '5k': { time_s: t['5k'] }, '10k': { time_s: t['10k'] }, HM: { time_s: t.HM } });
+  assert.equal(e.strongest, '10k');
 });

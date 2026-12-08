@@ -135,8 +135,18 @@ test('inline and external JavaScript together total at most 10 KiB', () => {
   assert.ok(external + inline <= 10240, `${external + inline} bytes of JS`);
 });
 
-test('the records card keeps race results and best efforts apart', () => {
-  const card = html.slice(html.indexOf('id="prs"'));
-  assert.match(card, /<th[^>]*>Race<\/th>/);
-  assert.match(card, /<th[^>]*>Best effort<\/th>/);
+// M9: the records card moved to /prs, which keeps race results and all efforts apart as two mode blocks.
+test('/prs keeps race results and best efforts apart (races and all mode blocks, each with a pr-table)', () => {
+  const prs = readFileSync(path.join(out, 'prs/index.html'), 'utf8');
+  for (const mode of ['races', 'all']) {
+    const start = prs.search(new RegExp(`<div\\b[^>]*\\bdata-mode="${mode}"`));
+    assert.ok(start >= 0, `no <div data-mode="${mode}">`);
+    const re = /<(\/?)div\b[^>]*>/gi;
+    re.lastIndex = start;
+    let depth = 0;
+    let end = -1;
+    for (let m = re.exec(prs); m && end < 0; m = re.exec(prs)) if ((depth += m[1] ? -1 : 1) === 0) end = re.lastIndex;
+    assert.ok(end > 0, `unclosed <div data-mode="${mode}">`);
+    assert.match(prs.slice(start, end), /\bclass="[^"]*\bpr-table\b/, `no pr-table in data-mode="${mode}"`);
+  }
 });
