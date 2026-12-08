@@ -8,7 +8,7 @@ web
 
 ## Users
 - **Primary: David himself.** It is his own training log and motivation, opened on his phone, usually shortly after a run has synced, to see where the numbers stand now.
-- **Secondary:** anyone who taps the link in his Instagram or Strava bio. The site is public, so it has to read well to a stranger, but it is not built around them.
+- **Secondary:** anyone who taps the link in his Instagram or Strava bio, usually not a runner. Every page has to make sense to them without running jargon (redesign, 2026-12-07).
 
 ## Product Purpose
 A personal running site that updates itself from a COROS watch, with no manual input after a run. It shows two things, **progress over time (PRs)** and **consistency**. Progress leads: the takeaway after ten seconds should be "fast, and getting faster". Success means David checks it after runs because it tells him something his watch app doesn't: his PR history and trend, in one place, always current.
@@ -39,12 +39,12 @@ A personal running site that updates itself from a COROS watch, with no manual i
   - non-commercial: no ads, no sponsorships.
 - **Routes:** routes are shown in full, including starts and ends near home (an accepted decision). Runs listed in `hidden` never appear anywhere.
 - **Time:** "today", streaks and relative times are computed in America/Toronto (`TZ_HOME`), so every visitor sees the same answer.
-- **Pages:** the pages planned are Home, PRs, Races and run detail, Training, Routes, and Year in review. Home, PRs, Races, Training and a page per run exist today, and the nav lists only pages that exist.
+- **Pages:** the pages planned are Home, Records, Races and run detail, Training, Routes, and Year in review. Home, Records (`/prs/`), Races, Training and a page per run exist today, and the nav lists only pages that exist: a bottom tab bar on phones (at most 5 tabs), a top bar from 720 px.
 
 ## Brand Commitments
 - **Name:** the header shows "David Zhou".
-- **Visual standard (chosen 2026-12-07):** the category-standard running dashboard, at the craft level of Strava, COROS Training Hub and Garmin Connect. Their polish is the bar, but none of their branding is used (no Strava orange, no logos).
-- **Voice:** training-log technical. Use coach-sheet terseness: paces, splits and the abbreviations runners know (min/km, HM, M, PR, LT), with no hype and no exclamation marks.
+- **Visual standard (redesign, 2026-12-07):** the craft level of athlete apps such as Smashrun and intervals.icu, in the site's own world, Night Track: a floodlit blue track with headline numbers in lanes, dark-first with a pale light scheme. Colour always means something: green easy, amber steady, red race pace. None of any app's branding is used (no Strava orange, no logos).
+- **Voice:** plain language for non-runners. Say "half marathon", "fastest stretch of a longer run", "personal record"; when a runner's term is needed (PR, pace /km), explain it once in a short sentence. Third person in page copy. Still no hype and no exclamation marks.
 
 ## Evidence on Hand
 - **Runs:** 724 runs from 2024-01 to now, in `data/runs/<year>/*.json`, with splits, best efforts, HR and pace series, and the encoded route.
