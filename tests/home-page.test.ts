@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { calendar } from '../lib/home.ts';
 import { loadSite } from '../lib/site.ts';
+import { time } from '../src/format.ts';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const site = loadSite(repo, { tz: 'America/Toronto' });
@@ -93,21 +94,22 @@ test('the weekly chart has 52 <title> elements', () => {
   assert.equal(titles(fig).length, 52);
 });
 
-const LABELS = ['1K', 'Mile', '5K', '10K', 'Half', 'Marathon'];
+// Approved by the user 2026-12-08: only 1500 m, 5K, 10K and the half (was 1K, Mile, 5K, 10K, Half, Marathon).
+const LABELS = ['1500 m', '5K', '10K', 'Half'];
 const strip = () => {
   const ul = block('ul', classes('pr-strip'));
   assert.ok(ul, 'no <ul class="pr-strip">');
   return [...ul.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => text(m[1]!));
 };
 
-test('the PR strip lists 1K, Mile, 5K, 10K, Half, Marathon in that order', () => {
+test('the PR strip lists 1500 m, 5K, 10K, Half in that order', () => {
   const items = strip();
-  assert.equal(items.length, 6);
+  assert.equal(items.length, 4);
   items.forEach((t, i) => assert.match(t, new RegExp(`(^|\\W)${LABELS[i]}(\\W|$)`), `item ${i}: ${t}`));
 });
 
-test('the PR strip shows no marathon time (—)', () => {
-  assert.ok(strip()[5]!.includes('—'), strip()[5]);
+test('the PR strip shows the all-efforts record time for each distance', () => {
+  for (const [i, k] of (['1500m', '5k', '10k', 'HM'] as const).entries()) assert.ok(strip()[i]!.includes(time(site.prs.all[k]!.time_s)), `${k}: ${strip()[i]}`);
 });
 
 test('data/overrides.json ignores the glitchy efforts', () => {

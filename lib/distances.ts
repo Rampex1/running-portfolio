@@ -11,3 +11,9 @@ export const DISTANCES: Distance[] = [
   { key: 'HM', m: 21097.5, bestEffort: true, raceTarget: true },
   { key: 'M', m: 42195, bestEffort: true, raceTarget: true },
 ];
+
+// The distances the site shows (his choice, 2026-12-08): 1500 m, 5K, 10K and the half. Records are still derived for every
+// distance in DISTANCES; pages filter with SHOWN, and shown() keeps only those keys of a PR map.
+export const SHOWN: DistanceKey[] = ['1500m', '5k', '10k', 'HM'];
+export const shown = <T>(prs: Partial<Record<DistanceKey, T>>): Partial<Record<DistanceKey, T>> =>
+  Object.fromEntries(Object.entries(prs).filter(([k]) => SHOWN.includes(k as DistanceKey))) as Partial<Record<DistanceKey, T>>;

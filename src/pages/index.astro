@@ -4,8 +4,7 @@
 // words for non-runners.
 import Base from '../layouts/Base.astro';
 import { daysUntil, relative } from '../scripts/clock.ts';
-import { LABEL, day, km, pace, time } from '../format.ts';
-import type { Step } from '../../lib/derive.ts';
+import { day, km, pace, time } from '../format.ts';
 import { BASE, TZ, site } from '../site.ts';
 import { LEVELS, heatmap, weeklyBars, ytdCurve } from '../charts.ts';
 import { calendar, routeShape, weekly, yearToDate } from '../../lib/home.ts';
@@ -18,27 +17,19 @@ const last = site.lastRun;
 const year = site.today.slice(0, 4);
 
 // The strip leads with the all-efforts PR, labelled by where it came from; a GPS effort also shows the race PR.
-const STRIP: { key: DistanceKey; label: string; plain: string }[] = [
-  { key: '1k', label: '1K', plain: '1 km' },
-  { key: '1mi', label: 'Mile', plain: '1.6 km' },
-  { key: '5k', label: '5K', plain: '5 km' },
-  { key: '10k', label: '10K', plain: '10 km' },
+// The four distances he wants shown (lib/distances.ts SHOWN).
+const STRIP: { key: DistanceKey; label: string; plain?: string }[] = [
+  { key: '1500m', label: '1500 m' },
+  { key: '5k', label: '5K' },
+  { key: '10k', label: '10K' },
   { key: 'HM', label: 'Half marathon', plain: '21.1 km' },
-  { key: 'M', label: 'Marathon', plain: '42.2 km' },
 ];
 const metres = (k: DistanceKey) => DISTANCES.find((d) => d.key === k)!.m;
 const kmh = (k: DistanceKey, s: number) => (metres(k) / s) * 3.6;
 const fastest = Math.max(...STRIP.map(({ key }) => (site.prs.all[key] ? kmh(key, site.prs.all[key]!.time_s) : 0)));
 const HOW = { race: 'In a race', official: 'Official race result', effort: 'Fastest stretch of a longer run' } as const;
-// A record from the last 30 days is new and gets a badge. One outside the strip (the 1500 m) gets its own line.
+// A record from the last 30 days is new and gets a badge.
 const fresh = (date: string) => Date.parse(`${site.today}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`) <= 30 * 86_400_000;
-const names = new Map(site.runs.map((r) => [r.id, r.name ?? 'a run']));
-const newest = DISTANCES.filter((d) => !STRIP.some((x) => x.key === d.key))
-  .map((d) => ({ key: d.key, step: site.progression.all[d.key]?.at(-1) }))
-  .filter((x): x is { key: DistanceKey; step: Step } => !!x.step && fresh(x.step.date))
-  .sort((x, y) => y.step.date.localeCompare(x.step.date))
-  .map((x) => ({ ...x, what: x.step.run_id ? names.get(x.step.run_id)! : site.overrides.prs?.find((p) => p.distance === x.key && p.date === x.step.date)?.event ?? 'official result' }))[0];
-
 // The goal, in words: "1 hour 16 minutes".
 const spoken = (s: number) => {
   const h = Math.floor(s / 3600);
@@ -121,9 +112,6 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
 
   <section class="card bests" aria-labelledby="pr-strip">
     <h2 id="pr-strip">Personal bests <a class="label" href={`${BASE}prs/`}>All records →</a></h2>
-    {newest && (
-      <p class="new-line"><span class="badge new">New</span> {LABEL[newest.key]} in {time(newest.step.time_s)}: {newest.what}, {day(newest.step.date)}</p>
-    )}
     <ul class="pr-strip">
       {STRIP.map(({ key, label, plain }) => {
         const pr = site.prs.all[key];
@@ -131,7 +119,7 @@ const share = (k: 'easy' | 'tempo' | 'race') => (bands && bandTotal ? (100 * ban
         const isNew = pr && fresh(pr.date);
         return (
           <li class={pr ? undefined : 'blank'}>
-            <p class="pr-dist"><span>{label}</span>{!/^\d+K$/.test(label) && <span class="label">{plain}</span>}{isNew && <span class="badge new">New</span>}</p>
+            <p class="pr-dist"><span>{label}</span>{plain && <span class="label">{plain}</span>}{isNew && <span class="badge new">New</span>}</p>
             <span class="pr-time">{pr ? time(pr.time_s) : '—'}</span>
             {pr ? (
               <p class="how">{HOW[pr.source]}, {pr.run_id ? <a href={`${BASE}runs/${pr.run_id}/`}>{day(pr.date)}</a> : day(pr.date)}{pr.source === 'effort' && race && ` · best race ${time(race.time_s)}`}</p>

@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { equivalence } from '../lib/derive.ts';
-import { DISTANCES, type DistanceKey } from '../lib/distances.ts';
+import { DISTANCES as ALL, SHOWN, shown, type DistanceKey } from '../lib/distances.ts';
 import { loadSite } from '../lib/site.ts';
 import { day, delta, pace, pct, time } from '../src/format.ts';
 
@@ -17,6 +17,8 @@ const repo = fileURLToPath(new URL('..', import.meta.url));
 const site = loadSite(repo, { tz: 'America/Toronto' });
 const PRS_URL = '/running-portfolio/prs/';
 const MODES = ['all', 'races'] as const;
+// Approved by the user 2026-12-08: the page lists only the SHOWN distances (1500 m, 5K, 10K, half), was every distance.
+const DISTANCES = ALL.filter((d) => SHOWN.includes(d.key));
 const LABEL: Record<DistanceKey, string> = { '1500m': '1500 m', '1k': '1K', '1mi': 'Mile', '5k': '5K', '10k': '10K', HM: 'Half', M: 'Marathon' };
 const SOURCE = { race: 'Race', official: 'Official', effort: 'GPS effort' } as const;
 let out = '';
@@ -188,12 +190,8 @@ for (const mode of MODES) {
   });
 }
 
-test('races: the 1k row shows — (no race or official 1k on today’s data)', () => {
-  assert.equal(site.prs.races['1k'], undefined, 'data now has a races-mode 1k PR; pick another row');
-  assert.ok(site.prs.all['1k'], 'data has no all-efforts 1k PR; pick another row');
-  const r = text(prRow('races', '1k'));
-  assert.ok(r.includes('—'), r);
-  assert.ok(!hasTime(r, time(site.prs.all['1k'].time_s)), `races 1k shows the all-efforts time: ${r}`);
+test('distances outside SHOWN (1K, Mile, Marathon) have no row, chart or equivalence line', () => {
+  for (const d of ALL.filter((x) => !SHOWN.includes(x.key))) assert.ok(!dist(d.key).test(prs), `${d.key} is on the page`);
 });
 
 // ---- progression charts ----
@@ -257,7 +255,7 @@ for (const mode of MODES) {
 // ---- equivalence ----
 
 for (const mode of MODES) {
-  const eq = () => equivalence(site.prs[mode]);
+  const eq = () => equivalence(shown(site.prs[mode]));
 
   test(`${mode}: the equivalence table has one row per distance with a PR, in DISTANCES order`, () => {
     const keys = tags(eqTable(mode), 'tr').filter((t) => 'data-distance' in t).map((t) => t['data-distance']);
@@ -330,7 +328,7 @@ const cell = (row: string, cls: string) => text(row.match(new RegExp(`<td\\b[^>]
 
 for (const mode of MODES) {
   test(`${mode}: each equivalence gap cell is actual minus predicted, as time and percent`, () => {
-    const eq = equivalence(site.prs[mode]);
+    const eq = equivalence(shown(site.prs[mode]));
     for (const d of DISTANCES) {
       const e = eq.byDistance[d.key];
       if (!e) continue;

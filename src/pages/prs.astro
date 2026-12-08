@@ -6,9 +6,12 @@ import Bib from '../components/Bib.astro';
 import { relative } from '../scripts/clock.ts';
 import { BASE, TZ, site } from '../site.ts';
 import { progression } from '../charts.ts';
-import { DISTANCES, type DistanceKey } from '../../lib/distances.ts';
+import { DISTANCES as ALL, SHOWN, shown, type DistanceKey } from '../../lib/distances.ts';
 import { equivalence, type Step } from '../../lib/derive.ts';
 import { LABEL, SOURCE, day, delta, pace, pct, time } from '../format.ts';
+
+// Only the distances he wants shown (lib/distances.ts SHOWN); the rest are still derived, just not listed.
+const DISTANCES = ALL.filter((d) => SHOWN.includes(d.key));
 
 const MODES = [
   { key: 'all', label: 'All efforts' },
@@ -26,7 +29,7 @@ const what = (key: DistanceKey, s: Step) =>
 
 // The lanes: the two headline race records and how many records fell this year (all efforts).
 const year = site.today.slice(0, 4);
-const thisYear = Object.values(site.progression.all).reduce((n, st) => n + st!.slice(1).filter((x) => x.date.startsWith(year)).length, 0); // a first record breaks none
+const thisYear = Object.values(shown(site.progression.all)).reduce((n, st) => n + st!.slice(1).filter((x) => x.date.startsWith(year)).length, 0); // a first record breaks none
 const lanes = [
   site.prs.races.HM && { num: time(site.prs.races.HM.time_s), label: 'half marathon (21.1 km)', sub: day(site.prs.races.HM.date) },
   site.prs.races['5k'] && { num: time(site.prs.races['5k'].time_s), label: '5 km', sub: day(site.prs.races['5k'].date) },
@@ -54,7 +57,7 @@ const lanes = [
   {MODES.map((m) => {
     const prs = site.prs[m.key];
     const prog = site.progression[m.key];
-    const eq = equivalence(prs);
+    const eq = equivalence(shown(prs));
     const withSteps = DISTANCES.filter((d) => prog[d.key]?.length);
     return (
       <div data-mode={m.key} class="mode">

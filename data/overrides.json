@@ -1,16 +1,54 @@
 {
   "prs": [
-    { "distance": "1500m", "time_s": 281, "date": "2025-10-26", "event": "Interfaculty meet" },
-    { "distance": "1500m", "time_s": 262, "date": "2026-12-05", "event": "1500m Time Trial" },
-    { "distance": "10k", "time_s": 2234, "date": "2026-04-18", "event": "Jean Drapeau 10k" }
+    {
+      "distance": "10k",
+      "time_s": 2234,
+      "date": "2026-04-18",
+      "event": "Jean Drapeau 10k"
+    },
+    {
+      "distance": "1500m",
+      "time_s": 281,
+      "date": "2025-10-26",
+      "event": "Interfaculty meet"
+    },
+    {
+      "distance": "1500m",
+      "time_s": 262,
+      "date": "2026-12-05",
+      "event": "1500m Time Trial"
+    },
+    {
+      "distance": "HM",
+      "time_s": 4769,
+      "date": "2025-04-26",
+      "event": "MONTREAL 21k"
+    }
   ],
-  "upcoming": { "name": "BMO Vancouver Half Marathon", "date": "2027-05-02", "distance": "HM", "goal_s": 4560 },
+  "upcoming": {
+    "name": "BMO Vancouver Half Marathon",
+    "date": "2027-05-02",
+    "distance": "HM",
+    "goal_s": 4560
+  },
   "races": {
-    "add": ["import-16257802113", "coros-482241190696092148"]
+    "add": [
+      "import-16257802113",
+      "coros-482241190696092148"
+    ]
   },
   "ignore_efforts": [
-    { "run": "import-16783410756", "distance": "1k" },
-    { "run": "import-16257802113", "distance": "1k" },
-    { "run": "import-16809179233", "distance": "M" }
+    {
+      "run": "import-16783410756",
+      "distance": "1k"
+    },
+    {
+      "run": "import-16257802113",
+      "distance": "1k"
+    },
+    {
+      "run": "import-16809179233",
+      "distance": "M"
+    }
   ]
 }
