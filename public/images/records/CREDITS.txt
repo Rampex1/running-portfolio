@@ -1,9 +1,9 @@
 Photos on the Records page, from Wikimedia Commons, resized and cropped to 16:9 (960 or 1200 px wide) and converted to WebP.
 The cropped versions are shared under the same licences.
 
-1500m.webp  "Tomlinson Fieldhouse, McGill University, May 29, 2023.jpg" by D. Benjamin Miller, CC0 (public domain)
-            https://commons.wikimedia.org/wiki/File:Tomlinson_Fieldhouse,_McGill_University,_May_29,_2023.jpg
-            https://creativecommons.org/publicdomain/zero/1.0/
+1500m.webp  "Cornell Community Centre indoor running track 2025.jpg" by Canmenwalker, CC BY 4.0
+            https://commons.wikimedia.org/wiki/File:Cornell_Community_Centre_indoor_running_track_2025.jpg
+            https://creativecommons.org/licenses/by/4.0
 5k.webp     "Marathon Montreal - 29.JPG" by Jeangagnon, CC BY-SA 3.0
             https://commons.wikimedia.org/wiki/File:Marathon_Montreal_-_29.JPG
             https://creativecommons.org/licenses/by-sa/3.0
