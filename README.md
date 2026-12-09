@@ -2,6 +2,20 @@
 
 A personal running site that updates itself from COROS. The design lives locally in `research/design/running-portfolio.md` (not committed).
 
+## Screenshots
+
+**Home:** distance this year against last year, personal bests, the latest run, and how my running time splits between easy, threshold and interval. Each run is labelled by a classifier trained on 703 runs labelled from my own training notes (88 % cross-validated accuracy; `lib/workouts.ts`, `scripts/label-workouts.ts`).
+
+![Home](docs/screenshots/home.png)
+
+**Records:** the progression of each record, and predicted times from a curve fitted to my own records and GPS best efforts, shifted so that no prediction is slower than its record (`predictedTimes` in `lib/derive.ts`).
+
+![Records](docs/screenshots/records.png)
+
+**Training:** my coach's plan as a month calendar, each day labelled and matched to the run I did. Hovering shows the session. Plans are pasted into `/plan/`, and Claude reads them into sessions (`scripts/plan.ts`, `.github/workflows/plan.yml`).
+
+![Training](docs/screenshots/training.png)
+
 ## Site
 
 https://rampex1.github.io/running-portfolio/ — built by Astro from `data/` (GitHub Pages). It is deployed:
@@ -49,6 +63,7 @@ npm run typecheck   # tsc --noEmit
 | Secret | `COROS_TOKEN_JSON` | The CLI's token file, set by the runbook below and rotated by CI |
 | Secret | `SECRETS_PAT` | Fine-grained PAT: this repo only, **Secrets: read and write**, 1-year expiry (set a calendar reminder). Set with `gh secret set SECRETS_PAT --repo Rampex1/running-portfolio` |
 | Variable | `TZ_HOME` | Optional; default `America/Toronto` |
+| Secret | `ANTHROPIC_API_KEY` | Claude API key for the `plan` workflow (reading a pasted training plan). Set with `gh secret set ANTHROPIC_API_KEY -R Rampex1/running-portfolio` |
 | Secret | `PRIVATE_ZONES` | Only if `privacy.json` is `{"routes":"hidden"}`: the contents of `.private/zones.json` |
 
 ## Re-login runbook
