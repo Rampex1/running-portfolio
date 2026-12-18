@@ -27,8 +27,6 @@ ul, ol { padding: 0; list-style: none; }
 .site-id { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .site-name { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1rem; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
 .mark { width: 26px; height: 26px; flex: none; }
-.mark rect { fill: var(--brand); }
-.mark path { fill: none; stroke: var(--on-brand); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .site-nav ul { display: flex; }
 .site-nav a { display: flex; align-items: center; text-decoration: none; color: var(--text-muted); font-weight: 500; font-size: 0.875rem; border-radius: var(--radius-sm); transition: background-color 150ms ease-out, color 150ms ease-out; }
 .site-nav svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
