@@ -21,19 +21,23 @@ My watch app shows one run at a time. This site shows the bigger picture: how fa
 
 ## Screenshots
 
-**Home:** distance this year against last year, personal bests, the next race, and the latest run.
+**Home** — Year-to-date distance compared with last year, alongside my personal bests.
 
 ![Home](docs/screenshots/home.png)
 
-**Records:** how each record has improved over time.
+**Records** — How my fastest times have improved across four distances.
 
 ![Records](docs/screenshots/records.png)
 
-**Training:** my coach's plan for each day, beside the run I did.
+**Training** — A month of planned workouts, marked done or missed.
 
 ![Training](docs/screenshots/training.png)
 
-**Routes:** where I ran this year.
+**Stats** — Annual totals, a year of runs by workout type, and weekly distance.
+
+![Stats](docs/screenshots/stats.png)
+
+**Routes** — Outdoor mileage and GPS tracks from this year’s runs.
 
 ![Routes](docs/screenshots/routes.png)
 
