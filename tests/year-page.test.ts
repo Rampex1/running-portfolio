@@ -203,9 +203,8 @@ for (const year of site.years) {
 
 // ---- links in, and the JS budget ----
 
-// The links moved from Training's years table to a line on Home when Training became the calendar (2026-12-08).
-test("Home's year-in-review line links every /year/<YYYY>/ page, and each resolves to a built file", () => {
-  const f = path.join(out, 'index.html');
+test("Stats’ year-in-review line links every /year/<YYYY>/ page, and each resolves to a built file", () => {
+  const f = path.join(out, 'stats', 'index.html');
   const line = readFileSync(f, 'utf8').match(/<p class="year-links[^"]*"[\s\S]*?<\/p>/)?.[0];
   assert.ok(line, 'no <p class="year-links">');
   const hrefs = tags(line, 'a').map((a) => a.href);

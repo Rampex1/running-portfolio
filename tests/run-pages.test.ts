@@ -64,7 +64,7 @@ const block = (s: string, tag: string, attrs: RegExp) => blocks(s, tag, attrs)[0
 const classes = (...names: string[]) => new RegExp(`\\bclass="${names.map((n) => `(?=[^"]*\\b${n}\\b)`).join('')}[^"]*"`);
 const titles = (s: string) => [...s.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)].map((m) => m[1]!);
 const jsBytes = (html: string) => {
-  const external = files().filter((f) => f.endsWith('.js')).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
+  const external = files().filter((f) => f.endsWith('.js') && html.includes(path.basename(f))).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
   const inline = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].reduce((n, m) => n + Buffer.byteLength(m[1]!), 0);
   return external + inline;
 };

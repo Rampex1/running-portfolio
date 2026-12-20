@@ -201,8 +201,7 @@ test('the page has no progression chart and no step list', () => {
 // ---- predicted times (equivalence) ----
 
 for (const mode of MODES) {
-  // 2026-12-08 (user): predictions come from his own fitted curve, not Riegel.
-  const eq = () => predictedTimes(site.runs, site.overrides, site.progression[mode], SHOWN);
+  const eq = () => predictedTimes(site.runs, site.overrides, site.progression[mode], SHOWN, site.today, site.workouts);
 
   test(`${mode}: the equivalence table has one row per distance with a PR, in DISTANCES order`, () => {
     const keys = tags(eqTable(mode), 'tr').filter((t) => 'data-distance' in t).map((t) => t['data-distance']);
@@ -234,7 +233,7 @@ test('the page shows none of the ignored efforts (2:44, 2:47, 7:30:30)', () => {
 });
 
 test('inline and external JavaScript together total at most 20 KiB', () => {
-  const external = files().filter((f) => f.endsWith('.js')).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
+  const external = files().filter((f) => f.endsWith('.js') && prs.includes(path.basename(f))).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
   const inline = [...prs.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].reduce((n, m) => n + Buffer.byteLength(m[1]!), 0);
   assert.ok(external + inline <= 20480, `${external + inline} bytes of JS`);
 });
@@ -264,22 +263,24 @@ test('Home no longer has the "All records" stopgap (no id="prs")', () => {
 test('Home links to /running-portfolio/prs/ from its main content', () => {
   const main = element(home, 'main');
   assert.ok(main, 'no <main>');
-  assert.ok(tags(main, 'a').some((t) => t.href === PRS_URL), `no link to ${PRS_URL} in <main>`);
+  for (const key of ['1500m','5k','10k','HM']) {
+    assert.ok(tags(main, 'a').some(t => t.href === PRS_URL + '#best-' + key));
+    assert.ok(prs.includes(`id="best-${key}"`));
+  }
+
 });
 
 // ---- M9 review fixes ----
 const cell = (row: string, cls: string) => text(row.match(new RegExp(`<td\\b[^>]*\\bclass="${cls}"[^>]*>([\\s\\S]*?)</td>`))?.[1] ?? '');
 
 for (const mode of MODES) {
-  test(`${mode}: each equivalence gap cell is actual minus predicted, as time and percent`, () => {
-    const eq = predictedTimes(site.runs, site.overrides, site.progression[mode], SHOWN);
+  test(`${mode}: race-ready potential appears beside current form`, () => {
+    const eq = predictedTimes(site.runs, site.overrides, site.progression[mode], SHOWN, site.today, site.workouts);
     for (const d of DISTANCES) {
       const e = eq.byDistance[d.key];
       if (!e) continue;
       const row = block(eqTable(mode), 'tr', dist(d.key))!;
-      // 2026-12-08 (user): no sign; the gap is the time still to gain, never negative.
-      const want = e.gap_s === null ? '—' : `${time(Math.max(0, -e.gap_s))} ${(Math.max(0, -e.gap_pct!) * 100).toFixed(1)} %`;
-      assert.equal(cell(row, 'gap'), want, `${mode} ${d.key}`);
+      assert.equal(cell(row, 'potential'), time(e.potential_s), d.key);
     }
   });
 

@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import { km } from '../format.ts';
+import { BASE, site } from '../site.ts';
+import { LEVELS, heatmap, weeklyBars } from '../charts.ts';
+import { calendar, weekly } from '../../lib/home.ts';
+import { KINDS } from '../../lib/workouts.ts';
+const year = site.today.slice(0, 4);
+import { places, placeShape } from '../../lib/routes.ts';
+
+const pl = places(site.runs);
+const W = 640;
+const cal = calendar(site.totals.byDay, site.today);
+// The grid shows whole weeks (up to 371 days); the heading total covers exactly the last 365 days.
+const since = new Date(Date.parse(`${site.today}T00:00:00Z`) - 364 * 86_400_000).toISOString().slice(0, 10);
+const yearKm = cal.weeks.flat().reduce((n, d) => n + (d && d.date >= since ? d.km : 0), 0);
+const weeks = weekly(site.totals.byWeek, site.today);
+
+// Time in each kind of run over the same 365 days (lib/workouts.ts, from his notes on each run).
+const kindTotal = site.kinds.easy + site.kinds.interval + site.kinds.threshold;
+const share = (k: keyof typeof site.kinds) => (kindTotal ? (100 * site.kinds[k]) / kindTotal : 0);
+const complete = weeks.slice(-13,-1);
+const trends = (['distance_m','runs','moving_s'] as const).map(key => complete.map(w => site.totals.byWeek[w.week]?.[key] ?? 0));
+---
+<Base title="Stats · David Zhou" description="Running totals, training mix, routes and year in review.">
+  <h1 class="page-title">Stats</h1>
+  <dl class="ov-stats" data-trends={JSON.stringify(trends)}>
+    <div class="tile"><dt>Distance in {year}</dt><dd class="num">{km(site.totals.ytd.distance_m,0)}<span class="unit">km</span></dd></div>
+      <div class="tile"><dt>Runs in {year}</dt><dd class="num">{site.totals.ytd.runs.toLocaleString('en-US')}</dd></div>
+      <div class="tile"><dt>Hours in {year}</dt><dd class="num">{Math.round(site.totals.ytd.moving_s / 3600).toLocaleString('en-US')}</dd></div>
+  </dl>
+  <section class="card" aria-labelledby="calendar">
+    <h2 id="calendar">Every run, last 12 months <span class="label">{Math.round(yearKm).toLocaleString('en-US')} km</span></h2>
+    <div class="scroll" tabindex="0" aria-label="Daily effort chart, scrollable">
+      <figure class="chart heatmap" aria-label="How hard each day was, last 12 months"><Fragment set:html={heatmap(cal, site.effort)} /></figure>
+    </div>
+    <p class="legend label" aria-hidden="true">
+      {LEVELS.map((l) => <span class="key"><span class="swatch" style={`background:${l.color}`}></span>{l.label}</span>)}
+    </p>
+  </section>
+
+  <section class="card" aria-labelledby="weekly">
+    <h2 id="weekly">Distance per week</h2>
+    <div class="scroll" tabindex="0" aria-label="Weekly distance chart, scrollable">
+      <figure class="chart weekly" aria-label="Kilometres per week, last 52 weeks"><Fragment set:html={weeklyBars(weeks)} /></figure>
+    </div>
+  </section>
+  <div class="stat-pair">
+      {kindTotal > 0 && (
+        <section class="card" aria-labelledby="zones">
+          <h2 id="zones">Easy or hard? <span class="label">last 12 months</span></h2>
+          <div class="band-list">
+            {KINDS.map((z) => (
+              <div class="band" data-band={z.key}>
+                <div class="band-head"><span class="band-name">{z.label}</span></div>
+                <div class="band-row">
+                  <span class="band-bar" aria-hidden="true"><span style={`width:${share(z.key).toFixed(1)}%`}></span></span>
+                  <span class="band-pct">{Math.round(share(z.key))} %</span>
+                  <span class="label">{(site.kinds[z.key] / 3600).toFixed(0)} h</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    {pl.places.length > 0 && (
+      <section class="card places" aria-labelledby="places">
+        <h2 id="places">Where I run</h2>
+        <div class="place-list">
+          {pl.places.map((p) => {
+            const shape = placeShape(p.runs.map((r) => r.route), W, 8, 1);
+            return (
+              <figure class="place" >
+                <svg viewBox={`0 0 ${shape.w} ${shape.h}`} width={shape.w} height={shape.h}>{shape.paths.map((d) => <path d={d} />)}</svg>
+                <p class="label">{p.runs.length} {p.runs.length === 1 ? 'run' : 'runs'}</p>
+              </figure>
+            );
+          })}
+        </div>
+      </section>
+    )}
+  </div>
+  <p class="year-links label">Year in review: {[...site.years].reverse().map((y, i) => <>{i > 0 && ' · '}<a href={`${BASE}year/${y}/`}>{y}</a></>)}</p>
+  <script src="../scripts/stats.js"></script>
+</Base>

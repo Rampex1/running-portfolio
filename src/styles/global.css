@@ -175,8 +175,6 @@ tbody th { font-size: var(--step-0); color: var(--text); font-weight: 400; text-
 .chart svg { display: block; }
 .chart text { fill: var(--text-muted); }
 .chart [aria-label='y-grid'] line, .chart line[stroke-opacity] { stroke: var(--line); stroke-opacity: 1; }
-.chart .avg path, .chart path.avg { stroke: var(--text); }
-.chart .avg-halo path, .chart path.avg-halo { stroke: var(--surface); }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; }
 .legend .key { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { width: 11px; height: 11px; border-radius: 3px; background: var(--chart-ink); }
@@ -391,3 +389,13 @@ ul.years a[aria-current='page'] { background: var(--surface); color: var(--text)
 .plan-status[data-state='error'] { color: var(--accent); }
 .plan-weeks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .plan-weeks li { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--step--1); }
+
+.week-detail { display: block; margin-top: 12px; }
+.chart.heatmap rect, .legend .swatch { outline: 1px solid color-mix(in srgb, var(--text) 20%, transparent); outline-offset: -1px; }
+.heatmap rect[fill="#ff727b"] { rx: 50%; ry: 50%; }
+.legend .key:last-child .swatch { border-radius: 50%; }
+.equivalence .potential { font-weight: 600; }
+@media (max-width: 560px) {
+  .equivalence thead th { white-space: normal; line-height: 1.25; }
+  .equivalence :is(td, th) { font-size: 12px; padding-inline: 3px; }
+}

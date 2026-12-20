@@ -28,9 +28,17 @@ export function loadSite(root: string, opts: { tz: string; now?: Date }) {
   const json = <T>(f: string, empty: T): T => (existsSync(join(root, f)) ? JSON.parse(readFileSync(join(root, f), 'utf8')) : empty);
   const workouts = { ...json<Record<string, Workout>>('data/workouts.json', {}) };
   const model = json<Model | null>('data/workout-model.json', null);
-  if (model) for (const r of runs) if (r.source !== 'import') { const k = predict(model, r); if (k !== 'easy') workouts[r.id] = k; }
-  const since = new Date(Date.parse(`${today}T00:00:00Z`) - 364 * 86_400_000).toISOString().slice(0, 10);
   const hand = json<Record<string, string>>('data/workout-labels.json', {}); // hand labels; 'race' keeps a run off the card
+  for (const r of runs) {
+    const label = hand[r.id];
+    if (label === 'easy') delete workouts[r.id];
+    else if (label === 'interval' || label === 'threshold') workouts[r.id] = label;
+    else if (model && r.source !== 'import' && label !== 'race' && !isRace(r, overrides)) {
+      const predicted = predict(model, r);
+      if (predicted !== 'easy') workouts[r.id] = predicted;
+    }
+  }
+  const since = new Date(Date.parse(`${today}T00:00:00Z`) - 364 * 86_400_000).toISOString().slice(0, 10);
   const raceIds = new Set(runs.filter((r) => isRace(r, overrides) || hand[r.id] === 'race').map((r) => r.id));
   return {
     today,

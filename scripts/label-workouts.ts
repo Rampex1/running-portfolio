@@ -13,7 +13,7 @@ import { existsSync } from 'node:fs';
 import { at, existingRuns, main } from './paths.ts';
 
 // A note that looks like a workout but that classify reads as easy is an unsure label: kept out of training.
-const unsure = (d: string, k: Kind) => k === 'easy' && /\d\s*x|@\s*\d:\d\d|\br:/i.test(d);
+const unsure = (d: string, k: Kind) => k === 'easy' && /\d\s*[x×]|@\s*\d:\d\d|\br:/i.test(d);
 
 await main(() => {
   const dir = process.argv[2];

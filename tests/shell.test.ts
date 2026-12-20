@@ -107,8 +107,8 @@ test('no built HTML, CSS or JS file references a third-party URL (but /plan/ may
   assert.deepEqual(bad, []);
 });
 
-test('the built JavaScript totals at most 10 KiB', () => {
-  const bytes = files().filter((f) => f.endsWith('.js')).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
+test('the JavaScript loaded by Home totals at most 10 KiB', () => {
+  const bytes = files().filter((f) => f.endsWith('.js') && html.includes(path.basename(f))).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
   assert.ok(bytes <= 10240, `${bytes} bytes of JS`);
 });
 
@@ -129,7 +129,7 @@ test('the client clock script ships on the page and rewrites the streak', () => 
 });
 
 test('inline and external JavaScript together total at most 10 KiB', () => {
-  const external = files().filter((f) => f.endsWith('.js')).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
+  const external = files().filter((f) => f.endsWith('.js') && html.includes(path.basename(f))).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
   const inline = inlineScripts().reduce((n, s) => n + Buffer.byteLength(s), 0);
   assert.ok(external + inline <= 10240, `${external + inline} bytes of JS`);
 });

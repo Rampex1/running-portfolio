@@ -15,15 +15,13 @@ const dateLabel = (date: string, opts: Intl.DateTimeFormatOptions) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' });
 const km1 = (km: number) => km.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-// Opacity steps for a day's distance; a rest day still shows as a faint cell.
-// Every running step is at least 3:1 against the card in both themes (WCAG 1.4.11); a rest day is only a faint slot.
-// The calendar is shaded by how hard each day was (its hardest run), not by distance.
+// Use the same categorical colours for calendar cells and legend.
 export const LEVELS = [
-  { key: 'rest', label: 'Rest', opacity: 0.07 },
-  { key: 'easy', label: 'Easy', opacity: 0.32 },
-  { key: 'threshold', label: 'Threshold', opacity: 0.58 },
-  { key: 'interval', label: 'Interval', opacity: 0.8 },
-  { key: 'race', label: 'Race', opacity: 1 },
+  { key: 'rest', label: 'Rest', color: '#8596aa33' },
+  { key: 'easy', label: 'Easy', color: '#469787' },
+  { key: 'threshold', label: 'Threshold', color: '#e7b65f' },
+  { key: 'interval', label: 'Interval', color: '#ae98e2' },
+  { key: 'race', label: 'Race', color: '#ff727b' },
 ] as const;
 const dayKm = (km: number) => (km >= 0.05 ? `${km1(km)} km` : km > 0 ? '<0.1 km' : 'rest');
 
@@ -48,8 +46,7 @@ export function heatmap(cal: { weeks: Day[][]; months: { col: number; label: str
       Plot.cell(cells, {
         x: 'c',
         y: 'r',
-        fill: 'currentColor',
-        fillOpacity: (d: { level: { opacity: number } }) => d.level.opacity,
+        fill: (d: (typeof cells)[number]) => d.level.color,
         inset: 1,
         rx: 2,
         title: (d: { date: string; km: number; level: { key: string; label: string } }) => `${dateLabel(d.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '')} · ${d.level.key === 'rest' ? 'rest' : `${d.level.label.toLowerCase()} · ${dayKm(d.km)}`}`,
@@ -58,17 +55,13 @@ export function heatmap(cal: { weeks: Day[][]; months: { col: number; label: str
   }).outerHTML;
 }
 
-type Week = { monday: string; km: number; avg4: number };
+type Week = { monday: string; km: number };
 
-// The last week is the current, unfinished one: its bar shows the distance so far, and the 4-week line stops before it.
+// The last bar shows the current week so far.
 export function weeklyBars(weeks: Week[]): string {
   const ticks = weeks.filter((w, i) => i > 0 && w.monday.slice(5, 7) !== weeks[i - 1]!.monday.slice(5, 7)).map((w) => w.monday); // first week of each month
-  const top = Math.max(...weeks.map((w) => Math.max(w.km, w.avg4)));
-  const last = weeks.length - 1;
-  const title = (w: Week, i: number) =>
-    i === last
-      ? `This week so far · ${km1(w.km)} km`
-      : `Week of ${dateLabel(w.monday, { day: 'numeric', month: 'short', year: 'numeric' })} · ${km1(w.km)} km · 4-wk avg ${km1(w.avg4)} km`;
+  const top = Math.max(1, ...weeks.map((w) => w.km));
+  const title = (w: Week) => `Week of ${dateLabel(w.monday, { day: 'numeric', month: 'short', year: 'numeric' })} · ${km1(w.km)} km`;
   return Plot.plot({
     document,
     width: weeks.length * 16 + 40,
@@ -82,8 +75,6 @@ export function weeklyBars(weeks: Week[]): string {
     marks: [
       Plot.barY(weeks.slice(0, -1), { x: 'monday', y: 'km', fill: 'currentColor', fillOpacity: 0.55, ariaHidden: true }),
       Plot.barY(weeks.slice(-1), { x: 'monday', y: 'km', fill: 'currentColor', fillOpacity: 0.25, ariaHidden: true }), // in progress
-      Plot.lineY(weeks.slice(0, -1), { x: 'monday', y: 'avg4', stroke: 'currentColor', strokeWidth: 5, className: 'avg-halo', ariaHidden: true }),
-      Plot.lineY(weeks.slice(0, -1), { x: 'monday', y: 'avg4', stroke: 'currentColor', strokeWidth: 2, className: 'avg', ariaHidden: true }),
       // Full-height transparent hit areas carry the titles, so a short or empty week can still be hovered or tapped.
       Plot.barY(weeks, { x: 'monday', y: () => top, fill: 'currentColor', fillOpacity: 0, title }),
     ],

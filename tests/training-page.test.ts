@@ -64,10 +64,10 @@ const day = (html: string, date: string) => html.match(new RegExp(`<li[^>]*data-
 const attr = (s: string, a: string) => s.match(new RegExp(`\\b${a}="([^"]*)"`))?.[1];
 const resolves = (href: string) => existsSync(path.join(out, href.replace(BASE, ''), 'index.html'));
 
-test('/training/ is the current month, with a link to add a plan and no old charts', () => {
+test('/training/ is the current month, without a link to add a plan and no old charts', () => {
   const html = page('training');
   assert.match(html, /<section[^>]*class="card cal"[^>]*data-month="\d{4}-\d{2}"/);
-  assert.ok(html.includes(`href="${BASE}plan/"`), 'no link to /plan/');
+  assert.ok(!html.includes(`href="${BASE}plan/"`));
   assert.doesNotMatch(html, /chart monthly|pace-hr|class="card bands"|<table class="years"/);
 });
 
@@ -132,23 +132,6 @@ test('previous and next month links resolve; a future month with a plan has a pa
 
 test('a month with no plan says so', () => {
   assert.match(text(page('training/2025-02')), /No plan this month/);
-});
-
-test('/plan/ is not indexed, lists the saved weeks newest first with a Remove button each, and has the form', () => {
-  const html = page('plan');
-  assert.match(html, /<meta name="robots" content="noindex"/);
-  assert.match(html, /<textarea id="text"/);
-  assert.deepEqual([...html.matchAll(/data-remove="([\d-]+)"/g)].map((m) => m[1]), ['2099-01-05', '2025-03-03']);
-});
-
-test("/plan/'s script starts the plan workflow on this repository and reaches no other host", () => {
-  const html = page('plan');
-  const hosts = new Set([...html.matchAll(/https?:\/\/([^/\s"'`<>()\\]+)/g)].map((m) => m[1]));
-  assert.deepEqual([...hosts].filter((h) => h !== 'rampex1.github.io'), ['api.github.com']);
-  assert.ok(html.includes('https://api.github.com/repos/Rampex1/running-portfolio/actions'));
-  assert.ok(html.includes('/workflows/plan.yml/dispatches'));
-  const script = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/g)!.join('');
-  assert.ok(script.length < 6000, `${script.length} bytes of inline script`);
 });
 
 test('the Training tab is current on every calendar page', () => {

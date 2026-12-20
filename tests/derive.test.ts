@@ -870,41 +870,93 @@ test('raceStep: the races-mode step a race set, and whether it is still current'
   assert.equal(derive.raceStep(c, o, prProgression([c], o, 'races'))!.step.source, 'official');
 });
 
-// ---- predictedTimes (2026-12-08, user: "train an actual model", then "surely my predicted is faster than my PB") ----
-{
-  const law = (m: number) => 180 * (m / 1000) ** 1.08; // a runner whose bests follow one power law exactly
-  const rec = (date: string, time_s: number) => [{ date, time_s, run_id: null, source: 'race' as const, delta_s: null }];
-  const efforts = [on('2026-03-01', { best_efforts: { '1k': law(1000) } }), on('2026-03-02', { best_efforts: { '1mi': law(1609.344), '10k': law(10000) } })];
+// Predictions use every recent race, even when it did not set a record.
+test('a newer slower 5K outweighs an older record, without counting its watch time twice', () => {
+  const o = { prs: [{ date: '2026-01-01', distance: '5k' as const, time_s: 1000 }] };
+  const runs = [on('2026-01-01', { name: 'First 5K', distance_m: 5000, elapsed_s: 1020 }),
+    on('2026-04-01', { name: 'Spring 5K', distance_m: 5000, elapsed_s: 1060 })];
+  const prog = prProgression(runs, o, 'races');
+  const e = derive.predictedTimes(runs, o, prog, ['5k'], '2026-04-01', {}).byDistance['5k']!;
+  assert.equal(e.actual_s, 1000);
+  assert.equal(e.predicted_s, 1040);
+  assert.equal(e.potential_s, 1000);
+});
 
-  test('predictedTimes: a runner on an exact power law is predicted exactly', () => {
-    const prog = { '5k': rec('2026-05-01', law(5000)), HM: rec('2026-06-01', law(21097.5)) };
-    const e = derive.predictedTimes(efforts, {}, prog, ['5k', 'HM']).byDistance;
-    assert.ok(Math.abs(e['5k']!.predicted_s! - law(5000)) < 0.5, String(e['5k']!.predicted_s));
-    assert.ok(Math.abs(e.HM!.predicted_s! - law(21097.5)) < 0.5, String(e.HM!.predicted_s));
-    assert.ok(Math.abs(e['5k']!.gap_s!) < 0.5 && Math.abs(e['5k']!.gap_pct!) < 0.001);
-  });
+test('predictions ignore future, hidden, non-race and stale performances', () => {
+  const o = { hidden: ['hidden'], prs: [{ date: '2024-01-01', distance: '5k' as const, time_s: 1000 }] };
+  const runs = [on('2026-01-01', { id: 'hidden', name: 'First 5K', distance_m: 5000 }),
+    on('2026-04-01', { name: 'Spring 5K', distance_m: 5000 }),
+    on('2026-01-01', { best_efforts: { '5k': 900 } })];
+  const e = derive.predictedTimes(runs, o, prProgression(runs, o, 'races'), ['5k'], '2026-02-01', {});
+  assert.deepEqual(e.byDistance['5k'], { actual_s: 1000, predicted_s: null, potential_s: 1000 });
+});
 
-  // 2026-12-08 (user): a prediction is his potential, so it is never slower than the record it sits beside.
-  test('predictedTimes: never slower than a record, and equal to it at the strongest distance', () => {
-    const prog = { '5k': rec('2026-05-01', law(5000) * 1.04), '10k': rec('2026-05-02', law(10000) * 0.98), HM: rec('2026-06-01', law(21097.5) * 1.03) };
-    const e = derive.predictedTimes([], {}, prog, ['5k', '10k', 'HM']).byDistance;
-    for (const v of Object.values(e)) assert.ok(v!.predicted_s! <= v!.actual_s + 1e-9, JSON.stringify(v));
-    assert.ok(Math.abs(e['10k']!.gap_s!) < 1e-6, 'the strongest record is its own prediction');
-    assert.ok(e['5k']!.gap_s! < 0 && e.HM!.gap_s! < 0);
-  });
+test('an unusually slow finish does not dominate a projection from a competitive 10K', () => {
+  const o = { prs: [{ date: '2026-01-01', distance: '10k' as const, time_s: 2200 },
+    { date: '2026-01-20', distance: 'HM' as const, time_s: 8000 }] };
+  const e = derive.predictedTimes([], o, prProgression([], o, 'races'), ['HM'], '2026-02-01', {});
+  assert.deepEqual(Object.keys(e.byDistance), ['HM']);
+  assert.ok(Math.abs(e.byDistance.HM!.predicted_s! - riegel(2200, 10000, 21097.5)) < 0.01);
+});
 
-  test('predictedTimes: a faster GPS effort pulls the predictions down', () => {
-    const prog = { '5k': rec('2026-05-01', law(5000)), HM: rec('2026-06-01', law(21097.5)) };
-    const fast = on('2026-04-01', { best_efforts: { '1k': law(1000) * 0.9 } });
-    const a = derive.predictedTimes(efforts, {}, prog, ['5k']).byDistance['5k']!.predicted_s!;
-    const b = derive.predictedTimes([...efforts, fast], {}, prog, ['5k']).byDistance['5k']!.predicted_s!;
-    assert.ok(b < a, `${b} !< ${a}`);
-  });
+test('a training break changes current form without changing race-ready potential', () => {
+  const o = { prs: [{ date: '2026-12-05', distance: '1500m' as const, time_s: 262 }] };
+  const runs = [on('2026-11-20', { id: 'session' })];
+  const estimate = (date: string) => predicted(date).byDistance['1500m']!;
+  const predicted = (date: string) => derive.predictedTimes(runs, o, prProgression(runs, o, 'races'), ['1500m'], date, { session: 'interval' });
+  assert.equal(estimate('2026-12-10').predicted_s, 262);
+  assert.ok(estimate('2026-12-19').predicted_s! > 262);
+  assert.equal(estimate('2026-12-19').potential_s, 262);
+  assert.equal(estimate('2027-01-10').predicted_s, null);
+});
 
-  test('predictedTimes: with fewer than two distances there is no prediction; only the asked distances appear', () => {
-    const prog = { '5k': rec('2026-05-01', 1000) };
-    const e = derive.predictedTimes([], {}, prog, ['5k']).byDistance;
-    assert.deepEqual(Object.keys(e), ['5k']);
-    assert.deepEqual(e['5k'], { actual_s: 1000, predicted_s: null, gap_s: null, gap_pct: null });
-  });
-}
+test('one unusually fast record cannot pull race-ready form away from repeat performances', () => {
+  const o = { prs: [1000, 1000, 800].map((time_s, i) => ({ date: '2026-01-0' + (i + 1), distance: '5k' as const, time_s })) };
+  const e = derive.predictedTimes([], o, prProgression([], o, 'races'), ['5k'], '2026-01-04', {}).byDistance['5k']!;
+  assert.equal(e.actual_s, 800);
+  assert.equal(Math.round(e.predicted_s!), 1000);
+  assert.equal(e.potential_s, 800);
+});
+
+test('four-month potential uses sustained training and trend, independently of current form', () => {
+  const runs = Array.from({ length: 24 }, (_, i) => on(new Date(Date.UTC(2026, 11, 19 - 7 * i)).toISOString().slice(0, 10)));
+  const workouts = Object.fromEntries(runs.map(r => [r.id, 'threshold']));
+  const project = (times: number[], log = runs, kinds = workouts) => {
+    const prs = times.map((time_s, i) => ({ date: ['2026-01-01', '2026-07-01', '2026-12-01'][i]!, distance: '5k' as const, time_s }));
+    const prog = prProgression(log, { prs }, 'races');
+    return derive.predictedTimes(log, { prs }, prog, ['5k'], '2026-12-19', kinds).byDistance['5k']!;
+  };
+  const times = [1100, 1050, 1000];
+  const full = project(times);
+  assert.ok(full.potential_s < 1000 && full.potential_s > 1000 - 100 * 120 / 334);
+  assert.equal(project(times, runs, {}).potential_s, 1000);
+  assert.equal(project(times, runs, {}).predicted_s, full.predicted_s);
+  assert.ok(project(times, runs.slice(3)).potential_s > full.potential_s);
+  assert.ok(project(times, runs.map((r, i) => i < 12 ? { ...r, distance_m: 2500 } : r)).potential_s > full.potential_s);
+  assert.equal(project([1000, 1050, 1100]).potential_s, 1000);
+  assert.equal(project([1000]).potential_s, 1000);
+});
+
+test('other distances can support a projection without changing the actual record', () => {
+  const o = { prs: [{ date: '2026-01-01', distance: '10k' as const, time_s: 2300 },
+    { date: '2026-11-30', distance: '5k' as const, time_s: 1000 }] };
+  const row = derive.predictedTimes([], o, prProgression([], o, 'races'), ['10k'], '2026-12-01', {}).byDistance['10k']!;
+  assert.equal(row.actual_s, 2300);
+  assert.ok(row.potential_s < row.actual_s && row.potential_s <= row.predicted_s!);
+});
+
+test('a short comeback jog does not erase a three-week break, and normal training clears it', () => {
+  const o = { prs: [{ date: '2026-11-30', distance: '5k' as const, time_s: 1000 }] };
+  const before = Array.from({ length: 28 }, (_, i) => on(new Date(Date.UTC(2026, 10, 30 - i)).toISOString().slice(0, 10)));
+  const after = Array.from({ length: 14 }, (_, i) => on(new Date(Date.UTC(2026, 11, 21 + i)).toISOString().slice(0, 10)));
+  const short = on('2026-12-21', { distance_m: 1000 });
+  const workouts = Object.fromEntries([...before, ...after].filter((_, i) => i % 3 === 0).map(r => [r.id, 'interval']));
+  const estimate = (date: string, resumed: RunRecord[]) => derive.predictedTimes(
+    [...before, ...resumed], o, prProgression([], o, 'races'), ['5k'], date, workouts
+  ).byDistance['5k']!.predicted_s!;
+  const resting = estimate('2026-12-21', []);
+  const first = estimate('2026-12-21', [short]);
+  assert.ok(first <= resting && first > resting - 5);
+  assert.ok(estimate('2026-12-27', after) < first);
+  assert.equal(Math.round(estimate('2027-01-03', after)), 1000);
+});

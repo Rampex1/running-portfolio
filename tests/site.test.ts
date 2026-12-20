@@ -222,3 +222,12 @@ test('today is the local date in opts.tz at opts.now', () => {
 test('today in UTC at the same instant is the next day', () => {
   assert.equal(loadSite(root(), { tz: 'UTC', now: NOW }).today, '2026-12-08');
 });
+
+test('manual workout labels override imported and synced classifications, including easy', () => {
+  const dir = root([on('2026-12-01', { id: 'a' }), on('2026-12-02', { id: 'b', source: 'coros' })]);
+  writeFileSync(path.join(dir, 'data/workouts.json'), JSON.stringify({ a: 'interval' }));
+  writeFileSync(path.join(dir, 'data/workout-labels.json'), JSON.stringify({ a: 'easy', b: 'threshold' }));
+  const site = loadSite(dir, OPTS);
+  assert.deepEqual(site.effort, { '2026-12-01': 'easy', '2026-12-02': 'threshold' });
+  assert.deepEqual(site.workouts, { b: 'threshold' });
+});

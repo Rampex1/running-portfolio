@@ -31,7 +31,6 @@ const kindOf = (d: (typeof days)[number]) => d.plan?.kind ?? (d.runs.length ? si
       <h1 class="page-title">Training</h1>
       <p class="intro">My coach's plan for each day, beside the run I actually did.</p>
     </div>
-    <a class="button" href={`${BASE}plan/`}>Add plan</a>
   </div>
 
   <section class="card cal" aria-labelledby="cal-month" data-month={month}>
@@ -72,4 +71,5 @@ const kindOf = (d: (typeof days)[number]) => d.plan?.kind ?? (d.runs.length ? si
       d.firstElementChild.addEventListener('click', (e) => e.detail && matchMedia('(hover: hover)').matches && e.preventDefault());
     }
   </script>
+  <script src="../scripts/training.js"></script>
 </Base>

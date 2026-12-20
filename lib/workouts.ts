@@ -22,7 +22,7 @@ function reps(part: string): Rep | null {
     rest = rest.slice(more[0].length);
   }
   // Time before distance, so "17min @3:50" is never read as "17m in …".
-  const dur = rest.match(/^\s*(\d+(?:\.\d+)?)\s*(min|mins|'|s|sec)\b/) ?? (count ? null : rest.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*(min|s)\s*(?=@)/));
+  const dur = rest.match(/^\s*(\d+(?:\.\d+)?)\s*(mins?\b|s(?:ec)?\b|'(?!\d))/) ?? (count ? null : rest.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*(min|s)\s*(?=@)/));
   const dist = dur ? null : rest.match(/^\s*(\d+(?:\.\d+)?)\s*(km|k|m)\b/) ?? (count ? null : rest.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*(km|k|m)(?=\s*@|\s+in\b)/));
   if (!dist && !dur) return null;
   const m = dist ? Number(dist[1]) * (dist[2] === 'm' ? 1 : 1000) : undefined;
@@ -36,7 +36,7 @@ function reps(part: string): Rep | null {
 
 export function classify(description: string | null | undefined): Kind {
   if (!description) return 'easy';
-  const text = description.toLowerCase().replace(/\[strava:\/\/[^\]]*\]\S*/g, ' ');
+  const text = description.toLowerCase().replace(/×/g, 'x').replace(/[′’]/g, "'").replace(/\[strava:\/\/[^\]]*\]\S*/g, ' ');
   const work = { interval: 0, threshold: 0 };
   for (const part of text.split(/\n|\/|\+|;/)) {
     const r = reps(part);
@@ -66,8 +66,7 @@ export const KINDS = [
 ] as const;
 
 // ---- Classifier for runs with no notes (new COROS runs), trained on the note labels (scripts/label-workouts.ts) ----
-// Softmax regression over rep features from the 30 s pace buckets. 2026-12-08: 88% in 5-fold CV on 667 labelled runs,
-// 86% trained before March 2026 and tested after; the misses are mostly threshold vs interval.
+// Softmax regression over 30 s pace and heart-rate buckets. Retrain with scripts/label-workouts.ts after changing features.
 type Series = { pace_series: [number, number][]; hr_series: [number, number][]; moving_s: number; distance_m: number; sport: string };
 export type Model = { mu: number[]; sd: number[]; W: number[][] }; // W: one row per KINDS entry, bias last
 const ORDER = ['easy', 'threshold', 'interval'] as const;
@@ -96,21 +95,28 @@ export function features(r: Series): number[] {
   const paces = ps.map(([, p]) => p);
   const mean = sum(paces) / n;
   const reps = segs.filter((s) => s >= 60).sort((a, b) => a - b);
-  const hrs = r.hr_series.map(([, h]) => h).filter((h) => h > 60);
-  const hmax = Math.max(...hrs, 1);
+  const hrs = r.hr_series.map(([, h]) => h).filter((h) => h > 60).sort((a, b) => a - b);
+  const hmax = hrs.at(-1) ?? 1;
   return [
     sum(segs) / (n * 30), sum(segs) / 60, Math.max(0, ...segs) / 60, Math.max(0, ...loose) / 60,
     Math.log1p(bin(segs, 30, 120).length), Math.log1p(bin(segs, 120, LONG_S).length), Math.log1p(bin(segs, LONG_S, 600).length), Math.log1p(bin(segs, 600, Infinity).length),
     sum(bin(segs, 30, LONG_S)) / 60, sum(bin(segs, LONG_S, Infinity)) / 60, sum(bin(loose, LONG_S, Infinity)) / 60,
     (reps[reps.length >> 1] ?? 0) / 60, Math.log1p(reps.length),
     paces.filter((p) => p < 210).length / 2, Math.sqrt(sum(paces.map((p) => (p - mean) ** 2)) / n), r.moving_s / 3600, r.distance_m / 1000,
-    hrs.length ? hrs.filter((h) => h >= hmax * 0.92).length / hrs.length : 0, r.sport === 'treadmill' ? 1 : 0,
+    hrs.length ? hrs.filter((h) => h >= hmax * 0.92).length / hrs.length : NaN, r.sport === 'treadmill' ? 1 : 0,
+    hrs[Math.floor(hrs.length * 0.9)] ?? NaN, hrs[hrs.length >> 1] ?? NaN,
+    // A fast kilometre often ends before the four-minute threshold.
+    Math.log1p(bin(segs, 180, LONG_S).length),
   ];
 }
 
+// A missing sensor contributes the training mean (zero after standardisation), never a zero heart rate.
+const standardize = (x: number[], mu: number[], sd: number[]) =>
+  x.map((v, j) => Number.isNaN(v) ? 0 : (v - mu[j]!) / sd[j]!);
+
 export const predict = (m: Model, r: Series): Kind => kindOf(m, features(r));
 export function kindOf(m: Model, x: number[]): Kind {
-  const z = x.map((v, j) => (v - m.mu[j]!) / m.sd[j]!);
+  const z = standardize(x, m.mu, m.sd);
   const logits = m.W.map((w) => w[z.length]! + z.reduce((a, v, j) => a + v * w[j]!, 0));
   return ORDER[logits.indexOf(Math.max(...logits))]!;
 }
@@ -118,9 +124,10 @@ export function kindOf(m: Model, x: number[]): Kind {
 // Class-weighted softmax regression by full-batch gradient descent: deterministic, no dependencies.
 export function train(X: number[][], y: Kind[], { l2 = 1e-3, iters = 3000, rate = 0.3 } = {}): Model {
   const f = X[0]!.length;
-  const mu = Array.from({ length: f }, (_, j) => X.reduce((a, x) => a + x[j]!, 0) / X.length);
-  const sd = mu.map((m, j) => Math.sqrt(X.reduce((a, x) => a + (x[j]! - m) ** 2, 0) / X.length) || 1);
-  const Z = X.map((x) => x.map((v, j) => (v - mu[j]!) / sd[j]!));
+  const columns = Array.from({ length: f }, (_, j) => X.map(x => x[j]!).filter(Number.isFinite));
+  const mu = columns.map(values => values.reduce((a, v) => a + v, 0) / (values.length || 1));
+  const sd = mu.map((m, j) => Math.sqrt(columns[j]!.reduce((a, v) => a + (v - m) ** 2, 0) / (columns[j]!.length || 1)) || 1);
+  const Z = X.map((x) => standardize(x, mu, sd));
   const Y = y.map((k) => ORDER.indexOf(k));
   const weight = ORDER.map((_, c) => X.length / (ORDER.length * Math.max(1, Y.filter((v) => v === c).length)));
   const W = ORDER.map(() => Array<number>(f + 1).fill(0));

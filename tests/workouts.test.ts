@@ -96,3 +96,17 @@ test('dayEffort keeps the hardest run of each day: race > interval > threshold >
   const kind = { a: 'interval', b: 'easy', c: 'threshold', d: 'race', e: 'easy' } as const;
   assert.deepEqual(dayEffort(runs, (id) => kind[id as keyof typeof kind]), { '2026-05-01': 'interval', '2026-05-02': 'race', '2026-05-03': 'easy' });
 });
+
+test('minute shorthand and multiplication signs keep the four-minute boundary', () => {
+  assert.equal(classify("6 × 3' @3:15"), 'interval');
+  assert.equal(classify('4×4′ @3:40'), 'threshold');
+  assert.equal(classify('6 × 400m in 72'), 'interval');
+  assert.equal(classify('4 × 4’ @4:05'), 'easy');
+});
+
+test('pace still distinguishes workouts when the heart-rate sensor is missing', () => {
+  const m: Model = JSON.parse(readFileSync(new URL('../data/workout-model.json', import.meta.url), 'utf8'));
+  for (const k of ['easy', 'threshold', 'interval'] as const) {
+    assert.equal(predict(m, { ...run(k, 1), hr_series: [] }), k);
+  }
+});

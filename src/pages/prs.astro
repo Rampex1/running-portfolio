@@ -1,5 +1,5 @@
 ---
-// Records (R4): one card per record with its progression chart, then the predicted times (his own fitted curve, lib/derive.ts).
+// Records (R4): one card per record with its progression chart, then the predicted times (recent race estimates, lib/derive.ts).
 // Race results only; the chart replaced the race photo (his choice, 2026-12-08).
 import Base from '../layouts/Base.astro';
 import { relative } from '../scripts/clock.ts';
@@ -14,7 +14,7 @@ const DISTANCES = ALL.filter((d) => SHOWN.includes(d.key));
 
 const now = new Date();
 const prs = site.prs.races;
-const eq = predictedTimes(site.runs, site.overrides, site.progression.races, SHOWN);
+const eq = predictedTimes(site.runs, site.overrides, site.progression.races, SHOWN, site.today, site.workouts);
 const eventOf = (key: DistanceKey, date: string, t: number) => site.overrides.prs?.find((p) => p.distance === key && p.date === date && p.time_s === t)?.event;
 const raceRun = (date: string) => site.races.find((r) => r.start.slice(0, 10) === date);
 // The race's name: an official result's event, else the race run's name without a time tacked on ("Beneva 5km - 16:34").
@@ -31,12 +31,12 @@ const runName = (id: string | null | undefined) => site.runs.find((r) => r.id ==
       {DISTANCES.map((d) => {
         const pr = prs[d.key];
         const steps = site.progression.races[d.key];
-        if (!pr) return <article class="card record" data-distance={d.key}><div class="record-body"><h2 class="record-distance">{LABEL[d.key]}</h2><p class="pr-time muted">—</p></div></article>;
+        if (!pr) return <article class="card record" id={`best-${d.key}`} data-distance={d.key}><div class="record-body"><h2 class="record-distance">{LABEL[d.key]}</h2><p class="pr-time muted">—</p></div></article>;
         const event = pr.source === 'official' ? eventOf(d.key, pr.date, pr.time_s) : undefined;
         const runId = pr.run_id ?? raceRun(pr.date)?.id;
         const name = event ?? runName(pr.run_id);
         return (
-          <article class="card record" data-distance={d.key}>
+          <article class="card record" id={`best-${d.key}`} data-distance={d.key}>
             {steps && steps.length > 0 && <Fragment set:html={progressionSteps(steps, LABEL[d.key])} />}
             <div class="record-body">
               <h2 class="record-distance">{LABEL[d.key]}</h2>
@@ -53,7 +53,7 @@ const runName = (id: string | null | undefined) => site.runs.find((r) => r.id ==
     <section class="card" aria-label="Predicted times">
       <h2>Predicted times</h2>
       <table class="equivalence">
-        <thead><tr><th scope="col">Distance</th><th scope="col">Record</th><th scope="col">Predicted</th><th scope="col">Gap</th></tr></thead>
+        <thead><tr><th scope="col">Distance</th><th scope="col">Record</th><th scope="col">Current form</th><th scope="col">4-month potential</th></tr></thead>
         <tbody>
           {DISTANCES.filter((d) => eq.byDistance[d.key]).map((d) => {
             const e = eq.byDistance[d.key]!;
@@ -62,12 +62,13 @@ const runName = (id: string | null | undefined) => site.runs.find((r) => r.id ==
                 <th scope="row">{LABEL[d.key]}</th>
                 <td>{time(e.actual_s)}</td>
                 <td class="predicted">{e.predicted_s === null ? '—' : time(e.predicted_s)}</td>
-                <td class="gap">{e.gap_s === null ? '—' : <>{time(Math.max(0, -e.gap_s))}<span class="gap-pct">{`${(Math.max(0, -e.gap_pct!) * 100).toFixed(1)} %`}</span></>}</td>
+                <td class="potential">{time(e.potential_s)}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
+
     </section>
   </div>
 </Base>

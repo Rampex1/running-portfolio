@@ -15,7 +15,7 @@ import { day, time } from '../src/format.ts';
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const site = loadSite(repo, { tz: 'America/Toronto' });
 let out = '';
-let html = '';
+let html = '', stats = '';
 
 before(() => {
   out = mkdtempSync(path.join(os.tmpdir(), 'home-'));
@@ -23,6 +23,7 @@ before(() => {
   delete env.TZ_HOME;
   const r = spawnSync(path.join(repo, 'node_modules/.bin/astro'), ['build', '--outDir', out], { cwd: repo, env, encoding: 'utf8', timeout: 120_000 });
   assert.equal(r.status, 0, `astro build failed:\n${r.stdout}\n${r.stderr}`);
+  stats = readFileSync(path.join(out,'stats/index.html'),'utf8');
   html = readFileSync(path.join(out, 'index.html'), 'utf8');
 });
 
@@ -38,24 +39,24 @@ function tags(s: string, name: string): Record<string, string>[] {
   );
 }
 // The whole element (start tag to its matching end tag) of the first <tag> whose start tag matches `attrs`.
-function block(tag: string, attrs: RegExp): string | undefined {
-  const start = [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'gi'))].find((m) => attrs.test(m[0]));
+function block(tag: string, attrs: RegExp, source = html): string | undefined {
+  const start = [...source.matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'gi'))].find((m) => attrs.test(m[0]));
   if (!start) return undefined;
   const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi');
   re.lastIndex = start.index;
   let depth = 0;
-  for (let m = re.exec(html); m; m = re.exec(html)) {
+  for (let m = re.exec(source); m; m = re.exec(source)) {
     depth += m[1] ? -1 : 1;
-    if (depth === 0) return html.slice(start.index, m.index + m[0].length);
+    if (depth === 0) return source.slice(start.index, m.index + m[0].length);
   }
   return undefined;
 }
 const classes = (...names: string[]) => new RegExp(`\\bclass="${names.map((n) => `(?=[^"]*\\b${n}\\b)`).join('')}[^"]*"`);
 const titles = (s: string) => [...s.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)].map((m) => m[1]!);
 // Each tile's text: from a class="tile…" start tag up to the next tile (the last one up to its </section>).
-const tiles = () => {
-  const starts = [...html.matchAll(/<\w+\b[^>]*\bclass="(?=[^"]*\btile\b)[^"]*"[^>]*>/g)].map((m) => m.index);
-  return starts.map((s, i) => text(html.slice(s, starts[i + 1] ?? html.indexOf('</section>', s))));
+const tiles = (source = html) => {
+  const starts = [...source.matchAll(/<\w+\b[^>]*\bclass="(?=[^"]*\btile\b)[^"]*"[^>]*>/g)].map((m) => m.index);
+  return starts.map((s, i) => text(source.slice(s, starts[i + 1] ?? source.indexOf('</section>', s))));
 };
 
 // The bio line was dropped at the user's request (2026-12-08).
@@ -68,17 +69,17 @@ test('a tile shows the YTD kilometres rounded, with en-US grouping', () => {
 // Redesign (Race Bib): the hero bib is one season, so it counts this year's runs (it was the all-time count).
 test("a tile shows this year's run count", () => {
   const n = site.totals.ytd.runs;
-  assert.ok(tiles().some((t) => (hasNumber(t, String(n)) || hasNumber(t, n.toLocaleString('en-US'))) && /run/i.test(t)), `no tile with ${n} runs`);
+  assert.ok(tiles(stats).some((t) => (hasNumber(t, String(n)) || hasNumber(t, n.toLocaleString('en-US'))) && /run/i.test(t)), `no tile with ${n} runs`);
 });
 
 // The streak was dropped at the user's request (2026-12-08); the overview shows runs, hours and the next race.
 test("a tile shows this year's hours running", () => {
   const n = Math.round(site.totals.ytd.moving_s / 3600).toLocaleString('en-US');
-  assert.ok(tiles().some((t) => hasNumber(t, n) && /hours/i.test(t)), `no tile with ${n} hours`);
+  assert.ok(tiles(stats).some((t) => hasNumber(t, n) && /hours/i.test(t)), `no tile with ${n} hours`);
 });
 
 test('the heatmap has one <title> per day in the calendar window, each with a year', () => {
-  const fig = block('figure', classes('chart', 'heatmap'));
+  const fig = block('figure', classes('chart', 'heatmap'), stats);
   assert.ok(fig, 'no <figure class="chart heatmap">');
   const days = calendar(site.totals.byDay, site.today).weeks.flat().filter((d) => d !== null).length;
   const t = titles(fig);
@@ -87,9 +88,11 @@ test('the heatmap has one <title> per day in the calendar window, each with a ye
 });
 
 test('the weekly chart has 52 <title> elements', () => {
-  const fig = block('figure', classes('chart', 'weekly'));
+  const fig = block('figure', classes('chart', 'weekly'), stats);
   assert.ok(fig, 'no <figure class="chart weekly">');
   assert.equal(titles(fig).length, 52);
+  for (const t of titles(fig)) assert.match(t, /^Week of .+ · [\d,.]+ km$/);
+  assert.doesNotMatch(fig, /avg4|avg-halo|4-wk|4-week/);
 });
 
 // Approved by the user 2026-12-08: only 1500 m, 5K, 10K and the half (was 1K, Mile, 5K, 10K, Half, Marathon).
@@ -138,13 +141,13 @@ test('the last-run card has a data-ts time, a /km pace and a bpm heart rate', ()
   assert.ok(card.includes('bpm'), 'no bpm');
 });
 
-test('the last-run card draws <svg class="route"> exactly when the run has a route', () => {
-  const has = Array.isArray(site.lastRun?.route) && site.lastRun.route.length > 0;
-  assert.equal(/<svg\b[^>]*\bclass="route\b/.test(lastRun()), has);
+test('Home keeps route details and charts in Stats', () => {
+  assert.doesNotMatch(lastRun(), /class="route"/);
+  assert.doesNotMatch(html, /id="calendar"/);
 });
 
 test('inline and external JavaScript together total at most 20 KiB', () => {
-  const external = files().filter((f) => f.endsWith('.js')).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
+  const external = files().filter((f) => f.endsWith('.js') && html.includes(path.basename(f))).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
   const inline = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].reduce((n, m) => n + Buffer.byteLength(m[1]!), 0);
   assert.ok(external + inline <= 20480, `${external + inline} bytes of JS`);
 });

@@ -14,6 +14,10 @@ export function getStaticPaths() {
 }
 const { year } = Astro.params as { year: string };
 const y = yearInReview(site.runs, site.overrides, year, 'races');
+const months = Array.from({length:12}, (_,i) => {
+  const m = site.totals.byMonth[year + '-' + String(i+1).padStart(2,'0')];
+  return m ? [Math.round(m.distance_m/1000),m.runs,Math.round(m.moving_s/3600)] : [0,0,0];
+});
 const now = year === site.today.slice(0, 4);
 const title = now ? `${year} so far` : `${year} in review`;
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -46,7 +50,7 @@ const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.ra
     { num: y.totals.runs.toLocaleString('en-US'), label: 'runs' },
     { num: Math.round(y.totals.moving_s / 3600).toLocaleString('en-US'), label: 'hours running' },
   ]} />
-  <ul class="years" aria-label="Year">
+  <ul class="years" aria-label="Year" data-months={JSON.stringify(months)}>
     {[...site.years].reverse().map((v) => <li><a href={`${BASE}year/${v}/`} aria-current={v === year ? 'page' : undefined}>{v}</a></li>)}
   </ul>
 
@@ -84,4 +88,5 @@ const racePR = races.some((r) => raceStep(r, site.overrides, site.progression.ra
     {races.length ? <RaceList runs={races} /> : <p class="note">No races in {year}.</p>}
     {racePR && <p class="note">A filled PR is still my fastest race; a grey one was my record when I ran it.</p>}
   </section>
+  <script src="../../scripts/detail.js"></script>
 </Base>

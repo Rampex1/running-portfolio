@@ -137,27 +137,6 @@ test('weekly gives 0 km for a missing week and distance_m / 1000 for a present o
   assert.equal(w.filter((e) => e.km === 0).length, 50);
 });
 
-test('weekly avg4 of the first entry uses the three weeks before the window, not a fourth', () => {
-  const byWeek = {
-    '2025-W47': { distance_m: 100000 }, // four weeks before the first entry: excluded
-    '2025-W48': { distance_m: 4000 },
-    '2025-W49': { distance_m: 8000 },
-    '2025-W50': { distance_m: 12000 },
-    '2025-W51': { distance_m: 0 },
-  };
-  const w = weekly(byWeek, '2026-12-07');
-  assert.equal(w[0]!.week, '2025-W51');
-  close(w[0]!.avg4, 6);
-  close(w[1]!.avg4, 5); // W49 + W50 + W51 + W52 = (8 + 12 + 0 + 0) / 4
-});
-
-test('weekly avg4 is the mean of this week and the three before it inside the window', () => {
-  const byWeek = { '2026-W47': { distance_m: 20000 }, '2026-W48': { distance_m: 10000 }, '2026-W49': { distance_m: 30000 }, '2026-W50': { distance_m: 40000 } };
-  const w = weekly(byWeek, '2026-12-07');
-  close(w.at(-1)!.avg4, 25);
-  close(w.at(-2)!.avg4, 15);
-});
-
 test('weekly crosses a 53-week year: 2027-01-06 with n 3 gives 2026-W52, 2026-W53, 2027-W01', () => {
   const w = weekly({ '2026-W53': { distance_m: 7000 } }, '2027-01-06', 3);
   assert.deepEqual(
@@ -171,10 +150,10 @@ test('weekly crosses a 53-week year: 2027-01-06 with n 3 gives 2026-W52, 2026-W5
   assert.equal(w[1]!.km, 7);
 });
 
-test('weekly of {} gives 52 zero weeks with avg4 0', () => {
+test('weekly of {} gives 52 zero weeks', () => {
   const w = weekly({}, '2026-12-07');
   assert.equal(w.length, 52);
-  assert.ok(w.every((e) => e.km === 0 && e.avg4 === 0));
+  assert.ok(w.every((e) => e.km === 0));
 });
 
 // ---------- routeShape ----------

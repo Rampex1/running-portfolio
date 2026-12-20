@@ -1,16 +1,11 @@
 ---
-// Home (R3), ledger: the overview card (km this year with its curve against last year, runs, hours, the next race),
-// personal bests, the last run, time in each pace zone, the 12-month calendar, weekly distance, in plain
-// words for non-runners.
 import Base from '../layouts/Base.astro';
 import { daysUntil, relative } from '../scripts/clock.ts';
 import { day, km, pace, time } from '../format.ts';
 import { BASE, TZ, site } from '../site.ts';
-import { LEVELS, heatmap, weeklyBars, ytdCurve } from '../charts.ts';
-import { calendar, routeShape, weekly, yearToDate } from '../../lib/home.ts';
-import { splitKm } from '../../lib/efforts.ts';
+import { ytdCurve } from '../charts.ts';
+import { yearToDate } from '../../lib/home.ts';
 import type { DistanceKey } from '../../lib/distances.ts';
-import { KINDS } from '../../lib/workouts.ts';
 
 const now = new Date();
 const last = site.lastRun;
@@ -36,29 +31,31 @@ const lastYear = String(+year - 1);
 const MONTH_STARTS = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const ROUTE_W = 320;
-const ROUTE_H = 180;
-const route = last ? routeShape(last.route ?? null, ROUTE_W, ROUTE_H) : null;
-let full = 0;
-const splits = (last?.splits ?? []).map((s) => ({ ...s, label: s.km >= 0.995 ? String(++full) : s.km.toFixed(2) }));
-
-const cal = calendar(site.totals.byDay, site.today);
-// The grid shows whole weeks (up to 371 days); the heading total covers exactly the last 365 days.
-const since = new Date(Date.parse(`${site.today}T00:00:00Z`) - 364 * 86_400_000).toISOString().slice(0, 10);
-const yearKm = cal.weeks.flat().reduce((n, d) => n + (d && d.date >= since ? d.km : 0), 0);
-const weeks = weekly(site.totals.byWeek, site.today);
-const avgNow = weeks.at(-2)!.avg4; // the last complete week: the current one is partial
-
-// Time in each kind of run over the same 365 days (lib/workouts.ts, from his notes on each run).
-const kindTotal = site.kinds.easy + site.kinds.interval + site.kinds.threshold;
-const share = (k: keyof typeof site.kinds) => (kindTotal ? (100 * site.kinds[k]) / kindTotal : 0);
 ---
 <Base title="David Zhou · Running" description="My running: how far, how fast and how often, updated from my COROS watch after every run.">
-  <div class="page-head home-head">
-    <h1 class="page-title">Running</h1>
-  </div>
-
-  <div class="home-top">
+  <div class="first-screen" data-daily={JSON.stringify(ytd)}>
+    <div class="page-head home-head"><h1>Running overview</h1></div>
+  <section class="card bests" aria-labelledby="pr-strip">
+    <h2 id="pr-strip">Personal bests</h2>
+    <ul class="pr-strip">
+      {STRIP.map(({ key, label, plain }) => {
+        const pr = site.prs.races[key];
+        const runId = pr && (pr.run_id ?? raceRun(pr.date));
+        const isNew = pr && fresh(pr.date);
+        return (
+          <li class={pr ? undefined : 'blank'}>
+            <p class="pr-dist"><span>{label}</span>{plain && <span class="label">{plain}</span>}{isNew && <span class="badge new">New</span>}</p>
+            <a class="best-link" href={`${BASE}prs/#best-${key}`} aria-label={`${label} progression, ${pr ? time(pr.time_s) : '—'}`}><span class="pr-time">{pr ? time(pr.time_s) : '—'}</span></a>
+            {pr ? (
+              <p class="how">{runId ? <a href={`${BASE}runs/${runId}/`}>{day(pr.date)}</a> : day(pr.date)}</p>
+            ) : (
+              <p class="how">Not run yet</p>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
   <section class="card overview" aria-labelledby="overview">
     <div class="ov-top">
       <div class="tile big">
@@ -71,53 +68,14 @@ const share = (k: keyof typeof site.kinds) => (kindTotal ? (100 * site.kinds[k])
     <ol class="months" aria-hidden="true">
       {MONTH_NAMES.map((m, i) => <li style={`left:${((MONTH_STARTS[i]! / 365) * 100).toFixed(2)}%`}>{m}</li>)}
     </ol>
-    <dl class="ov-stats">
-      <div class="tile"><dt>Runs in {year}</dt><dd class="num">{site.totals.ytd.runs.toLocaleString('en-US')}</dd></div>
-      <div class="tile"><dt>Hours in {year}</dt><dd class="num">{Math.round(site.totals.ytd.moving_s / 3600).toLocaleString('en-US')}</dd></div>
-      {up && (
-        <div class="tile next">
-          <dt>Next race</dt>
-          <dd class="num"><span data-countdown={up.date}>{daysUntil(up.date, site.today)}</span><span class="unit">days to go</span></dd>
-          <dd class="sub">{up.name}</dd>
-        </div>
-      )}
-    </dl>
-  </section>
-
-  <section class="card bests" aria-labelledby="pr-strip">
-    <h2 id="pr-strip">Personal bests <a class="label" href={`${BASE}prs/`}>All records →</a></h2>
-    <ul class="pr-strip">
-      {STRIP.map(({ key, label, plain }) => {
-        const pr = site.prs.races[key];
-        const runId = pr && (pr.run_id ?? raceRun(pr.date));
-        const isNew = pr && fresh(pr.date);
-        return (
-          <li class={pr ? undefined : 'blank'}>
-            <p class="pr-dist"><span>{label}</span>{plain && <span class="label">{plain}</span>}{isNew && <span class="badge new">New</span>}</p>
-            <span class="pr-time">{pr ? time(pr.time_s) : '—'}</span>
-            {pr ? (
-              <p class="how">{runId ? <a href={`${BASE}runs/${runId}/`}>{day(pr.date)}</a> : day(pr.date)}</p>
-            ) : (
-              <p class="how">Not run yet</p>
-            )}
-          </li>
-        );
-      })}
-    </ul>
   </section>
   </div>
-
-  <div class="columns">
+  <div class="home-summary">
       {last && (
         <section class="card" aria-labelledby="last-run">
           <h2 id="last-run">Latest run <span class="label" data-ts={`${last.start.slice(0, 10)}T12:00:00Z`}>{relative(`${last.start.slice(0, 10)}T12:00:00Z`, now, TZ)}</span></h2>
           <p class="run-name"><a href={`${BASE}runs/${last.id}/`}>{last.name ?? 'Run'}</a> · {day(last.start)}</p>
           <div class="last-run">
-            {route && (
-              <svg class="route" viewBox={`0 0 ${ROUTE_W} ${ROUTE_H}`} role="img" aria-label="Route outline">
-                <path d={route} />
-              </svg>
-            )}
             <div>
               <dl class="stats four">
                 <div><dt class="label">Distance</dt><dd>{km(last.distance_m, 2)}<span class="unit">km</span></dd></div>
@@ -125,54 +83,16 @@ const share = (k: keyof typeof site.kinds) => (kindTotal ? (100 * site.kinds[k])
                 <div><dt class="label">Pace</dt><dd>{pace(last.moving_s, last.distance_m)}<span class="unit">/km</span></dd></div>
                 <div><dt class="label">Heart rate</dt><dd>{last.avg_hr ?? '—'}<span class="unit">bpm</span></dd></div>
               </dl>
-              {splits.length > 0 && (
-                <table class="splits">
-                  <thead><tr><th scope="col">Km</th><th scope="col">Pace /km</th><th scope="col">HR</th></tr></thead>
-                  <tbody>
-                    {splits.map((s) => (
-                      <tr><th scope="row">{s.label}</th><td>{pace(s.s, splitKm(s) * 1000)}</td><td>{s.hr ?? '—'}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
             </div>
           </div>
         </section>
       )}
-      {kindTotal > 0 && (
-        <section class="card" aria-labelledby="zones">
-          <h2 id="zones">Easy or hard? <span class="label">last 12 months</span></h2>
-          <div class="band-list">
-            {KINDS.map((z) => (
-              <div class="band" data-band={z.key}>
-                <div class="band-head"><span class="band-name">{z.label}</span></div>
-                <div class="band-row">
-                  <span class="band-bar" aria-hidden="true"><span style={`width:${share(z.key).toFixed(1)}%`}></span></span>
-                  <span class="band-pct">{Math.round(share(z.key))} %</span>
-                  <span class="label">{(site.kinds[z.key] / 3600).toFixed(0)} h</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+    {up && <dl class="card upcoming">
+        <div class="tile next">
+          <dt>Next race</dt>
+          <dd class="num"><span data-countdown={up.date}>{daysUntil(up.date, site.today)}</span><span class="unit">days to go</span></dd>
+          <dd class="sub">{up.name}</dd>
+        </div>
+    </dl>}
   </div>
-
-  <section class="card" aria-labelledby="calendar">
-    <h2 id="calendar">Every run, last 12 months <span class="label">{Math.round(yearKm).toLocaleString('en-US')} km</span></h2>
-    <div class="scroll" tabindex="0" aria-label="Daily effort chart, scrollable">
-      <figure class="chart heatmap" aria-label="How hard each day was, last 12 months"><Fragment set:html={heatmap(cal, site.effort)} /></figure>
-    </div>
-    <p class="legend label" aria-hidden="true">
-      {LEVELS.map((l) => <span class="key"><span class="swatch" style={`opacity:${l.opacity}`}></span>{l.label}</span>)}
-    </p>
-  </section>
-
-  <section class="card" aria-labelledby="weekly">
-    <h2 id="weekly">Distance per week <span class="label">average {km(avgNow * 1000)} km</span></h2>
-    <div class="scroll" tabindex="0" aria-label="Weekly distance chart, scrollable">
-      <figure class="chart weekly" aria-label="Kilometres per week, last 52 weeks, with the 4-week average"><Fragment set:html={weeklyBars(weeks)} /></figure>
-    </div>
-  </section>
-  <p class="year-links label">Year in review: {[...site.years].reverse().map((y, i) => <>{i > 0 && ' · '}<a href={`${BASE}year/${y}/`}>{y}</a></>)}</p>
 </Base>

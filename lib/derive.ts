@@ -170,33 +170,106 @@ export function equivalence(prs: Partial<Record<DistanceKey, { time_s: number }>
   return { byDistance, strongest, weakest };
 }
 
-// Predicted times on the Records page (2026-12-08, replaces Riegel there): his potential at each distance if it were as
-// strong as his best one. His own speed–distance curve, log(time) = a + b·log(distance): the slope b is fitted by least
-// squares to his best time at every distance (the current records in `prog` and the GPS best efforts of every counted run,
-// so workout speed counts), then the curve is moved down until it touches his strongest performance. So a prediction is
-// never slower than its record, and equals it at his strongest distance (his choice: "surely my predicted is faster").
-export function predictedTimes(all: RunRecord[], o: Overrides, prog: Progression, keys: readonly DistanceKey[]) {
-  const best = new Map<DistanceKey, number>();
-  const add = (k: DistanceKey, t: number | undefined) => {
-    if (t && t < (best.get(k) ?? Infinity)) best.set(k, t);
-  };
-  for (const r of visibleRuns(all, o)) for (const [k, t] of Object.entries(countedEfforts(r, o))) add(k as DistanceKey, t);
-  for (const x of DISTANCES) add(x.key, prog[x.key]?.at(-1)?.time_s);
-  const pts = DISTANCES.filter((x) => best.has(x.key)).map((x) => [Math.log(x.m), Math.log(best.get(x.key)!)] as const);
-  let curve: ((m: number) => number) | null = null;
-  if (pts.length >= 2) {
-    const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
-    const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
-    const b = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
-    const a = Math.min(...pts.map(([x, y]) => y - b * x)); // through the strongest point; every other point sits on or above
-    curve = (m) => Math.exp(a + b * Math.log(m));
+// Estimate current form from actual finishes, including slower races. A workout split is not an all-out result.
+export function predictedTimes(all: RunRecord[], o: Overrides, prog: Progression, keys: readonly DistanceKey[], today: string, workouts: Record<string, string>) {
+  const results = [...(o.prs ?? [])];
+  const runs = visibleRuns(all, o).filter(r => localDate(r) <= today);
+  for (const r of runs) {
+    if (!isRace(r, o) || officialFor(r, o)) continue;
+    const distance = raceTarget(r);
+    if (distance) results.push({ distance, date: localDate(r), time_s: r.elapsed_s });
   }
-  const byDistance: Partial<Record<DistanceKey, { actual_s: number; predicted_s: number | null; gap_s: number | null; gap_pct: number | null }>> = {};
-  for (const d of DISTANCES.filter((x) => keys.includes(x.key) && prog[x.key]?.length)) {
-    const actual_s = prog[d.key]!.at(-1)!.time_s;
-    const predicted_s = curve && curve(d.m);
-    const gap_s = predicted_s === null ? null : predicted_s - actual_s;
-    byDistance[d.key] = { actual_s, predicted_s, gap_s, gap_pct: gap_s === null ? null : gap_s / actual_s };
+  const history = results.flatMap((r) => {
+    const age = dayNum(today) - dayNum(r.date);
+    if (age < 0 || age > 730 || r.time_s <= 0) return [];
+    const m = DISTANCES.find((d) => d.key === r.distance)!.m;
+    return [{ m, t: r.time_s, age, weight: 2 ** (-age / 90) }];
+  });
+  const points = history.filter(p => p.age <= 365);
+  // With three or more results, an unusually fast finish must not disqualify the rest.
+  const scores = points.map((p) => riegel(p.t, p.m, 5000));
+  const centre = scores.length >= 3 ? median(scores) : Math.min(...scores);
+  const inRange = (p: (typeof history)[number]) => {
+    const score = riegel(p.t, p.m, 5000);
+    return score >= centre / 1.15 && score <= centre * 1.15;
+  };
+  const competitive = points.filter(inRange);
+  const records = DISTANCES.flatMap(d => {
+    const record = prog[d.key]?.findLast(step => step.date <= today);
+    return record && keys.includes(d.key) ? [{ ...d, time: record.time_s }] : [];
+  });
+
+  // Compare like distances across at least a quarter. Short gaps exaggerate race-day noise.
+  const trends = DISTANCES.flatMap(({ m }) => {
+    const finishes = history.filter(p => p.m === m && inRange(p));
+    const changes = finishes.flatMap(a => finishes.flatMap(b => {
+      const days = a.age - b.age;
+      if (days < 90 || b.age > 365) return [];
+      // Logarithmic time dampens extrapolation as the four-month horizon grows relative to the evidence.
+      return [Math.log(a.t / b.t) * Math.log1p(120 / days)];
+    }));
+    return changes.length ? [{ m, change: median(changes) }] : [];
+  });
+
+  // Compare the most recent fortnight to the preceding six weeks at the same scale.
+  const recent = { km: 0, hard: 0 }, baseline = { km: 0, hard: 0 };
+  const raceAge = Math.min(...points.map((p) => p.age));
+  let idle = raceAge;
+  let firstRecent = raceAge < 14 ? raceAge : -1;
+  let lastPrior = raceAge >= 14 ? raceAge : Infinity;
+  const block = () => ({ days: new Set<string>(), metres: 0, hard: 0 });
+  const current = block(), prior = block();
+  for (const r of runs) {
+    const age = dayNum(today) - dayNum(localDate(r));
+    if (age >= 168 || r.distance_m <= 0) continue;
+    const hard = workouts[r.id] || isRace(r, o);
+    const period = age < 84 ? current : prior;
+    period.days.add(localDate(r));
+    period.metres += r.distance_m;
+    if (hard) period.hard++;
+    if (age >= 56) continue;
+    idle = Math.min(idle, age);
+    if (age < 14) firstRecent = Math.max(firstRecent, age);
+    else lastPrior = Math.min(lastPrior, age);
+    const window = age < 14 ? recent : baseline;
+    window.km += r.distance_m / 1000;
+    if (hard) window.hard++;
+  }
+  const deficit = (current: number, prior: number) => prior ? Math.max(0, 1 - current * 3 / prior) : 0;
+  const drop = (deficit(recent.km, baseline.km) + deficit(recent.hard, baseline.hard)) / 2;
+  // shortcut: bounded layoff heuristic, recalibrate once there are post-break race results.
+  const sparse = Math.max(0, drop - 0.5);
+  // A comeback jog ends the idle streak, but the preceding break fades over the next fortnight.
+  const breakEffect = (days: number) => Math.min(1, Math.max(0, (days - 7) / 14));
+  const returning = firstRecent >= 0 && Number.isFinite(lastPrior)
+    ? breakEffect(lastPrior - firstRecent) * (1 - firstRecent / 14) : 0;
+  const adjustment = raceAge <= 7 ? 0 : Math.max(sparse, Math.max(breakEffect(idle), returning) * drop) * 0.05;
+  const stale = idle >= 28;
+  // Scale gains down when training drops. Extra mileage or harder sessions never earn a bonus.
+  const support = stale || !prior.metres ? 0 : Math.min(1, current.days.size / prior.days.size,
+    current.metres / prior.metres, current.hard / Math.max(1, prior.hard));
+  const byDistance: Partial<Record<DistanceKey, { actual_s: number; predicted_s: number | null; potential_s: number }>> = {};
+  for (const d of records) {
+    const actual_s = d.time;
+    let sum = 0, weight = 0;
+    for (const p of competitive) {
+      // Halve influence every 90 days and favour races close to the target distance.
+      const w = p.weight * (Math.min(p.m, d.m) / Math.max(p.m, d.m)) ** 2;
+      sum += w * riegel(p.t, p.m, d.m);
+      weight += w;
+    }
+    const prepared = weight ? sum / weight : null;
+    const predicted_s = prepared !== null && !stale ? prepared * (1 + adjustment) : null;
+    let progress = 0, evidence = 0;
+    for (const trend of trends) {
+      const proximity = Math.min(trend.m, d.m) / Math.max(trend.m, d.m);
+      progress += proximity * trend.change;
+      evidence += proximity;
+    }
+    const gain = support * Math.max(0, progress) / Math.max(1, evidence);
+    // A stale PR can lag demonstrated current form. Do not add the same improvement twice.
+    const potential_s = Math.min(actual_s * Math.exp(-gain), prepared ?? Infinity);
+    byDistance[d.key] = { actual_s, predicted_s, potential_s };
   }
   return { byDistance };
 }

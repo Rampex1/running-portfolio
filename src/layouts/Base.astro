@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/pacer.css';
 import { BASE, BUILD_SHA, TZ, site } from '../site.ts';
 
 interface Props { title: string; description: string; noindex?: boolean }
@@ -10,14 +11,14 @@ const NAV = [
   { href: BASE, label: 'Home', icon: 'M4 11 12 4.5l8 6.5v8.5a1 1 0 0 1-1 1h-4.25v-6h-5.5v6H5a1 1 0 0 1-1-1z' },
   { href: `${BASE}prs/`, label: 'Records', icon: 'M12 21a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 14v-3.5M9.5 3h5M18.25 7.25 19.75 5.75' },
   { href: `${BASE}training/`, label: 'Training', icon: 'M4 20.5h16M6.5 17v-5M10.5 17V7M14.5 17v-7.5M18.5 17V5' },
-  { href: `${BASE}routes/`, label: 'Routes', icon: 'M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 18h7.5a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6H16' },
+  { href: `${BASE}stats/`, label: 'Stats', icon: 'M4 20V11M12 20V4M20 20V8' },
 ];
 const current = Astro.url.pathname.replace(/\/?$/, '/');
 // A tab is current on its own page and on the pages under it (/routes/2025/); Home only on itself.
-const isCurrent = (href: string) => href === current || (href !== BASE && current.startsWith(href));
+const isCurrent = (href: string) => href === current || (href === BASE + 'stats/' && current.startsWith(BASE + 'routes/')) || (href !== BASE && current.startsWith(href));
 ---
 <!doctype html>
-<html lang="en" data-tz={TZ}>
+<html class="v2 hybrid" lang="en" data-tz={TZ}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -51,7 +52,7 @@ const isCurrent = (href: string) => href === current || (href !== BASE && curren
         </nav>
       </div>
     </header>
-    <main class="wrap"><slot /></main>
+    <main class={current === BASE + "stats/" ? "wrap stats-page" : "wrap"}><slot /></main>
     <script>
       import { apply } from '../scripts/clock.ts';
       apply(document as unknown as Parameters<typeof apply>[0], { tz: document.documentElement.dataset.tz! });
@@ -60,5 +61,6 @@ const isCurrent = (href: string) => href === current || (href !== BASE && curren
       import { install } from '../scripts/tooltip.ts';
       install(document);
     </script>
+    <script src="../scripts/pacer.js"></script>
   </body>
 </html>

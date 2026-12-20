@@ -30,13 +30,13 @@ export function calendar(byDay: Totals, today: string): { weeks: Day[][]; months
   return { weeks, months };
 }
 
-export function weekly(byWeek: Totals, today: string, n = 52): { week: string; monday: string; km: number; avg4: number }[] {
+export function weekly(byWeek: Totals, today: string, n = 52): { week: string; monday: string; km: number }[] {
   const last = mondayOf(today);
   const kmAt = (i: number) => km(byWeek, isoWeek(iso(last - i * 7 * DAY)));
   const out = [];
   for (let i = n - 1; i >= 0; i--) {
     const monday = iso(last - i * 7 * DAY);
-    out.push({ week: isoWeek(monday), monday, km: kmAt(i), avg4: (kmAt(i) + kmAt(i + 1) + kmAt(i + 2) + kmAt(i + 3)) / 4 });
+    out.push({ week: isoWeek(monday), monday, km: kmAt(i) });
   }
   return out;
 }

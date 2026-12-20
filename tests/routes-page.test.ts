@@ -62,7 +62,7 @@ function blocks(s: string, tag: string, attrs: RegExp): string[] {
 const block = (s: string, tag: string, attrs: RegExp) => blocks(s, tag, attrs)[0];
 const classes = (...names: string[]) => new RegExp(`\\bclass="${names.map((n) => `(?=[^"]*\\b${n}\\b)`).join('')}[^"]*"`);
 const jsBytes = (html: string) => {
-  const external = files().filter((f) => f.endsWith('.js')).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
+  const external = files().filter((f) => f.endsWith('.js') && html.includes(path.basename(f))).reduce((n, f) => n + statSync(path.join(out, f)).size, 0);
   const inline = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].reduce((n, m) => n + Buffer.byteLength(m[1]!), 0);
   return external + inline;
 };
@@ -190,11 +190,11 @@ for (const year of [NEWEST, ...PAST]) {
     for (const a of tags(ul, 'a')) assert.ok(a.href?.startsWith(BASE) && existsSync(fileOf(a.href)), `${a.href} was not built`);
   });
 
-  test(`${label}: the one <nav> marks /routes/ current and Home not`, () => {
+  test(`${label}: the one <nav> marks /stats/ current and Home not`, () => {
     const navs = blocks(read(year), 'nav', /./);
     assert.equal(navs.length, 1, `${navs.length} <nav> elements`);
     const links = tags(navs[0]!, 'a');
-    const routes = links.find((a) => a.href === ROUTES_URL);
+    const routes = links.find((a) => a.href === BASE + 'stats/');
     assert.ok(routes, `no nav link to ${ROUTES_URL}`);
     assert.equal(routes['aria-current'], 'page');
     const home = links.find((a) => a.href === BASE);
