@@ -59,19 +59,25 @@ if(q('.cal')){
   }
  }
 if(q('.cal')){
+ const row=['Supported row','Brace a hand on a sturdy counter. Pull a light weight toward your hip without twisting. Pause for two seconds, then lower slowly. If unfamiliar, do a face-down W raise instead. Bend elbows into a W and gently lift both arms for the listed reps once.','side']
+ const push=['Push-up','Keep ribs and hips aligned. Use a sturdy counter if needed. When ready, lower for three seconds and pause just above the floor.']
  const sessions={
   A:[
    ['Tempo split squat','Lower for three seconds, pause, then drive through the front foot. Use a wall for balance if needed.','side'],
    ['Single-leg bridge','Keep hips level. Hold the top for two seconds. Use both feet if your pelvis turns.','side'],
    ['Single-leg calf raise','Fingertips on a wall, knee straight. Pause at the top and lower slowly. Use both feet if needed.','side'],
-   ['Push-up','Keep ribs and hips aligned. Use a sturdy counter if needed. If easy, pause just above the floor.'],
+   push,
+   row,
+   ['Bird dog','Start on hands and knees. Reach opposite arm and leg out, keeping hips level. Hold for two seconds. Start with legs only if needed.','side'],
    ['Dead bug','Exhale as opposite arm and leg extend. Keep your lower back still. Shorten the reach if it arches.','side']
   ],
   B:[
    ['Single-leg hinge','Push hips back, keeping them square. Tap the rear toes down for balance or reach the free leg back.','side'],
    ['Reverse lunge','Step back, lower smoothly, then push through the front foot. Use a stationary split stance if unsteady.','side'],
    ['Bent-knee calf raise','Hold a wall, knees slightly flexed. Progress from two legs to one if steady.','calf'],
-   ['Supported row','Brace a hand on a sturdy counter. Pull one 4.5 kg weight toward your hip without twisting. If unfamiliar, do a face-down W raise instead. Bend elbows into a W and gently lift both arms for the listed reps once.','side'],
+   row,
+   push,
+   ['Plank shoulder tap','Start with hands on a sturdy counter and feet wide. Slowly tap the opposite shoulder without rocking your hips. Move to the floor when steady.','side'],
    ['Side plank','Elbow under shoulder, hips lifted. Use straight legs if steady or bend knees for support. Breathe normally.','hold']
   ]
  }
@@ -86,7 +92,7 @@ if(q('.cal')){
   const reps=week<5||lighter?8:week<9?9:10
   const phase=week>=17?'Ease back':lighter?'Recovery':week<5?'Foundation':week<9?'Build':'Maintain'
   const label=new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})
-  popup.innerHTML='<article><form method="dialog"><button aria-label="Close workout">×</button></form><small>'+label+' · Week '+week+' of 18 · '+phase+'</small><h2 id="strength-title">Strength '+key+'</h2><p class="dose">'+rounds+(rounds===1?' easy round':' rounds for familiar moves')+' · Rest 60–90 seconds as needed</p><p>Warm up with 5–10 minutes of easy walking or marching. Have a qualified coach supervise. For a new movement, try one unweighted set first. Choose a version that leaves 2–3 clean reps in reserve.</p><ol></ol><p class="load"></p><p>Walk easily to cool down for 10 minutes. Finish with a few reps left. Stop for pain or loss of form.</p><details><summary>How to fit this around runs</summary><p>These dates are flexible. Do the run first on an easy day. Keep at least one full day between strength sessions. Move or skip this session if sore, if it conflicts with a rest day, or before a hard run, long run or race. Never double up to catch up.</p><p>Keep new movements to one set until you recover well and can hold form. Repeat the previous dose if needed. Every fourth week is lighter. Ease back the last two weeks, then skip strength April 26–May 2 for the Vancouver half.</p></details></article>'
+  popup.innerHTML='<article><form method="dialog"><button aria-label="Close workout">×</button></form><small>'+label+' · Week '+week+' of 18 · '+phase+'</small><h2 id="strength-title">Strength '+key+'</h2><p class="dose">'+rounds+(rounds===1?' easy round':' rounds for familiar moves')+' · Rest 60–90 seconds as needed</p><p>Run first on an easy day. If the extra work affects your next run, skip the second round. Warm up with 5–10 minutes of easy walking or marching. Have a qualified coach supervise. For a new movement, try one unweighted set first. Choose a version that leaves 2–3 clean reps in reserve.</p><ol></ol><p class="load"></p><p>Walk easily to cool down for 10 minutes. Finish with a few reps left. Stop for pain or loss of form.</p><details><summary>How to fit this around runs</summary><p>These dates are flexible. Do the run first on an easy day. Keep at least one full day between strength sessions. Move or skip this session if sore, if it conflicts with a rest day, or before a hard run, long run or race. Never double up to catch up.</p><p>Keep new movements to one set until you recover well and can hold form. Repeat the previous dose if needed. Every fourth week is lighter. Ease back the last two weeks, then skip strength April 26–May 2 for the Vancouver half.</p></details></article>'
   const list=popup.querySelector('ol')
   for(const [name,cue,type] of sessions[key]){
    const dose=type==='hold'?(reps===8?'15':reps===9?'20':'25')+' sec / side':type==='calf'?reps+' each leg':reps+(type==='side'?' / side':' reps')
