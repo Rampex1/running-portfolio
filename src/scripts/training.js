@@ -81,6 +81,12 @@ if(q('.cal')){
    ['Side plank','Elbow under shoulder, hips lifted. Use straight legs if steady or bend knees for support. Breathe normally.','hold']
   ]
  }
+ // Needs a gym, so these join both sessions from this date
+ const gymFrom='2027-01-25'
+ const gym=[
+  ['Lat pulldown','Thighs under the pads. Pull the bar to your upper chest, elbows down. Return slowly without leaning back.','reps'],
+  ['Dumbbell lateral raise','Light weights, elbows slightly bent. Raise to shoulder height, then lower slowly without swinging.','light']
+ ]
  const popup=document.createElement('dialog')
  popup.className='strength-sheet'
  popup.setAttribute('aria-labelledby','strength-title')
@@ -94,8 +100,8 @@ if(q('.cal')){
   const label=new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})
   popup.innerHTML='<article><form method="dialog"><button aria-label="Close workout">×</button></form><small>'+label+' · Week '+week+' of 18 · '+phase+'</small><h2 id="strength-title">Strength '+key+'</h2><p class="dose">'+rounds+(rounds===1?' easy round':' rounds for familiar moves')+' · Rest 60–90 seconds as needed</p><p>Run first on an easy day. If the extra work affects your next run, skip the second round. Warm up with 5–10 minutes of easy walking or marching. Have a qualified coach supervise. For a new movement, try one unweighted set first. Choose a version that leaves 2–3 clean reps in reserve.</p><ol></ol><p class="load"></p><p>Walk easily to cool down for 10 minutes. Finish with a few reps left. Stop for pain or loss of form.</p><details><summary>How to fit this around runs</summary><p>These dates are flexible. Do the run first on an easy day. Keep at least one full day between strength sessions. Move or skip this session if sore, if it conflicts with a rest day, or before a hard run, long run or race. Never double up to catch up.</p><p>Keep new movements to one set until you recover well and can hold form. Repeat the previous dose if needed. Every fourth week is lighter. Ease back the last two weeks, then skip strength April 26–May 2 for the Vancouver half.</p></details></article>'
   const list=popup.querySelector('ol')
-  for(const [name,cue,type] of sessions[key]){
-   const dose=type==='hold'?(reps===8?'15':reps===9?'20':'25')+' sec / side':type==='calf'?reps+' each leg':reps+(type==='side'?' / side':' reps')
+  for(const [name,cue,type] of [...sessions[key],...(date>=gymFrom?gym:[])]){
+   const dose=type==='hold'?(reps===8?'15':reps===9?'20':'25')+' sec / side':type==='calf'?reps+' each leg':type==='light'?'12 reps':reps+(type==='side'?' / side':' reps')
    list.insertAdjacentHTML('beforeend','<li><b>'+name+'</b><span>'+dose+'</span><p>'+cue+'</p></li>')
   }
   popup.querySelector('.load').textContent=lighter?'Light week. Use easier variations, with no added lower-body weight.':'If both sides feel easy and your coach confirms your form, try one 4.5 kg weight '+(key==='A'?'at your chest for split squats.':'held close for reverse lunges.')+' Change only one thing at a time. Keep reps steady when adding weight. Match the weaker side.'
