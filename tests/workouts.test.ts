@@ -110,3 +110,13 @@ test('pace still distinguishes workouts when the heart-rate sensor is missing', 
     assert.equal(predict(m, { ...run(k, 1), hr_series: [] }), k);
   }
 });
+
+test('strides at the end of an easy run keep it easy; the same bursts mid-run, or a long fast finish, do not count as strides', async () => {
+  const { strides } = await import('../lib/workouts.ts');
+  const run = (fast: number[]) => ({ pace_series: Array.from({ length: 100 }, (_, i): [number, number] => [i * 30, fast.includes(i) ? 200 : 325]) });
+  assert.equal(strides(run([88, 91, 94, 97])), true);
+  assert.equal(strides(run([40, 43, 46, 49])), false);
+  assert.equal(strides(run([88, 89, 90, 91, 92, 93, 94, 95, 96])), false);
+  assert.equal(strides(run([])), false);
+  assert.equal(strides({ pace_series: [] }), false);
+});

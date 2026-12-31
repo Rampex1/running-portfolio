@@ -114,7 +114,16 @@ export function features(r: Series): number[] {
 const standardize = (x: number[], mu: number[], sd: number[]) =>
   x.map((v, j) => Number.isNaN(v) ? 0 : (v - mu[j]!) / sd[j]!);
 
-export const predict = (m: Model, r: Series): Kind => kindOf(m, features(r));
+// Strides: up to 4 min faster than 4:15 /km, all in the last 10 min. Still an easy run, though the model often says interval.
+// On the 713 labelled runs this corrects 2 guesses and spoils 1; dropping the "at the end" part spoils over 30.
+export function strides(r: Pick<Series, 'pace_series'>): boolean {
+  const ps = r.pace_series.filter(([, p]) => p >= 120 && p <= 900);
+  const end = Math.max(...ps.map(([t]) => t));
+  const fast = ps.filter(([, p]) => p < 255);
+  return fast.length > 0 && fast.length <= 8 && fast.every(([t]) => t >= end - 600);
+}
+
+export const predict = (m: Model, r: Series): Kind => (strides(r) ? 'easy' : kindOf(m, features(r)));
 export function kindOf(m: Model, x: number[]): Kind {
   const z = standardize(x, m.mu, m.sd);
   const logits = m.W.map((w) => w[z.length]! + z.reduce((a, v, j) => a + v * w[j]!, 0));
